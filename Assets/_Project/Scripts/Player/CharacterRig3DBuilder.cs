@@ -17,6 +17,9 @@ namespace CuuThien.Player
         public Transform BackOrnament; // Orbiting 3 Flying Swords / Dharma Halo / Spirit Orb
         public Transform WeaponRoot;
         public TrailRenderer WeaponTrail;
+        public bool IsExternalModel;
+        public Transform ExternalModelRoot;
+        public Animator ExternalAnimator;
     }
 
     /// <summary>
@@ -28,7 +31,11 @@ namespace CuuThien.Player
     {
         public static CultivatorRigRefs BuildRig(Transform parent, bool isFemale, CombatRole role, int appearancePreset = 0)
         {
-            // Destroy previous rig if rebuilding when switching role/gender/preset
+            // 1. Prefer real imported .fbx / .glb 3D model if user dropped it into Assets/Resources/Models3D/Heroes/
+            if (ExternalModelLoader3D.TryBuildExternalHeroRig(parent, isFemale, role, out CultivatorRigRefs extRefs))
+                return extRefs;
+
+            // 2. Fallback to stylized procedural 3D Cultivator Rig until external 3D mesh is imported
             Transform existing = parent.Find("CultivatorRig");
             if (existing != null) Object.Destroy(existing.gameObject);
 
@@ -181,6 +188,12 @@ namespace CuuThien.Player
             }
             return tip;
         }
+
+        public static void BuildBackOrnamentPublic(CombatRole role, Transform parent, Material matGold, Material matGlow) =>
+            BuildBackOrnament(role, parent, matGold, matGlow);
+
+        public static TrailRenderer AttachWeaponTrailPublic(Transform tip, Color color) =>
+            AttachWeaponTrail(tip, color);
 
         private static void BuildBackOrnament(CombatRole role, Transform parent, Material matGold, Material matGlow)
         {

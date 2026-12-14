@@ -260,13 +260,17 @@ namespace CuuThien.World
             var matSkin = CuuThienPalette.GetLitMaterial("HeroSkin", CuuThienPalette.HeroSkin, 0.18f);
             var matAura = CuuThienPalette.GetLitMaterial("NpcAura_" + npcName, auraCol, 0.8f, 0f, auraCol, 2.0f);
 
-            CreateCylinder("Body", go.transform, new Vector3(0f, 0.9f, 0f), new Vector3(0.55f, 0.9f, 0.55f), matRobe);
-            var head = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            head.transform.SetParent(go.transform, false);
-            head.transform.localPosition = new Vector3(0f, 1.95f, 0f);
-            head.transform.localScale = Vector3.one * 0.44f;
-            head.GetComponent<Renderer>().sharedMaterial = matSkin;
-            Destroy(head.GetComponent<Collider>());
+            string extNpcPath = kind == InteractableKind.NpcToVanNinh ? "NPCs/NPC_ToVanNinh" : "NPCs/NPC_LacVoTran";
+            if (ExternalModelLoader3D.TrySpawnExternalUnit(go.transform, extNpcPath, 1.82f, out _) == null)
+            {
+                CreateCylinder("Body", go.transform, new Vector3(0f, 0.9f, 0f), new Vector3(0.55f, 0.9f, 0.55f), matRobe);
+                var head = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                head.transform.SetParent(go.transform, false);
+                head.transform.localPosition = new Vector3(0f, 1.95f, 0f);
+                head.transform.localScale = Vector3.one * 0.44f;
+                head.GetComponent<Renderer>().sharedMaterial = matSkin;
+                Destroy(head.GetComponent<Collider>());
+            }
 
             // Floating quest beacon diamond above head
             var beacon = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -353,7 +357,17 @@ namespace CuuThien.World
                 isBoss ? CuuThienPalette.AccentCrimson : CuuThienPalette.AccentGold, 2.2f);
 
             float s = isBoss ? 1.65f : 1.0f;
-            var body = CreateCylinder("Body", go.transform, new Vector3(0f, 0.95f * s, 0f), new Vector3(0.62f * s, 0.95f * s, 0.62f * s), matBody, withCollider: false);
+            string extMobPath = isBoss ? "Monsters/Boss_ThuLinhHuyenThien" : "Monsters/Mob_MaThuTrucLam";
+            Renderer bodyRend;
+            if (ExternalModelLoader3D.TrySpawnExternalUnit(go.transform, extMobPath, isBoss ? 2.85f : 1.55f, out Renderer extRend) != null)
+            {
+                bodyRend = extRend;
+            }
+            else
+            {
+                var body = CreateCylinder("Body", go.transform, new Vector3(0f, 0.95f * s, 0f), new Vector3(0.62f * s, 0.95f * s, 0.62f * s), matBody, withCollider: false);
+                bodyRend = body.GetComponent<Renderer>();
+            }
             var crown = CreateBox("AuraCrown", go.transform, new Vector3(0f, 2.15f * s, 0f), new Vector3(0.45f * s, 0.45f * s, 0.45f * s), matAccent, withCollider: false);
             crown.localRotation = Quaternion.Euler(45f, 45f, 0f);
 
@@ -367,7 +381,7 @@ namespace CuuThien.World
             ai.attackDamage = isBoss ? 34 : 16;
             ai.qiReward = isBoss ? 180 : 48;
             ai.goldReward = isBoss ? 350 : 45;
-            ai.InitVisuals(body.GetComponent<Renderer>(), hpBar, 1.6f * s, matBody);
+            ai.InitVisuals(bodyRend, hpBar, 1.6f * s, bodyRend != null ? bodyRend.sharedMaterial : matBody);
             ai.OnDefeated += defeated =>
             {
                 Hero.AddCultivationRewards(defeated.qiReward, defeated.goldReward);

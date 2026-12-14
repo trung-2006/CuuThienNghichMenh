@@ -558,39 +558,61 @@ namespace CuuThien.Player
             _gaitBlend = Mathf.MoveTowards(_gaitBlend, speedN, dt * 4.8f);
             _gaitPhase += dt * Mathf.Lerp(1.2f, 2.7f, _gaitBlend) * Mathf.PI * 2f;
 
-            float breathe = Mathf.Sin(Time.time * 2.2f) * 0.025f * (1f - _gaitBlend);
-            float gaitBob = Mathf.Abs(Mathf.Sin(_gaitPhase)) * 0.09f * _gaitBlend;
-            _rig.Torso.localPosition = new Vector3(0f, 1.08f + breathe + gaitBob, 0f);
-
-            float spinYaw = 0f;
-            if (_attackAnimTimer > 0f && _activeAttackStyle == 3)
+            if (_rig.IsExternalModel)
             {
-                float p = 1f - (_attackAnimTimer / Mathf.Max(0.01f, _attackAnimDuration));
-                spinYaw = p * 360f;
+                if (_rig.ExternalAnimator != null && _rig.ExternalAnimator.runtimeAnimatorController != null)
+                {
+                    _rig.ExternalAnimator.SetFloat("Speed", _gaitBlend);
+                }
+                else if (_rig.ExternalModelRoot != null)
+                {
+                    // Clean procedural motion for freshly dropped unrigged .fbx/.glb models
+                    float spinYaw = 0f;
+                    if (_attackAnimTimer > 0f && _activeAttackStyle == 3)
+                    {
+                        float p = 1f - (_attackAnimTimer / Mathf.Max(0.01f, _attackAnimDuration));
+                        spinYaw = p * 360f;
+                    }
+                    float pitchTilt = _attackAnimTimer > 0f ? 14f : 7f * _gaitBlend;
+                    _rig.RigRoot.localRotation = Quaternion.Euler(pitchTilt, spinYaw, Mathf.Sin(_gaitPhase * 0.5f) * 2.5f * _gaitBlend);
+                }
             }
-            _rig.Torso.localRotation = Quaternion.Euler(10f * _gaitBlend, spinYaw, Mathf.Sin(_gaitPhase * 0.5f) * 3f * _gaitBlend);
-
-            float swing = Mathf.Sin(_gaitPhase) * 40f * _gaitBlend;
-            _rig.LegL.localRotation = Quaternion.Euler(swing, 0f, 0f);
-            _rig.LegR.localRotation = Quaternion.Euler(-swing, 0f, 0f);
-            _rig.ArmL.localRotation = Quaternion.Euler(-swing * 0.75f, 0f, 10f);
-
-            if (_attackAnimTimer > 0f)
+            else if (_rig.Torso != null)
             {
-                float p = 1f - (_attackAnimTimer / Mathf.Max(0.01f, _attackAnimDuration));
-                float armX = _activeAttackStyle == 1 ? Mathf.Lerp(-65f, 65f, p) : Mathf.Lerp(55f, -75f, p);
-                float armY = _activeAttackStyle == 1 ? Mathf.Lerp(-55f, 65f, p) : Mathf.Lerp(60f, -55f, p);
-                _rig.ArmR.localRotation = Quaternion.Euler(armX, armY, -16f);
-            }
-            else
-            {
-                _rig.ArmR.localRotation = Quaternion.Euler(swing * 0.65f - 12f, 0f, -10f);
-            }
+                float breathe = Mathf.Sin(Time.time * 2.2f) * 0.025f * (1f - _gaitBlend);
+                float gaitBob = Mathf.Abs(Mathf.Sin(_gaitPhase)) * 0.09f * _gaitBlend;
+                _rig.Torso.localPosition = new Vector3(0f, 1.08f + breathe + gaitBob, 0f);
 
-            // Secondary cape sway
-            float targetCape = 8f + _gaitBlend * 34f + Mathf.Sin(Time.time * 2.9f) * 5f;
-            _capeLagAngle = Mathf.Lerp(_capeLagAngle, targetCape, dt * 6f);
-            _rig.Cape.localRotation = Quaternion.Euler(_capeLagAngle, 0f, 0f);
+                float spinYaw = 0f;
+                if (_attackAnimTimer > 0f && _activeAttackStyle == 3)
+                {
+                    float p = 1f - (_attackAnimTimer / Mathf.Max(0.01f, _attackAnimDuration));
+                    spinYaw = p * 360f;
+                }
+                _rig.Torso.localRotation = Quaternion.Euler(10f * _gaitBlend, spinYaw, Mathf.Sin(_gaitPhase * 0.5f) * 3f * _gaitBlend);
+
+                float swing = Mathf.Sin(_gaitPhase) * 40f * _gaitBlend;
+                _rig.LegL.localRotation = Quaternion.Euler(swing, 0f, 0f);
+                _rig.LegR.localRotation = Quaternion.Euler(-swing, 0f, 0f);
+                _rig.ArmL.localRotation = Quaternion.Euler(-swing * 0.75f, 0f, 10f);
+
+                if (_attackAnimTimer > 0f)
+                {
+                    float p = 1f - (_attackAnimTimer / Mathf.Max(0.01f, _attackAnimDuration));
+                    float armX = _activeAttackStyle == 1 ? Mathf.Lerp(-65f, 65f, p) : Mathf.Lerp(55f, -75f, p);
+                    float armY = _activeAttackStyle == 1 ? Mathf.Lerp(-55f, 65f, p) : Mathf.Lerp(60f, -55f, p);
+                    _rig.ArmR.localRotation = Quaternion.Euler(armX, armY, -16f);
+                }
+                else
+                {
+                    _rig.ArmR.localRotation = Quaternion.Euler(swing * 0.65f - 12f, 0f, -10f);
+                }
+
+                // Secondary cape sway
+                float targetCape = 8f + _gaitBlend * 34f + Mathf.Sin(Time.time * 2.9f) * 5f;
+                _capeLagAngle = Mathf.Lerp(_capeLagAngle, targetCape, dt * 6f);
+                _rig.Cape.localRotation = Quaternion.Euler(_capeLagAngle, 0f, 0f);
+            }
 
             // Animate Floating Back Ornament (Orbiting Flying Swords / Dharma Halo!)
             if (_rig.BackOrnament != null)

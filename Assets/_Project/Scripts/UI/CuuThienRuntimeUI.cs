@@ -43,13 +43,15 @@ namespace CuuThien.UI
         private Button _maleBtn, _femaleBtn, _autoRotateBtn, _presetBtn, _enterOrCloseBtn;
         private readonly Dictionary<CombatRole, Button> _roleBtns = new();
         private readonly Dictionary<OriginType, Button> _originBtns = new();
-        private Label _classNameLbl, _difficultyLbl, _roleTagLbl, _originDetailLbl;
+        private VisualElement _createPortraitImg, _hudPortraitImg, _dlgPortraitImg, _relPortraitImg;
+        private Label _classNameLbl, _difficultyLbl, _roleTagLbl, _originDetailLbl, _model3dStatusLbl;
         private Label _eqWeaponLbl, _eqArmorLbl, _eqPendantLbl, _eqRelicLbl, _eqHeartLbl;
         private VisualElement _eqWeaponTile;
         private Label _lotusRealmLbl, _lotusSubLbl;
         private VisualElement _lotusCanvas, _radarCanvas;
         private readonly VisualElement[] _statBarFills = new VisualElement[5];
         private readonly Label[] _statBarValLbls = new Label[5];
+        private readonly Dictionary<string, Texture2D> _portraitCache = new();
 
         // State
         private bool _isCreationFlow = true;
@@ -343,31 +345,44 @@ namespace CuuThien.UI
             }
             rightCol.Add(originGrid);
 
-            // Role Specs & Origin Description Card
+            // Role Specs & Origin Description Card (with real Concept Art Portrait!)
             var infoCard = new VisualElement
             {
                 style =
                 {
                     backgroundColor = new Color(0.035f, 0.05f, 0.08f, 0.88f),
-                    paddingLeft = 10, paddingRight = 10, paddingTop = 8, paddingBottom = 8,
+                    paddingLeft = 8, paddingRight = 8, paddingTop = 8, paddingBottom = 8,
                     marginBottom = 8
                 }
             };
             ApplyBorder(infoCard, 1f, new Color(0.75f, 0.58f, 0.25f, 0.45f), 6);
 
-            _classNameLbl = MakeLabel("PHÁI: KIẾM TU", 13, CuuThienPalette.AccentGold, FontStyle.Bold);
-            _difficultyLbl = MakeLabel("ĐỘ KHÓ: ★★★★☆", 12, CuuThienPalette.AccentGold);
-            _difficultyLbl.style.marginTop = 3;
-            _roleTagLbl = MakeLabel("VAI TRÒ: CẬN CHIẾN DPS / KIẾM KHÍ", 10, CuuThienPalette.AccentCyan, FontStyle.Bold);
-            _roleTagLbl.style.marginTop = 3;
+            var topInfoRow = new VisualElement { style = { flexDirection = FlexDirection.Row, alignItems = Align.Center } };
+            _createPortraitImg = MakePortraitFrame(68);
+            _createPortraitImg.style.marginRight = 8;
+            var specCol = new VisualElement { style = { flexGrow = 1 } };
+
+            _classNameLbl = MakeLabel("PHÁI: KIẾM TU", 12, CuuThienPalette.AccentGold, FontStyle.Bold);
+            _difficultyLbl = MakeLabel("ĐỘ KHÓ: ★★★★☆", 11, CuuThienPalette.AccentGold);
+            _difficultyLbl.style.marginTop = 2;
+            _roleTagLbl = MakeLabel("VAI TRÒ: CẬN CHIẾN DPS", 9, CuuThienPalette.AccentCyan, FontStyle.Bold);
+            _roleTagLbl.style.marginTop = 2;
             _roleTagLbl.style.whiteSpace = WhiteSpace.Normal;
+            _model3dStatusLbl = MakeLabel("3D: Khung chờ .fbx/.glb", 9, CuuThienPalette.UiTextMuted);
+            _model3dStatusLbl.style.marginTop = 3;
+
+            specCol.Add(_classNameLbl);
+            specCol.Add(_difficultyLbl);
+            specCol.Add(_roleTagLbl);
+            specCol.Add(_model3dStatusLbl);
+            topInfoRow.Add(_createPortraitImg);
+            topInfoRow.Add(specCol);
+
             _originDetailLbl = MakeLabel("", 10, CuuThienPalette.UiTextMuted);
             _originDetailLbl.style.marginTop = 6;
             _originDetailLbl.style.whiteSpace = WhiteSpace.Normal;
 
-            infoCard.Add(_classNameLbl);
-            infoCard.Add(_difficultyLbl);
-            infoCard.Add(_roleTagLbl);
+            infoCard.Add(topInfoRow);
             infoCard.Add(_originDetailLbl);
             rightCol.Add(infoCard);
 
@@ -640,7 +655,15 @@ namespace CuuThien.UI
                 ApplyBorder(kv.Value, active ? 2.2f : 1.2f, active ? CuuThienPalette.AccentGold : new Color(0.55f, 0.45f, 0.24f, 0.55f), 14);
             }
 
-            // Role & Origin Spec Text
+            // Role & Origin Spec Text + Live Concept Art Portrait
+            string modelId = ExternalModelLoader3D.GetHeroModelId(role, female);
+            SetPortrait(_createPortraitImg, modelId);
+            bool hasExternal3D = Resources.Load<GameObject>("Models3D/Heroes/" + modelId) != null;
+            if (_model3dStatusLbl != null)
+            {
+                _model3dStatusLbl.text = hasExternal3D ? $"3D: Đã nạp {modelId}" : $"3D: Chờ {modelId}.fbx/.glb";
+                _model3dStatusLbl.style.color = hasExternal3D ? new Color(0.32f, 0.90f, 0.62f, 1f) : CuuThienPalette.UiTextMuted;
+            }
             _classNameLbl.text = $"PHÁI: {CuuThienLore.RoleName(role).ToUpper()} ({(female ? "NỮ" : "NAM")})";
             _difficultyLbl.text = $"ĐỘ KHÓ: {CuuThienLore.RoleDifficultyStars(role)}";
             _roleTagLbl.text = $"VAI TRÒ: {CuuThienLore.RoleCombatTag(role)}";
@@ -948,23 +971,32 @@ namespace CuuThien.UI
 
         private void BuildTopLeftHud(VisualElement root)
         {
-            _hudTopLeft = MakePanel(328, -1);
+            _hudTopLeft = MakePanel(386, -1);
             _hudTopLeft.style.position = Position.Absolute;
             _hudTopLeft.style.left = 14;
             _hudTopLeft.style.top = 14;
             _hudTopLeft.style.paddingLeft = _hudTopLeft.style.paddingRight = 12;
             _hudTopLeft.style.paddingTop = _hudTopLeft.style.paddingBottom = 10;
 
-            _heroLbl = MakeLabel("Nghịch Mệnh Giả (Kiếm Tu)", 15, CuuThienPalette.AccentGold, FontStyle.Bold);
+            var topRow = new VisualElement { style = { flexDirection = FlexDirection.Row, alignItems = Align.Center, marginBottom = 4 } };
+            _hudPortraitImg = MakePortraitFrame(56);
+            _hudPortraitImg.style.marginRight = 10;
+            var idCol = new VisualElement { style = { flexGrow = 1 } };
+
+            _heroLbl = MakeLabel("Nghịch Mệnh Giả (Kiếm Tu)", 14, CuuThienPalette.AccentGold, FontStyle.Bold);
             _realmLbl = MakeLabel("Luyện Thể • Sơ Kỳ", 12, CuuThienPalette.AccentCyan);
             _currencyLbl = MakeLabel("Bạc: 120  |  Danh vọng Chính Đạo: 0", 11, CuuThienPalette.UiTextMuted);
 
-            _hudTopLeft.Add(_heroLbl);
-            _hudTopLeft.Add(_realmLbl);
+            idCol.Add(_heroLbl);
+            idCol.Add(_realmLbl);
+            idCol.Add(_currencyLbl);
+            topRow.Add(_hudPortraitImg);
+            topRow.Add(idCol);
+
+            _hudTopLeft.Add(topRow);
             _hudTopLeft.Add(MakeBar(CuuThienPalette.UiBarHp, out _hpFill, out _hpTxt));
             _hudTopLeft.Add(MakeBar(CuuThienPalette.UiBarMp, out _mpFill, out _mpTxt));
             _hudTopLeft.Add(MakeBar(CuuThienPalette.UiBarQi, out _qiFill, out _qiTxt));
-            _hudTopLeft.Add(_currencyLbl);
             root.Add(_hudTopLeft);
         }
 
@@ -1058,10 +1090,20 @@ namespace CuuThien.UI
             panel.style.paddingLeft = panel.style.paddingRight = 20;
             panel.style.paddingTop = panel.style.paddingBottom = 16;
 
+            var dlgHead = new VisualElement { style = { flexDirection = FlexDirection.Row, alignItems = Align.Center } };
+            _dlgPortraitImg = MakePortraitFrame(72);
+            _dlgPortraitImg.style.marginRight = 14;
+            var dlgTextCol = new VisualElement { style = { flexGrow = 1 } };
+
             _dlgSpeakerLbl = MakeLabel("", 17, CuuThienPalette.AccentGold, FontStyle.Bold);
             _dlgBodyLbl = MakeLabel("", 13, CuuThienPalette.UiTextPrimary);
             _dlgBodyLbl.style.whiteSpace = WhiteSpace.Normal;
-            _dlgBodyLbl.style.marginTop = 10;
+            _dlgBodyLbl.style.marginTop = 8;
+
+            dlgTextCol.Add(_dlgSpeakerLbl);
+            dlgTextCol.Add(_dlgBodyLbl);
+            dlgHead.Add(_dlgPortraitImg);
+            dlgHead.Add(dlgTextCol);
 
             _moralChoicesRow = new VisualElement { style = { marginTop = 14, display = DisplayStyle.None } };
             var c1 = MakeBtn("1. Công khai chân tướng (Giải oan Thanh Vân Trấn • +Thiện cảm Tô Vân Ninh)", () => ChooseMoral(MoralChoiceType.ExposeTruth));
@@ -1076,8 +1118,7 @@ namespace CuuThien.UI
             _dlgCloseBtn.style.marginTop = 14;
             _dlgCloseBtn.style.alignSelf = Align.FlexEnd;
 
-            panel.Add(_dlgSpeakerLbl);
-            panel.Add(_dlgBodyLbl);
+            panel.Add(dlgHead);
             panel.Add(_moralChoicesRow);
             panel.Add(_dlgCloseBtn);
 
@@ -1098,10 +1139,17 @@ namespace CuuThien.UI
             top.Add(MakeBtn("[X] Đóng", () => _relationOverlay.style.display = DisplayStyle.None));
             panel.Add(top);
 
+            var relBodyRow = new VisualElement { style = { flexDirection = FlexDirection.Row, alignItems = Align.FlexStart, marginTop = 10 } };
+            _relPortraitImg = MakePortraitFrame(78);
+            _relPortraitImg.style.marginRight = 14;
+            SetPortrait(_relPortraitImg, "NPC_ToVanNinh");
+
             _relationBodyLbl = MakeLabel("", 13, CuuThienPalette.UiTextPrimary);
             _relationBodyLbl.style.whiteSpace = WhiteSpace.Normal;
-            _relationBodyLbl.style.marginTop = 10;
-            panel.Add(_relationBodyLbl);
+            _relationBodyLbl.style.flexGrow = 1;
+            relBodyRow.Add(_relPortraitImg);
+            relBodyRow.Add(_relationBodyLbl);
+            panel.Add(relBodyRow);
 
             _relationOverlay.Add(panel);
             _relationOverlay.style.display = DisplayStyle.None;
@@ -1127,6 +1175,10 @@ namespace CuuThien.UI
         {
             _dlgSpeakerLbl.text = speaker;
             _dlgBodyLbl.text = body;
+            if (speaker.Contains("Tô Vân Ninh")) SetPortrait(_dlgPortraitImg, "NPC_ToVanNinh");
+            else if (speaker.Contains("Lạc Vô Trần")) SetPortrait(_dlgPortraitImg, "NPC_LacVoTran");
+            else SetPortrait(_dlgPortraitImg, "Boss_ThuLinhHuyenThien");
+
             _moralChoicesRow.style.display = showMoralChoices ? DisplayStyle.Flex : DisplayStyle.None;
             _dlgCloseBtn.style.display = showMoralChoices ? DisplayStyle.None : DisplayStyle.Flex;
             _dialogueOverlay.style.display = DisplayStyle.Flex;
@@ -1142,6 +1194,7 @@ namespace CuuThien.UI
         {
             if (_world == null || _world.Hero == null || _heroLbl == null) return;
             var h = _world.Hero;
+            SetPortrait(_hudPortraitImg, ExternalModelLoader3D.GetHeroModelId(h.combatRole, h.isFemale));
             _heroLbl.text = $"{h.heroName} ({CuuThienLore.RoleName(h.combatRole)} • {CuuThienLore.OriginName(h.origin)})";
             _realmLbl.text = $"Cảnh Giới: {CuuThienLore.FormatRealm(h.realmMajor, h.realmMinor)}";
             _currencyLbl.text = $"Bạc: {h.silverGold:N0}  |  Danh vọng Chính Đạo: {h.sectReputation}";
@@ -1200,6 +1253,34 @@ namespace CuuThien.UI
             _toastLbl.style.color = col;
             _toastLbl.style.display = DisplayStyle.Flex;
             _toastTimer = 5.0f;
+        }
+
+        private VisualElement MakePortraitFrame(float size)
+        {
+            var img = new VisualElement
+            {
+                style =
+                {
+                    width = size, height = size,
+                    minWidth = size, minHeight = size,
+                    backgroundColor = SlotBg,
+                    backgroundSize = new BackgroundSize(BackgroundSizeType.Cover)
+                }
+            };
+            ApplyBorder(img, 2f, CuuThienPalette.AccentGold, 8);
+            return img;
+        }
+
+        private void SetPortrait(VisualElement target, string portraitId)
+        {
+            if (target == null || string.IsNullOrEmpty(portraitId)) return;
+            if (!_portraitCache.TryGetValue(portraitId, out Texture2D tex))
+            {
+                tex = Resources.Load<Texture2D>("Portraits/" + portraitId);
+                _portraitCache[portraitId] = tex;
+            }
+            if (tex != null)
+                target.style.backgroundImage = new StyleBackground(tex);
         }
 
         private static string ShortOriginLabel(OriginType o) => o switch
