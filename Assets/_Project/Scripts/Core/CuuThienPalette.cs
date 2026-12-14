@@ -43,7 +43,9 @@ namespace CuuThien.Core
         public static readonly Color UiBarQi         = Hex("#E8A82A");
 
         private static readonly Dictionary<string, Material> MaterialCache = new();
-        private static Shader _urpLit;
+        private static Material _baseLitMaterial;
+
+        public static void SetBaseLitMaterial(Material mat) => _baseLitMaterial = mat;
 
         public static Color Hex(string hex)
         {
@@ -51,29 +53,28 @@ namespace CuuThien.Core
             return c;
         }
 
-        private static Shader GetUrpLitShader()
-        {
-            if (_urpLit == null)
-            {
-                if (GraphicsSettings.currentRenderPipeline != null && GraphicsSettings.currentRenderPipeline.defaultMaterial != null)
-                    _urpLit = GraphicsSettings.currentRenderPipeline.defaultMaterial.shader;
-                else
-                    _urpLit = Shader.Find("Universal Render Pipeline/Lit");
-            }
-            return _urpLit;
-        }
-
         public static Material GetLitMaterial(string key, Color color, float smoothness = 0.25f, float metallic = 0.05f, Color? emission = null, float emissionIntensity = 1.6f)
         {
             if (MaterialCache.TryGetValue(key, out Material cached) && cached != null)
                 return cached;
 
-            var mat = new Material(GetUrpLitShader()) { name = "Mat_" + key };
-            mat.SetColor("_BaseColor", color);
-            mat.SetFloat("_Smoothness", smoothness);
-            mat.SetFloat("_Metallic", metallic);
+            Material mat;
+            if (_baseLitMaterial != null)
+            {
+                mat = new Material(_baseLitMaterial) { name = "Mat_" + key };
+            }
+            else
+            {
+                Shader sh = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Sprites/Default");
+                mat = new Material(sh) { name = "Mat_" + key };
+            }
 
-            if (emission.HasValue)
+            mat.SetColor("_BaseColor", color);
+            if (mat.HasProperty("_Color")) mat.SetColor("_Color", color);
+            if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", smoothness);
+            if (mat.HasProperty("_Metallic")) mat.SetFloat("_Metallic", metallic);
+
+            if (emission.HasValue && mat.HasProperty("_EmissionColor"))
             {
                 mat.EnableKeyword("_EMISSION");
                 mat.SetColor("_EmissionColor", emission.Value * emissionIntensity);

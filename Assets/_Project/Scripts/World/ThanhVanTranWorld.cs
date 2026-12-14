@@ -28,6 +28,8 @@ namespace CuuThien.World
     {
         public static ThanhVanTranWorld Instance { get; private set; }
 
+        [SerializeField] private Material baseLitMaterial;
+
         public Hero3DController Hero { get; private set; }
         public HuyetAnStep QuestStep { get; private set; } = HuyetAnStep.TalkToVanNinh;
         public int CluesFound { get; private set; }
@@ -47,6 +49,7 @@ namespace CuuThien.World
         {
             Instance = this;
             CuuThienPalette.ClearCache();
+            if (baseLitMaterial != null) CuuThienPalette.SetBaseLitMaterial(baseLitMaterial);
 
             ToVanNinhRelation = new NpcRelationshipProfile
             {

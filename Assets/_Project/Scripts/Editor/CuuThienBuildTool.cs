@@ -26,6 +26,7 @@ namespace CuuThien.Editor
         private const string PanelSettingsPath = "Assets/_Project/Settings/CuuThienPanelSettings.asset";
         private const string DefaultThemePath = "Assets/UI Toolkit/UnityThemes/UnityDefaultRuntimeTheme.tss";
         private const string VolumeProfilePath = "Assets/_Project/Settings/DarkXianxiaVolume.asset";
+        private const string BaseLitMatPath = "Assets/_Project/Settings/CuuThienBaseLit.mat";
         private const string VnFontPath = "Assets/_Project/Art/UI/Fonts/CuuThienVN.ttf";
         private const string PcOutputExe = "Builds/PC/CuuThienNghichMenh.exe";
         private const string WebGlOutputDir = "Builds/WebGL";
@@ -85,6 +86,16 @@ namespace CuuThien.Editor
                 EditorUtility.SetDirty(vp);
             }
 
+            // 2b. Create serialized URP Lit base material so Unity never strips URP/Lit shader in builds
+            Material baseLit = AssetDatabase.LoadAssetAtPath<Material>(BaseLitMatPath);
+            if (baseLit == null)
+            {
+                Shader litShader = Shader.Find("Universal Render Pipeline/Lit");
+                baseLit = new Material(litShader);
+                baseLit.SetColor("_BaseColor", CuuThienPalette.FloorStone);
+                AssetDatabase.CreateAsset(baseLit, BaseLitMatPath);
+            }
+
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
@@ -92,6 +103,7 @@ namespace CuuThien.Editor
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             ps = AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelSettingsPath);
             vp = AssetDatabase.LoadAssetAtPath<VolumeProfile>(VolumeProfilePath);
+            baseLit = AssetDatabase.LoadAssetAtPath<Material>(BaseLitMatPath);
             if (ps == null) throw new Exception("Failed to reload PanelSettings after NewScene.");
 
             // Dark Xianxia Atmosphere: Gradient Ambient + Palette-tinted Night Fog (no default skybox gray!)
@@ -134,7 +146,10 @@ namespace CuuThien.Editor
 
             // Vertical Slice World Bootstrap ("Thanh Vân Trấn – Huyết Ấn Thanh Vân")
             var worldGo = new GameObject("ThanhVanTranWorld");
-            worldGo.AddComponent<ThanhVanTranWorld>();
+            var worldComp = worldGo.AddComponent<ThanhVanTranWorld>();
+            var wSo = new SerializedObject(worldComp);
+            wSo.FindProperty("baseLitMaterial").objectReferenceValue = baseLit;
+            wSo.ApplyModifiedPropertiesWithoutUndo();
 
             // UI Toolkit HUD + Vietnamese Font
             var uiGo = new GameObject("CuuThienHUD");
@@ -155,6 +170,12 @@ namespace CuuThien.Editor
             AssetDatabase.SaveAssets();
 
             Debug.Log($"[CuuThienBuildTool] Saved 3D Vertical Slice scene: {ScenePath}");
+        }
+
+        public static void SetupAndBuildWindowsPC()
+        {
+            SetupThanhVanTranScene();
+            BuildWindowsPC();
         }
 
         public static void BuildWindowsPC()
