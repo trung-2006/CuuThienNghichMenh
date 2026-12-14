@@ -27,6 +27,7 @@ namespace CuuThien.Editor
         private const string DefaultThemePath = "Assets/UI Toolkit/UnityThemes/UnityDefaultRuntimeTheme.tss";
         private const string VolumeProfilePath = "Assets/_Project/Settings/DarkXianxiaVolume.asset";
         private const string BaseLitMatPath = "Assets/_Project/Settings/CuuThienBaseLit.mat";
+        private const string BaseAlphaLitMatPath = "Assets/_Project/Settings/CuuThienAlphaLit.mat";
         private const string BaseParticleMatPath = "Assets/_Project/Settings/CuuThienBaseParticle.mat";
         private const string VnFontPath = "Assets/_Project/Art/UI/Fonts/CuuThienVN.ttf";
         private const string PcOutputExe = "Builds/PC/CuuThienNghichMenh.exe";
@@ -57,45 +58,70 @@ namespace CuuThien.Editor
                 ps.themeStyleSheet = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>(AssetDatabase.GUIDToAssetPath(themeGuids[0]));
             EditorUtility.SetDirty(ps);
 
-            // 2. Dark Xianxia URP Global Volume Profile (craft-game-floors scene-lighting.md)
+            // 2. Dark Xianxia URP Global Volume Profile (re-authored cleanly for cinematic tone & zero plastic glare)
             VolumeProfile vp = AssetDatabase.LoadAssetAtPath<VolumeProfile>(VolumeProfilePath);
             if (vp == null)
             {
                 vp = ScriptableObject.CreateInstance<VolumeProfile>();
                 AssetDatabase.CreateAsset(vp, VolumeProfilePath);
-
-                var tone = vp.Add<Tonemapping>(true);
-                tone.mode.overrideState = true;
-                tone.mode.value = TonemappingMode.ACES;
-
-                var bloom = vp.Add<Bloom>(true);
-                bloom.threshold.overrideState = true;
-                bloom.threshold.value = 1.05f;
-                bloom.intensity.overrideState = true;
-                bloom.intensity.value = 0.42f;
-
-                var vig = vp.Add<Vignette>(true);
-                vig.intensity.overrideState = true;
-                vig.intensity.value = 0.24f;
-
-                var ca = vp.Add<ColorAdjustments>(true);
-                ca.saturation.overrideState = true;
-                ca.saturation.value = 8f;
-                ca.contrast.overrideState = true;
-                ca.contrast.value = 6f;
-
-                EditorUtility.SetDirty(vp);
             }
+            vp.components.Clear();
+            var tone = vp.Add<Tonemapping>(true);
+            tone.mode.overrideState = true;
+            tone.mode.value = TonemappingMode.ACES;
 
-            // 2b. Create serialized URP Lit base material so Unity never strips URP/Lit shader in builds
+            var bloom = vp.Add<Bloom>(true);
+            bloom.threshold.overrideState = true;
+            bloom.threshold.value = 1.18f;
+            bloom.intensity.overrideState = true;
+            bloom.intensity.value = 0.28f;
+            bloom.scatter.overrideState = true;
+            bloom.scatter.value = 0.65f;
+
+            var vig = vp.Add<Vignette>(true);
+            vig.intensity.overrideState = true;
+            vig.intensity.value = 0.28f;
+            vig.smoothness.overrideState = true;
+            vig.smoothness.value = 0.45f;
+
+            var ca = vp.Add<ColorAdjustments>(true);
+            ca.postExposure.overrideState = true;
+            ca.postExposure.value = 0.08f;
+            ca.saturation.overrideState = true;
+            ca.saturation.value = 6f;
+            ca.contrast.overrideState = true;
+            ca.contrast.value = 12f;
+            EditorUtility.SetDirty(vp);
+
+            // 2b. Create serialized URP Lit base materials (Opaque + AlphaCutout) so URP preserves _NORMALMAP + _ALPHATEST_ON + _EMISSION
             Material baseLit = AssetDatabase.LoadAssetAtPath<Material>(BaseLitMatPath);
             if (baseLit == null)
             {
                 Shader litShader = Shader.Find("Universal Render Pipeline/Lit");
                 baseLit = new Material(litShader);
-                baseLit.SetColor("_BaseColor", CuuThienPalette.FloorStone);
                 AssetDatabase.CreateAsset(baseLit, BaseLitMatPath);
             }
+            baseLit.SetColor("_BaseColor", CuuThienPalette.FloorStone);
+            baseLit.SetFloat("_Smoothness", 0.14f);
+            baseLit.EnableKeyword("_NORMALMAP");
+            baseLit.EnableKeyword("_EMISSION");
+            baseLit.DisableKeyword("_ALPHATEST_ON");
+            EditorUtility.SetDirty(baseLit);
+
+            Material baseAlphaLit = AssetDatabase.LoadAssetAtPath<Material>(BaseAlphaLitMatPath);
+            if (baseAlphaLit == null)
+            {
+                Shader litShader = Shader.Find("Universal Render Pipeline/Lit");
+                baseAlphaLit = new Material(litShader);
+                AssetDatabase.CreateAsset(baseAlphaLit, BaseAlphaLitMatPath);
+            }
+            baseAlphaLit.SetColor("_BaseColor", CuuThienPalette.PropJade);
+            baseAlphaLit.SetFloat("_Smoothness", 0.08f);
+            baseAlphaLit.SetFloat("_AlphaClip", 1f);
+            baseAlphaLit.SetFloat("_Cutoff", 0.36f);
+            baseAlphaLit.EnableKeyword("_NORMALMAP");
+            baseAlphaLit.EnableKeyword("_ALPHATEST_ON");
+            EditorUtility.SetDirty(baseAlphaLit);
 
             Material baseParticle = AssetDatabase.LoadAssetAtPath<Material>(BaseParticleMatPath);
             if (baseParticle == null)
@@ -112,40 +138,44 @@ namespace CuuThien.Editor
             ps = AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelSettingsPath);
             vp = AssetDatabase.LoadAssetAtPath<VolumeProfile>(VolumeProfilePath);
             baseLit = AssetDatabase.LoadAssetAtPath<Material>(BaseLitMatPath);
+            baseAlphaLit = AssetDatabase.LoadAssetAtPath<Material>(BaseAlphaLitMatPath);
             baseParticle = AssetDatabase.LoadAssetAtPath<Material>(BaseParticleMatPath);
             if (ps == null) throw new Exception("Failed to reload PanelSettings after NewScene.");
 
-            // Dark Xianxia Atmosphere: Gradient Ambient + Palette-tinted Night Fog (no default skybox gray!)
+            // Deep Atmospheric Dark Xianxia Night Sky & Fog (cinematic depth, zero grey plastic washout)
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = CuuThienPalette.AmbientSky;
-            RenderSettings.ambientEquatorColor = CuuThienPalette.AmbientEquator;
-            RenderSettings.ambientGroundColor = CuuThienPalette.AmbientGround;
+            RenderSettings.ambientSkyColor = new Color(0.10f, 0.14f, 0.24f, 1f);
+            RenderSettings.ambientEquatorColor = new Color(0.11f, 0.14f, 0.20f, 1f);
+            RenderSettings.ambientGroundColor = new Color(0.06f, 0.05f, 0.05f, 1f);
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogColor = CuuThienPalette.ShadowMist;
-            RenderSettings.fogDensity = 0.014f;
+            RenderSettings.fogColor = new Color(0.055f, 0.078f, 0.125f, 1f);
+            RenderSettings.fogDensity = 0.0115f;
             RenderSettings.skybox = null;
 
-            // Cool Moonlight Key Light (42° elevation angled across play axis, soft shadows)
+            // Cool Silver Moonlight Key Light (40° elevation angled across courtyard for crisp architectural depth)
             var sunGo = new GameObject("Moonlight Key Light");
-            sunGo.transform.rotation = Quaternion.Euler(42f, -35f, 0f);
+            sunGo.transform.rotation = Quaternion.Euler(40f, -38f, 0f);
             var sun = sunGo.AddComponent<Light>();
             sun.type = LightType.Directional;
-            sun.color = CuuThienPalette.MoonKeyLight;
-            sun.intensity = 1.25f;
+            sun.color = new Color(0.68f, 0.78f, 0.94f, 1f);
+            sun.intensity = 1.10f;
             sun.shadows = LightShadows.Soft;
 
-            // Main Camera (3D Perspective FOV 55, Post-Processing enabled, solid night sky clear)
+            // Main Camera (3D Perspective FOV 55, Post-Processing enabled, MSAA enabled, solid night sky clear)
             var camGo = new GameObject("Main Camera");
             camGo.tag = "MainCamera";
             camGo.transform.position = new Vector3(0f, 3.2f, -20f);
             var cam = camGo.AddComponent<Camera>();
             cam.fieldOfView = 55f;
             cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = CuuThienPalette.ShadowMist;
+            cam.backgroundColor = new Color(0.045f, 0.065f, 0.11f, 1f);
+            cam.allowMSAA = true;
             camGo.AddComponent<AudioListener>();
             var uac = camGo.AddComponent<UniversalAdditionalCameraData>();
             uac.renderPostProcessing = true;
+            uac.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+            uac.antialiasingQuality = AntialiasingQuality.High;
 
             // Global Volume
             var volGo = new GameObject("Global Volume");
@@ -158,6 +188,7 @@ namespace CuuThien.Editor
             var worldComp = worldGo.AddComponent<ThanhVanTranWorld>();
             var wSo = new SerializedObject(worldComp);
             wSo.FindProperty("baseLitMaterial").objectReferenceValue = baseLit;
+            wSo.FindProperty("baseAlphaLitMaterial").objectReferenceValue = baseAlphaLit;
             wSo.FindProperty("baseParticleMaterial").objectReferenceValue = baseParticle;
             wSo.ApplyModifiedPropertiesWithoutUndo();
 

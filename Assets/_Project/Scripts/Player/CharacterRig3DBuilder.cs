@@ -66,12 +66,12 @@ namespace CuuThien.Player
             };
             Color hairCol = p == 2 ? CuuThienPalette.HeroPrimary : CuuThienPalette.RoofTile;
 
-            var matRobe = CuuThienPalette.GetLitMaterial($"CharRobe_{isFemale}_{role}_{p}", robeMain, 0.24f);
-            var matTrim = CuuThienPalette.GetLitMaterial($"CharTrim_{role}_{p}", robeTrim, 0.35f, 0.15f);
-            var matSkin = CuuThienPalette.GetLitMaterial("CharSkin", CuuThienPalette.HeroSkin, 0.18f);
-            var matHair = CuuThienPalette.GetLitMaterial($"CharHair_{p}", hairCol, 0.42f);
-            var matGold = CuuThienPalette.GetLitMaterial("CharGold", CuuThienPalette.AccentGold, 0.70f, 0.65f, CuuThienPalette.AccentGold, 0.7f);
-            var matGlow = CuuThienPalette.GetLitMaterial($"CharGlow_{role}", roleAccent, 0.85f, 0.45f, roleAccent, 2.2f);
+            var matRobe = CuuThienPalette.GetLitMaterial($"CharRobe_{isFemale}_{role}_{p}", robeMain, 0.08f, 0.02f, null, 0f, ProceduralTexKind.FabricWeave, 2.5f, 1.1f);
+            var matTrim = CuuThienPalette.GetLitMaterial($"CharTrim_{role}_{p}", robeTrim, 0.14f, 0.18f, null, 0f, ProceduralTexKind.BrushedMetal, 2f, 1.1f);
+            var matSkin = CuuThienPalette.GetLitMaterial("CharSkin", CuuThienPalette.HeroSkin, 0.12f, 0.0f);
+            var matHair = CuuThienPalette.GetLitMaterial($"CharHair_{p}", hairCol, 0.18f, 0.05f, null, 0f, ProceduralTexKind.TimberWood, 2f, 0.7f);
+            var matGold = CuuThienPalette.GetLitMaterial("CharGold", CuuThienPalette.AccentGold * 0.88f, 0.48f, 0.78f, CuuThienPalette.AccentGold, 0.35f, ProceduralTexKind.BrushedMetal, 2f, 1.0f);
+            var matGlow = CuuThienPalette.GetLitMaterial($"CharGlow_{role}", roleAccent, 0.45f, 0.35f, roleAccent, 1.7f, ProceduralTexKind.BrushedMetal, 1.5f, 0.8f);
 
             // 1. Torso + Layered Xianxia Robe Skirt (Female slightly slimmer waist & wider flowing hem)
             float torsoW = isFemale ? 0.40f : 0.48f;

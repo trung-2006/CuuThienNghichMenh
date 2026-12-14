@@ -44,8 +44,10 @@ namespace CuuThien.Core
 
         private static readonly Dictionary<string, Material> MaterialCache = new();
         private static Material _baseLitMaterial;
+        private static Material _baseAlphaLitMaterial;
 
         public static void SetBaseLitMaterial(Material mat) => _baseLitMaterial = mat;
+        public static void SetBaseAlphaLitMaterial(Material mat) => _baseAlphaLitMaterial = mat;
 
         public static Color Hex(string hex)
         {
@@ -53,15 +55,26 @@ namespace CuuThien.Core
             return c;
         }
 
-        public static Material GetLitMaterial(string key, Color color, float smoothness = 0.25f, float metallic = 0.05f, Color? emission = null, float emissionIntensity = 1.6f)
+        public static Material GetLitMaterial(
+            string key,
+            Color color,
+            float smoothness = 0.14f,
+            float metallic = 0.04f,
+            Color? emission = null,
+            float emissionIntensity = 1.6f,
+            ProceduralTexKind texKind = ProceduralTexKind.None,
+            float uvScale = 1f,
+            float bumpScale = 1.0f,
+            bool alphaCutout = false)
         {
             if (MaterialCache.TryGetValue(key, out Material cached) && cached != null)
                 return cached;
 
             Material mat;
-            if (_baseLitMaterial != null)
+            Material srcBase = alphaCutout && _baseAlphaLitMaterial != null ? _baseAlphaLitMaterial : _baseLitMaterial;
+            if (srcBase != null)
             {
-                mat = new Material(_baseLitMaterial) { name = "Mat_" + key };
+                mat = new Material(srcBase) { name = "Mat_" + key };
             }
             else
             {
@@ -74,6 +87,31 @@ namespace CuuThien.Core
             if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", smoothness);
             if (mat.HasProperty("_Metallic")) mat.SetFloat("_Metallic", metallic);
 
+            if (texKind != ProceduralTexKind.None)
+            {
+                var set = ProceduralPbrTextures.Get(texKind);
+                if (set.Albedo != null && mat.HasProperty("_BaseMap"))
+                {
+                    mat.SetTexture("_BaseMap", set.Albedo);
+                    mat.SetTextureScale("_BaseMap", new Vector2(uvScale, uvScale));
+                }
+                if (set.Normal != null && mat.HasProperty("_BumpMap"))
+                {
+                    mat.EnableKeyword("_NORMALMAP");
+                    mat.SetTexture("_BumpMap", set.Normal);
+                    mat.SetTextureScale("_BumpMap", new Vector2(uvScale, uvScale));
+                    if (mat.HasProperty("_BumpScale")) mat.SetFloat("_BumpScale", bumpScale);
+                }
+            }
+
+            if (alphaCutout && mat.HasProperty("_AlphaClip"))
+            {
+                mat.EnableKeyword("_ALPHATEST_ON");
+                mat.SetFloat("_AlphaClip", 1f);
+                if (mat.HasProperty("_Cutoff")) mat.SetFloat("_Cutoff", 0.36f);
+                mat.SetInt("_Cull", 0);
+            }
+
             if (emission.HasValue && mat.HasProperty("_EmissionColor"))
             {
                 mat.EnableKeyword("_EMISSION");
@@ -84,6 +122,27 @@ namespace CuuThien.Core
             return mat;
         }
 
-        public static void ClearCache() => MaterialCache.Clear();
+        public static Material GetLitMaterialTiled(
+            string key,
+            Color color,
+            ProceduralTexKind texKind,
+            Vector2 uvTiling,
+            float smoothness = 0.10f,
+            float metallic = 0.04f,
+            float bumpScale = 1.15f,
+            Color? emission = null,
+            float emissionIntensity = 1.2f)
+        {
+            var mat = GetLitMaterial(key, color, smoothness, metallic, emission, emissionIntensity, texKind, 1f, bumpScale);
+            if (mat.HasProperty("_BaseMap")) mat.SetTextureScale("_BaseMap", uvTiling);
+            if (mat.HasProperty("_BumpMap")) mat.SetTextureScale("_BumpMap", uvTiling);
+            return mat;
+        }
+
+        public static void ClearCache()
+        {
+            MaterialCache.Clear();
+            ProceduralPbrTextures.ClearCache();
+        }
     }
 }

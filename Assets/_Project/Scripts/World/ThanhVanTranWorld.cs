@@ -30,6 +30,7 @@ namespace CuuThien.World
         public static ThanhVanTranWorld Instance { get; private set; }
 
         [SerializeField] private Material baseLitMaterial;
+        [SerializeField] private Material baseAlphaLitMaterial;
         [SerializeField] private Material baseParticleMaterial;
 
         public Hero3DController Hero { get; private set; }
@@ -46,12 +47,16 @@ namespace CuuThien.World
 
         private readonly List<WorldInteractable3D> _interactables = new();
         private readonly Vector3 _townSpawnPos = new(0f, 0.2f, -14f);
+        private Material _riverAnimMat;
+        private Material _matDarkRock, _matStoneTiled, _matWoodTiled, _matRoofTiled, _matCrimsonWood, _matGoldMetal, _matBronze;
 
         private void Awake()
         {
             Instance = this;
             CuuThienPalette.ClearCache();
+            XianxiaMeshBuilder.ClearCache();
             if (baseLitMaterial != null) CuuThienPalette.SetBaseLitMaterial(baseLitMaterial);
+            if (baseAlphaLitMaterial != null) CuuThienPalette.SetBaseAlphaLitMaterial(baseAlphaLitMaterial);
             if (baseParticleMaterial != null) SkillVfxManager3D.SharedParticleBaseMat = baseParticleMaterial;
             if (SkillVfxManager3D.Instance == null)
                 gameObject.AddComponent<SkillVfxManager3D>();
@@ -67,6 +72,7 @@ namespace CuuThien.World
             BuildThanhVanTranArchitecture();
             BuildBambooForestAndSpiritStream();
             BuildLinhMachBossAltar();
+            BuildDistantSkyAndMountains();
             SpawnNpcsAndClues();
             SpawnHero();
             SpawnEnemiesAndBoss();
@@ -76,69 +82,74 @@ namespace CuuThien.World
         {
             var root = new GameObject("_ThanhVanTran_3D").transform;
 
-            var matStone = CuuThienPalette.GetLitMaterial("FloorStone", CuuThienPalette.FloorStone, 0.28f);
-            var matPath = CuuThienPalette.GetLitMaterial("FloorPath", CuuThienPalette.FloorPath, 0.32f);
-            var matWood = CuuThienPalette.GetLitMaterial("WallTimber", CuuThienPalette.WallTimber, 0.18f);
-            var matRoof = CuuThienPalette.GetLitMaterial("RoofTile", CuuThienPalette.RoofTile, 0.35f);
-            var matCrimson = CuuThienPalette.GetLitMaterial("GateCrimson", CuuThienPalette.AccentCrimson * 0.72f, 0.25f);
-            var matLantern = CuuThienPalette.GetLitMaterial("LanternGlow", CuuThienPalette.AccentGold, 0.8f, 0f, CuuThienPalette.AccentGold, 2.8f);
+            var matGround = CuuThienPalette.GetLitMaterialTiled("GroundEarth", new Color(0.20f, 0.23f, 0.25f, 1f), ProceduralTexKind.ForestEarth, new Vector2(28f, 30f), smoothness: 0.05f, metallic: 0.0f, bumpScale: 1.35f);
+            var matPlaza = CuuThienPalette.GetLitMaterialTiled("PlazaStone", new Color(0.28f, 0.32f, 0.39f, 1f), ProceduralTexKind.StoneCobble, new Vector2(6.5f, 5.5f), smoothness: 0.14f, metallic: 0.04f, bumpScale: 1.45f);
+            var matRoad = CuuThienPalette.GetLitMaterialTiled("RoadStone", new Color(0.30f, 0.34f, 0.41f, 1f), ProceduralTexKind.StoneCobble, new Vector2(1.8f, 14f), smoothness: 0.16f, metallic: 0.04f, bumpScale: 1.45f);
+            _matStoneTiled = CuuThienPalette.GetLitMaterialTiled("StonePlinth", new Color(0.32f, 0.36f, 0.42f, 1f), ProceduralTexKind.StoneCobble, new Vector2(2.2f, 1.2f), smoothness: 0.12f, metallic: 0.05f, bumpScale: 1.35f);
+            _matDarkRock = CuuThienPalette.GetLitMaterialTiled("DarkCliffRock", new Color(0.22f, 0.25f, 0.29f, 1f), ProceduralTexKind.ForestEarth, new Vector2(2.5f, 2.5f), smoothness: 0.07f, metallic: 0.02f, bumpScale: 1.6f);
+            _matWoodTiled = CuuThienPalette.GetLitMaterialTiled("WallTimber", new Color(0.38f, 0.29f, 0.23f, 1f), ProceduralTexKind.TimberWood, new Vector2(2.4f, 1.8f), smoothness: 0.11f, metallic: 0.02f, bumpScale: 1.25f);
+            _matRoofTiled = CuuThienPalette.GetLitMaterialTiled("RoofTile", new Color(0.24f, 0.28f, 0.34f, 1f), ProceduralTexKind.RoofTile, new Vector2(1f, 1f), smoothness: 0.20f, metallic: 0.08f, bumpScale: 1.55f);
+            _matCrimsonWood = CuuThienPalette.GetLitMaterialTiled("GateCrimson", new Color(0.46f, 0.18f, 0.19f, 1f), ProceduralTexKind.TimberWood, new Vector2(1.2f, 2.8f), smoothness: 0.14f, metallic: 0.05f, bumpScale: 1.0f);
+            _matBronze = CuuThienPalette.GetLitMaterial("AncientBronze", new Color(0.42f, 0.34f, 0.22f, 1f), smoothness: 0.42f, metallic: 0.72f, null, 0f, ProceduralTexKind.BrushedMetal, 2f, 1.1f);
+            _matGoldMetal = CuuThienPalette.GetLitMaterial("AgedGold", CuuThienPalette.AccentGold * 0.85f, smoothness: 0.52f, metallic: 0.82f, CuuThienPalette.AccentGold, 0.45f, ProceduralTexKind.BrushedMetal, 2f, 0.9f);
+            var matLantern = CuuThienPalette.GetLitMaterial("LanternPaper", new Color(1.0f, 0.74f, 0.32f, 1f), smoothness: 0.06f, metallic: 0f, new Color(1.0f, 0.66f, 0.22f, 1f), 1.95f, ProceduralTexKind.FabricWeave, 1f, 0.5f);
 
-            // Base terrain slab (dark damp stone & earth)
-            CreateBox("GroundTerrain", root, new Vector3(0f, -0.5f, 18f), new Vector3(110f, 1f, 120f), matStone);
+            // Base earth terrain + damp stone courtyard + northern pilgrim stone road
+            CreateBox("GroundTerrain", root, new Vector3(0f, -0.5f, 18f), new Vector3(130f, 1f, 140f), matGround);
+            CreateBox("TownPlaza", root, new Vector3(0f, 0.02f, -10f), new Vector3(26f, 0.15f, 22f), matPlaza);
+            CreateBox("TownPlazaCurbN", root, new Vector3(0f, 0.09f, 0.9f), new Vector3(26.4f, 0.18f, 0.55f), _matStoneTiled);
+            CreateBox("NorthStoneRoad", root, new Vector3(0f, 0.03f, 22f), new Vector3(6.5f, 0.14f, 52f), matRoad);
 
-            // Thanh Vân Trấn main stone courtyard + main road north to Bridge & Linh Mạch Altar
-            CreateBox("TownPlaza", root, new Vector3(0f, 0.02f, -10f), new Vector3(26f, 0.15f, 22f), matPath);
-            CreateBox("NorthStoneRoad", root, new Vector3(0f, 0.03f, 22f), new Vector3(6.5f, 0.14f, 52f), matPath);
-
-            // Carved Formation Pedestal at Hero Spawn (_townSpawnPos = (0, 0.2f, -14f)) for 3D Character Creation Showcase!
+            // Carved Ancient Bagua Formation Pedestal at Hero Spawn (_townSpawnPos = (0, 0.2f, -14f))
             var pedestal = new GameObject("DaiPhapTran_TaoNhanVat").transform;
             pedestal.SetParent(root, false);
             pedestal.position = new Vector3(0f, 0.08f, -14f);
-            var matPedestal = CuuThienPalette.GetLitMaterial("PedestalStone", CuuThienPalette.FloorPath * 1.18f, 0.38f, 0.10f);
-            var matRuneCyan = CuuThienPalette.GetLitMaterial("PedestalRuneCyan", CuuThienPalette.AccentCyan, 0.85f, 0.2f, CuuThienPalette.AccentCyan, 1.9f);
-            var matRuneGold = CuuThienPalette.GetLitMaterial("PedestalRuneGold", CuuThienPalette.AccentGold, 0.85f, 0.3f, CuuThienPalette.AccentGold, 1.7f);
-            CreateCylinder("PedestalOuter", pedestal, new Vector3(0f, 0.03f, 0f), new Vector3(4.3f, 0.04f, 4.3f), matPedestal, withCollider: false);
-            CreateCylinder("PedestalInner", pedestal, new Vector3(0f, 0.055f, 0f), new Vector3(3.1f, 0.03f, 3.1f), matStone, withCollider: false);
-            CreateCylinder("PedestalRuneRing", pedestal, new Vector3(0f, 0.072f, 0f), new Vector3(3.45f, 0.008f, 3.45f), matRuneCyan, withCollider: false);
-            CreateCylinder("PedestalCenterCore", pedestal, new Vector3(0f, 0.084f, 0f), new Vector3(1.55f, 0.008f, 1.55f), matRuneGold, withCollider: false);
+            var matRuneSlab = CuuThienPalette.GetLitMaterial("PedestalRuneSlab", new Color(0.88f, 0.92f, 0.96f, 1f), smoothness: 0.16f, metallic: 0.08f, CuuThienPalette.AccentCyan, 0.42f, ProceduralTexKind.PedestalRune, 1f, 1.5f);
+            CreateCylinder("PedestalStepOuter", pedestal, new Vector3(0f, 0.02f, 0f), new Vector3(4.6f, 0.045f, 4.6f), _matStoneTiled, withCollider: false);
+            CreateCylinder("PedestalCarvedTop", pedestal, new Vector3(0f, 0.065f, 0f), new Vector3(3.7f, 0.025f, 3.7f), matRuneSlab, withCollider: false);
 
-            // Dedicated soft hero studio key/rim light illuminating the character on the Thanh Vân Trấn pedestal
+            // Soft natural moonlit fill & warm lantern bounce around Hero Pedestal (calibrated so nothing blows out!)
             var heroStageLight = new GameObject("HeroShowcaseKeyLight").AddComponent<Light>();
             heroStageLight.transform.SetParent(pedestal, false);
-            heroStageLight.transform.localPosition = new Vector3(-1.8f, 2.8f, -2.6f);
+            heroStageLight.transform.localPosition = new Vector3(-2.4f, 3.2f, -3.2f);
             heroStageLight.type = LightType.Point;
             heroStageLight.color = CuuThienPalette.MoonKeyLight;
-            heroStageLight.intensity = 7.5f;
-            heroStageLight.range = 9.5f;
+            heroStageLight.intensity = 3.2f;
+            heroStageLight.range = 10f;
 
             var heroWarmRim = new GameObject("HeroShowcaseWarmRim").AddComponent<Light>();
             heroWarmRim.transform.SetParent(pedestal, false);
-            heroWarmRim.transform.localPosition = new Vector3(2.2f, 2.4f, 1.8f);
+            heroWarmRim.transform.localPosition = new Vector3(2.8f, 2.5f, 2.2f);
             heroWarmRim.type = LightType.Point;
             heroWarmRim.color = CuuThienPalette.AccentGold;
-            heroWarmRim.intensity = 5.5f;
-            heroWarmRim.range = 8.5f;
+            heroWarmRim.intensity = 2.4f;
+            heroWarmRim.range = 9f;
 
-            // Grand Thanh Vân Trấn Archway Gate (Cổng Trấn cổ)
+            // Grand Thanh Vân Trấn Archway Gate (Cổng Trấn Mái Đao Cong)
             var gate = new GameObject("CongTran_ThanhVan").transform;
             gate.SetParent(root, false);
             gate.position = new Vector3(0f, 0f, -2f);
-            CreateCylinder("PillarL", gate, new Vector3(-4.2f, 3.2f, 0f), new Vector3(0.65f, 3.2f, 0.65f), matCrimson);
-            CreateCylinder("PillarR", gate, new Vector3(4.2f, 3.2f, 0f), new Vector3(0.65f, 3.2f, 0.65f), matCrimson);
-            CreateBox("Crossbeam", gate, new Vector3(0f, 5.4f, 0f), new Vector3(10.6f, 0.65f, 0.9f), matWood);
-            CreateBox("RoofLower", gate, new Vector3(0f, 6.2f, 0f), new Vector3(12.2f, 0.45f, 2.6f), matRoof);
-            CreateBox("RoofUpper", gate, new Vector3(0f, 7.1f, 0f), new Vector3(9.4f, 0.45f, 1.9f), matRoof);
-            CreateBox("Plaque", gate, new Vector3(0f, 5.4f, -0.52f), new Vector3(3.4f, 0.9f, 0.15f), matLantern);
+            CreateCylinder("PlinthL", gate, new Vector3(-4.2f, 0.35f, 0f), new Vector3(1.15f, 0.35f, 1.15f), _matStoneTiled);
+            CreateCylinder("PlinthR", gate, new Vector3(4.2f, 0.35f, 0f), new Vector3(1.15f, 0.35f, 1.15f), _matStoneTiled);
+            CreateCylinder("PillarL", gate, new Vector3(-4.2f, 3.2f, 0f), new Vector3(0.58f, 3.1f, 0.58f), _matCrimsonWood);
+            CreateCylinder("PillarR", gate, new Vector3(4.2f, 3.2f, 0f), new Vector3(0.58f, 3.1f, 0.58f), _matCrimsonWood);
+            CreateBox("CrossbeamLower", gate, new Vector3(0f, 4.95f, 0f), new Vector3(10.8f, 0.45f, 0.72f), _matWoodTiled);
+            CreateBox("CrossbeamUpper", gate, new Vector3(0f, 5.85f, 0f), new Vector3(9.6f, 0.42f, 0.68f), _matCrimsonWood);
+            CreateMeshObject("GateRoofLower", gate, new Vector3(0f, 5.75f, 0f), XianxiaMeshBuilder.GetPagodaRoof(12.8f, 3.2f, 1.25f, 0.55f), _matRoofTiled, withCollider: false);
+            CreateMeshObject("GateRoofUpper", gate, new Vector3(0f, 6.75f, 0f), XianxiaMeshBuilder.GetPagodaRoof(9.8f, 2.3f, 1.05f, 0.48f), _matRoofTiled, withCollider: false);
+            CreateBox("GateRidgeGold", gate, new Vector3(0f, 7.82f, 0f), new Vector3(7.4f, 0.18f, 0.24f), _matGoldMetal, withCollider: false);
+            CreateBox("PlaqueFrame", gate, new Vector3(0f, 5.35f, -0.42f), new Vector3(3.1f, 0.92f, 0.16f), _matBronze, withCollider: false);
+            CreateBox("PlaqueCore", gate, new Vector3(0f, 5.35f, -0.47f), new Vector3(2.75f, 0.66f, 0.12f), matLantern, withCollider: false);
 
-            // Ruined houses flanking Thanh Vân Trấn plaza
-            BuildTownPavilion(root, new Vector3(-11.5f, 0f, -11f), 90f, matWood, matRoof, matStone);
-            BuildTownPavilion(root, new Vector3(11.5f, 0f, -11f), -90f, matWood, matRoof, matStone);
-            BuildTownPavilion(root, new Vector3(-10.5f, 0f, -20f), 25f, matWood, matRoof, matStone);
+            // Flanking Pagoda Pavilions with curved upturned eaves, crimson columns, & warm paper windows
+            BuildTownPavilion(root, new Vector3(-11.5f, 0f, -11f), 90f, matLantern);
+            BuildTownPavilion(root, new Vector3(11.5f, 0f, -11f), -90f, matLantern);
+            BuildTownPavilion(root, new Vector3(-10.5f, 0f, -20.5f), 25f, matLantern);
 
-            // 6 Warm Amber Lantern Posts casting rich Dark Xianxia light pools
+            // 6 Bronze & Wood Hexagonal Lantern Posts with softer realistic amber light pools
             Vector3[] lanternCoords = {
                 new(-4.8f, 0f, -3.5f), new(4.8f, 0f, -3.5f),
-                new(-6.5f, 0f, -14f),  new(6.5f, 0f, -14f),
+                new(-6.6f, 0f, -14f),  new(6.6f, 0f, -14f),
                 new(-3.8f, 0f, 14f),   new(3.8f, 0f, 14f)
             };
             foreach (var pos in lanternCoords)
@@ -146,63 +157,112 @@ namespace CuuThien.World
                 var lp = new GameObject("LanternPost").transform;
                 lp.SetParent(root, false);
                 lp.position = pos;
-                CreateCylinder("Pole", lp, new Vector3(0f, 1.7f, 0f), new Vector3(0.16f, 1.7f, 0.16f), matWood);
-                CreateBox("LanternCore", lp, new Vector3(0f, 3.4f, 0f), new Vector3(0.48f, 0.62f, 0.48f), matLantern);
+                CreateCylinder("Base", lp, new Vector3(0f, 0.22f, 0f), new Vector3(0.45f, 0.22f, 0.45f), _matStoneTiled);
+                CreateCylinder("Pole", lp, new Vector3(0f, 1.75f, 0f), new Vector3(0.14f, 1.75f, 0.14f), _matWoodTiled);
+                CreateBox("LanternCore", lp, new Vector3(0f, 3.45f, 0f), new Vector3(0.40f, 0.56f, 0.40f), matLantern);
+                CreateMeshObject("LanternCap", lp, new Vector3(0f, 3.74f, 0f), XianxiaMeshBuilder.GetPagodaRoof(0.95f, 0.95f, 0.28f, 0.14f), _matBronze, withCollider: false);
                 var pt = new GameObject("AmberLight").AddComponent<Light>();
                 pt.transform.SetParent(lp, false);
-                pt.transform.localPosition = new Vector3(0f, 3.3f, 0f);
+                pt.transform.localPosition = new Vector3(0f, 3.40f, 0f);
                 pt.type = LightType.Point;
-                pt.color = CuuThienPalette.AccentGold;
-                pt.intensity = 6.5f;
-                pt.range = 12f;
+                pt.color = new Color(0.96f, 0.64f, 0.28f, 1f);
+                pt.intensity = 3.6f;
+                pt.range = 13.5f;
             }
         }
 
-        private static void BuildTownPavilion(Transform parent, Vector3 pos, float yaw, Material wood, Material roof, Material stone)
+        private void BuildTownPavilion(Transform parent, Vector3 pos, float yaw, Material matLantern)
         {
-            var b = new GameObject("TownHouse").transform;
+            var b = new GameObject("TownPavilion").transform;
             b.SetParent(parent, false);
             b.position = pos;
             b.rotation = Quaternion.Euler(0f, yaw, 0f);
-            CreateBox("Foundation", b, new Vector3(0f, 0.25f, 0f), new Vector3(7.6f, 0.5f, 5.6f), stone);
-            CreateBox("Walls", b, new Vector3(0f, 2.2f, 0f), new Vector3(6.8f, 3.6f, 4.8f), wood);
-            CreateBox("Eaves", b, new Vector3(0f, 4.3f, 0f), new Vector3(8.6f, 0.45f, 6.4f), roof);
-            CreateBox("Ridge", b, new Vector3(0f, 5.0f, 0f), new Vector3(6.6f, 0.65f, 3.8f), roof);
+
+            // Stepped stone foundation
+            CreateBox("FoundationBase", b, new Vector3(0f, 0.20f, 0f), new Vector3(8.2f, 0.40f, 6.2f), _matStoneTiled);
+            CreateBox("FoundationTop", b, new Vector3(0f, 0.48f, 0f), new Vector3(7.4f, 0.18f, 5.4f), _matStoneTiled);
+            // Recessed timber walls + glowing lattice windows
+            CreateBox("Walls", b, new Vector3(0f, 2.15f, 0f), new Vector3(6.4f, 3.2f, 4.4f), _matWoodTiled);
+            CreateBox("PaperWindowFront", b, new Vector3(0f, 2.25f, 2.22f), new Vector3(2.4f, 1.35f, 0.08f), matLantern, withCollider: false);
+            CreateBox("PaperWindowSideL", b, new Vector3(-3.22f, 2.25f, 0f), new Vector3(0.08f, 1.35f, 2.1f), matLantern, withCollider: false);
+            CreateBox("PaperWindowSideR", b, new Vector3(3.22f, 2.25f, 0f), new Vector3(0.08f, 1.35f, 2.1f), matLantern, withCollider: false);
+
+            // 4 Crimson wooden corner pillars
+            float[] px = { -3.25f, 3.25f };
+            float[] pz = { -2.25f, 2.25f };
+            foreach (float x in px)
+            foreach (float z in pz)
+                CreateCylinder("Column", b, new Vector3(x, 2.2f, z), new Vector3(0.28f, 1.75f, 0.28f), _matCrimsonWood);
+
+            // Curved double-tiered upturned pagoda roofs
+            CreateMeshObject("RoofTier1", b, new Vector3(0f, 3.85f, 0f), XianxiaMeshBuilder.GetPagodaRoof(9.4f, 7.2f, 1.25f, 0.52f), _matRoofTiled, withCollider: false);
+            CreateBox("UpperNeck", b, new Vector3(0f, 4.75f, 0f), new Vector3(4.8f, 0.9f, 3.4f), _matWoodTiled, withCollider: false);
+            CreateMeshObject("RoofTier2", b, new Vector3(0f, 5.15f, 0f), XianxiaMeshBuilder.GetPagodaRoof(6.8f, 5.0f, 1.05f, 0.45f), _matRoofTiled, withCollider: false);
+            CreateBox("RoofRidge", b, new Vector3(0f, 6.22f, 0f), new Vector3(4.2f, 0.16f, 0.22f), _matBronze, withCollider: false);
         }
 
         private void BuildBambooForestAndSpiritStream()
         {
             var root = new GameObject("_BambooWilds_3D").transform;
-            var matRiver = CuuThienPalette.GetLitMaterial("SpiritRiver", CuuThienPalette.RiverSpirit, 0.85f, 0.1f, CuuThienPalette.RiverSpirit, 0.85f);
-            var matBamboo = CuuThienPalette.GetLitMaterial("BambooJade", CuuThienPalette.PropJade, 0.30f);
-            var matRock = CuuThienPalette.GetLitMaterial("DarkRock", CuuThienPalette.RoofTile, 0.22f);
-            var matBridge = CuuThienPalette.GetLitMaterial("BridgeStone", CuuThienPalette.FloorPath * 1.15f, 0.28f);
+            _riverAnimMat = CuuThienPalette.GetLitMaterialTiled("SpiritRiver", new Color(0.22f, 0.64f, 0.72f, 1f), ProceduralTexKind.SpiritWater, new Vector2(18f, 2.2f), smoothness: 0.78f, metallic: 0.10f, bumpScale: 1.4f, CuuThienPalette.RiverSpirit, 0.35f);
+            var matBamboo = CuuThienPalette.GetLitMaterialTiled("BambooJade", new Color(0.24f, 0.38f, 0.30f, 1f), ProceduralTexKind.BambooBark, new Vector2(1f, 3.5f), smoothness: 0.12f, metallic: 0.02f, bumpScale: 1.3f);
+            var matFoliage = CuuThienPalette.GetLitMaterial("BambooFoliage", new Color(0.32f, 0.54f, 0.40f, 1f), smoothness: 0.08f, metallic: 0f, null, 0f, ProceduralTexKind.BambooFoliage, 1f, 0.9f, alphaCutout: true);
 
-            // Luminous Spirit Stream crossing east-west at z = 14
-            CreateBox("SuoiLinhRiver", root, new Vector3(0f, 0.01f, 14f), new Vector3(95f, 0.08f, 6.8f), matRiver, withCollider: false);
-            CreateBox("BridgeDeck", root, new Vector3(0f, 0.28f, 14f), new Vector3(6.8f, 0.35f, 8.4f), matBridge);
-            CreateBox("BridgeRailL", root, new Vector3(-3.2f, 0.9f, 14f), new Vector3(0.35f, 0.9f, 8.4f), matBridge);
-            CreateBox("BridgeRailR", root, new Vector3(3.2f, 0.9f, 14f), new Vector3(0.35f, 0.9f, 8.4f), matBridge);
+            // Luminous Spirit Stream crossing east-west at z = 14 + sculpted stone riverbanks
+            CreateBox("SuoiLinhRiver", root, new Vector3(0f, 0.01f, 14f), new Vector3(110f, 0.08f, 7.2f), _riverAnimMat, withCollider: false);
+            Mesh bridgeMesh = XianxiaMeshBuilder.GetArchedBridgeDeck(6.6f, 9.2f, 0.48f);
+            var bridgeObj = CreateMeshObject("ArchedStoneBridge", root, new Vector3(0f, 0.18f, 14f), bridgeMesh, _matStoneTiled, withCollider: true);
+            bridgeObj.name = "BridgeDeck";
 
-            // Bamboo clusters & dark jade boulders flanking the wilds road (z = 2..38)
+            // Carved bridge railings & stone lotus posts
+            for (int p = -1; p <= 1; p++)
+            {
+                float pz = 14f + p * 3.8f;
+                float py = 0.65f + (p == 0 ? 0.48f : 0.12f);
+                CreateBox($"BridgePostL_{p}", root, new Vector3(-3.1f, py, pz), new Vector3(0.38f, 1.05f, 0.38f), _matStoneTiled);
+                CreateBox($"BridgePostR_{p}", root, new Vector3(3.1f, py, pz), new Vector3(0.38f, 1.05f, 0.38f), _matStoneTiled);
+            }
+            CreateBox("BridgeRailL", root, new Vector3(-3.1f, 0.92f, 14f), new Vector3(0.24f, 0.22f, 8.2f), _matStoneTiled);
+            CreateBox("BridgeRailR", root, new Vector3(3.1f, 0.92f, 14f), new Vector3(0.24f, 0.22f, 8.2f), _matStoneTiled);
+
+            // Bamboo clusters with segmented bark & feathery alpha-cutout leaf canopies (NO green boxes!)
+            Mesh leafClusterMesh = XianxiaMeshBuilder.GetCrossedLeafCluster();
             var rng = new System.Random(999);
-            for (int i = 0; i < 42; i++)
+            for (int i = 0; i < 48; i++)
             {
                 float side = i % 2 == 0 ? -1f : 1f;
-                float x = side * (5.2f + (float)rng.NextDouble() * 18f);
-                float z = 1f + (float)rng.NextDouble() * 38f;
-                if (Mathf.Abs(z - 14f) < 4.2f) continue; // Keep stream clear
+                float x = side * (5.4f + (float)rng.NextDouble() * 20f);
+                float z = -2f + (float)rng.NextDouble() * 44f;
+                if (Mathf.Abs(z - 14f) < 4.8f) continue;
 
-                float h = 5.5f + (float)rng.NextDouble() * 5.0f;
-                var stalk = CreateCylinder($"Bamboo_{i}", root, new Vector3(x, h * 0.5f, z), new Vector3(0.24f, h * 0.5f, 0.24f), matBamboo);
-                stalk.localRotation = Quaternion.Euler((float)(rng.NextDouble() - 0.5) * 6f, 0f, (float)(rng.NextDouble() - 0.5) * 6f);
-                CreateBox($"Leaves_{i}", root, new Vector3(x, h - 0.4f, z), new Vector3(1.6f, 0.55f, 1.6f), matBamboo, withCollider: false);
+                float h = 5.6f + (float)rng.NextDouble() * 5.2f;
+                var stalk = CreateCylinder($"Bamboo_{i}", root, new Vector3(x, h * 0.5f, z), new Vector3(0.18f, h * 0.5f, 0.18f), matBamboo);
+                float tiltX = (float)(rng.NextDouble() - 0.5) * 7f;
+                float tiltZ = (float)(rng.NextDouble() - 0.5) * 7f;
+                stalk.localRotation = Quaternion.Euler(tiltX, 0f, tiltZ);
+
+                // Two feathery crossed leaf clusters near top of stalk
+                for (int c = 0; c < 2; c++)
+                {
+                    var leaves = CreateMeshObject($"Leaves_{i}_{c}", root, new Vector3(x, h - 1.3f + c * 0.95f, z), leafClusterMesh, matFoliage, withCollider: false);
+                    float ls = 1.15f + (float)rng.NextDouble() * 0.65f;
+                    leaves.localScale = Vector3.one * ls;
+                    leaves.localRotation = Quaternion.Euler(tiltX, (float)rng.NextDouble() * 180f, tiltZ);
+                }
             }
 
-            for (int r = 0; r < 10; r++)
+            // Sculpted jagged rocky outcrops along the road & spirit stream banks (no rectangular boxes!)
+            for (int r = 0; r < 18; r++)
             {
                 float side = r % 2 == 0 ? -1f : 1f;
-                CreateBox($"Boulder_{r}", root, new Vector3(side * (7f + r * 1.1f), 0.7f, 6f + r * 3.1f), new Vector3(2.2f, 1.5f, 1.9f), matRock);
+                float rx = r < 8 ? side * (6.8f + r * 3.2f) : side * (6.2f + (float)rng.NextDouble() * 14f);
+                float rz = r < 8 ? (r < 4 ? 10.2f : 17.8f) : (2f + (r - 8) * 3.8f);
+                var rock = CreateMeshObject($"RockOutcrop_{r}", root, new Vector3(rx, 0.55f, rz), XianxiaMeshBuilder.GetJaggedRock(r), _matDarkRock, withCollider: true);
+                float sx = 1.9f + (float)rng.NextDouble() * 1.8f;
+                float sy = 1.1f + (float)rng.NextDouble() * 1.3f;
+                float sz = 1.7f + (float)rng.NextDouble() * 1.6f;
+                rock.localScale = new Vector3(sx, sy, sz);
+                rock.localRotation = Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f);
             }
         }
 
@@ -211,19 +271,19 @@ namespace CuuThien.World
             var root = new GameObject("_LinhMachAltar_3D").transform;
             root.position = new Vector3(0f, 0f, 48f);
 
-            var matAltar = CuuThienPalette.GetLitMaterial("AltarDark", CuuThienPalette.BossArmor, 0.35f, 0.15f);
-            var matCrimsonGlow = CuuThienPalette.GetLitMaterial("BloodRune", CuuThienPalette.AccentCrimson, 0.8f, 0f, CuuThienPalette.AccentCrimson, 2.8f);
-            var matGoldGlow = CuuThienPalette.GetLitMaterial("VeinGold", CuuThienPalette.AccentGold, 0.8f, 0f, CuuThienPalette.AccentGold, 2.2f);
+            var matAltar = CuuThienPalette.GetLitMaterialTiled("AltarDark", new Color(0.22f, 0.20f, 0.26f, 1f), ProceduralTexKind.StoneCobble, new Vector2(3.5f, 3.5f), smoothness: 0.14f, metallic: 0.08f, bumpScale: 1.5f);
+            var matCrimsonGlow = CuuThienPalette.GetLitMaterial("BloodRune", CuuThienPalette.AccentCrimson, 0.35f, 0.1f, CuuThienPalette.AccentCrimson, 1.9f, ProceduralTexKind.PedestalRune, 1f, 1.3f);
+            var matGoldGlow = CuuThienPalette.GetLitMaterial("VeinGold", CuuThienPalette.AccentGold, 0.55f, 0.5f, CuuThienPalette.AccentGold, 1.5f, ProceduralTexKind.BrushedMetal, 1f, 1f);
 
             CreateCylinder("AltarBase", root, new Vector3(0f, 0.25f, 0f), new Vector3(16f, 0.25f, 16f), matAltar);
-            CreateCylinder("AltarRuneCore", root, new Vector3(0f, 0.52f, 0f), new Vector3(6.5f, 0.04f, 6.5f), matCrimsonGlow, withCollider: false);
+            CreateCylinder("AltarRuneCore", root, new Vector3(0f, 0.51f, 0f), new Vector3(7.2f, 0.02f, 7.2f), matCrimsonGlow, withCollider: false);
 
             for (int i = 0; i < 4; i++)
             {
                 float ang = (i * 90f + 45f) * Mathf.Deg2Rad;
                 Vector3 p = new(Mathf.Cos(ang) * 7.2f, 2.8f, Mathf.Sin(ang) * 7.2f);
                 CreateBox($"Obelisk_{i}", root, p, new Vector3(1.1f, 5.6f, 1.1f), matAltar);
-                CreateBox($"ObeliskCrystal_{i}", root, p + Vector3.up * 3.1f, new Vector3(0.65f, 0.9f, 0.65f), i % 2 == 0 ? matCrimsonGlow : matGoldGlow, withCollider: false);
+                CreateBox($"ObeliskCrystal_{i}", root, p + Vector3.up * 3.1f, new Vector3(0.55f, 0.85f, 0.55f), i % 2 == 0 ? matCrimsonGlow : matGoldGlow, withCollider: false);
             }
 
             var bossLight = new GameObject("AltarCrimsonLight").AddComponent<Light>();
@@ -231,8 +291,36 @@ namespace CuuThien.World
             bossLight.transform.localPosition = new Vector3(0f, 5.5f, 0f);
             bossLight.type = LightType.Point;
             bossLight.color = CuuThienPalette.AccentCrimson;
-            bossLight.intensity = 12f;
+            bossLight.intensity = 6.5f;
             bossLight.range = 24f;
+        }
+
+        private void BuildDistantSkyAndMountains()
+        {
+            var root = new GameObject("_SkyAndMountains_3D").transform;
+            var matMountain = CuuThienPalette.GetLitMaterialTiled("DistantMountain", new Color(0.10f, 0.13f, 0.19f, 1f), ProceduralTexKind.ForestEarth, new Vector2(6f, 4f), smoothness: 0.03f, metallic: 0f, bumpScale: 0.8f);
+
+            // Ring of misty jagged Xianxia peaks framing Thanh Vân Trấn horizon
+            for (int i = 0; i < 16; i++)
+            {
+                float ang = (i / 16f) * Mathf.PI * 2f;
+                float dist = 54f + (i % 3) * 11f;
+                Vector3 mp = new(Mathf.Cos(ang) * dist, -1.5f, 16f + Mathf.Sin(ang) * dist);
+                var peak = CreateMeshObject($"MountainPeak_{i}", root, mp, XianxiaMeshBuilder.GetJaggedRock(i + 20), matMountain, withCollider: false);
+                float h = 18f + (i % 4) * 7.5f;
+                peak.localScale = new Vector3(24f + (i % 3) * 8f, h, 20f);
+                peak.localRotation = Quaternion.Euler(0f, ang * Mathf.Rad2Deg, 0f);
+            }
+
+            // Pale Luminous Full Moon suspended behind the northern mountains & pagoda gate
+            var matMoon = CuuThienPalette.GetLitMaterial("MoonSphere", new Color(0.86f, 0.92f, 1f, 1f), 0.1f, 0f, new Color(0.76f, 0.86f, 1.0f, 1f), 1.45f);
+            var moon = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            moon.name = "XianxiaNightMoon";
+            Destroy(moon.GetComponent<Collider>());
+            moon.transform.SetParent(root, false);
+            moon.transform.position = new Vector3(16f, 28f, 92f);
+            moon.transform.localScale = Vector3.one * 11f;
+            moon.GetComponent<Renderer>().sharedMaterial = matMoon;
         }
 
         private void SpawnNpcsAndClues()
@@ -353,10 +441,10 @@ namespace CuuThien.World
             col.center = new Vector3(0f, col.height * 0.5f, 0f);
 
             var matBody = CuuThienPalette.GetLitMaterial(isBoss ? "BossBody" : "EnemyBody",
-                isBoss ? CuuThienPalette.BossArmor : CuuThienPalette.EnemyRobe, 0.30f);
+                isBoss ? CuuThienPalette.BossArmor : CuuThienPalette.EnemyRobe, 0.10f, 0.08f, null, 0f, ProceduralTexKind.FabricWeave, 2f, 1.1f);
             var matAccent = CuuThienPalette.GetLitMaterial(isBoss ? "BossGlow" : "EnemyGlow",
-                isBoss ? CuuThienPalette.AccentCrimson : CuuThienPalette.AccentGold, 0.8f, 0f,
-                isBoss ? CuuThienPalette.AccentCrimson : CuuThienPalette.AccentGold, 2.2f);
+                isBoss ? CuuThienPalette.AccentCrimson : CuuThienPalette.AccentGold, 0.45f, 0.4f,
+                isBoss ? CuuThienPalette.AccentCrimson : CuuThienPalette.AccentGold, 1.5f, ProceduralTexKind.BrushedMetal, 1.5f, 0.8f);
 
             float s = isBoss ? 1.65f : 1.0f;
             bool isBeast = name.Contains("Yêu Thú");
@@ -425,6 +513,13 @@ namespace CuuThien.World
 
         private void Update()
         {
+            if (_riverAnimMat != null)
+            {
+                Vector2 off = new(Time.time * 0.045f, Mathf.Sin(Time.time * 0.4f) * 0.015f);
+                _riverAnimMat.SetTextureOffset("_BaseMap", off);
+                if (_riverAnimMat.HasProperty("_BumpMap")) _riverAnimMat.SetTextureOffset("_BumpMap", off * 1.4f);
+            }
+
             if (Hero == null) return;
             FindNearestInteractable();
 
@@ -580,6 +675,18 @@ namespace CuuThien.World
             go.transform.localPosition = pos;
             go.transform.localScale = scale;
             go.GetComponent<Renderer>().sharedMaterial = mat;
+            return go.transform;
+        }
+
+        private static Transform CreateMeshObject(string name, Transform parent, Vector3 pos, Mesh mesh, Material mat, bool withCollider = true)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = pos;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            go.AddComponent<MeshRenderer>().sharedMaterial = mat;
+            if (withCollider)
+                go.AddComponent<MeshCollider>().sharedMesh = mesh;
             return go.transform;
         }
     }

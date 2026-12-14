@@ -88,7 +88,9 @@ namespace CuuThien.Player
             bb.body = bb._visual.gameObject.AddComponent<SpriteRenderer>();
             bb.body.sprite = front;
             bb.body.sharedMaterial = mat;
-            bb.body.color = tint;
+            // Subtle cool moonlit tone so painted characters sit naturally inside the night scene (never harsh sticker white)
+            bb.baseTint = tint == Color.white ? new Color(0.86f, 0.90f, 0.97f, 1f) : tint * new Color(0.88f, 0.90f, 0.96f, 1f);
+            bb.body.color = bb.baseTint;
             bb.body.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             bb.body.receiveShadows = false;
 
@@ -224,11 +226,17 @@ namespace CuuThien.Player
             _visual.localScale = new Vector3(sx, sy, 1f);
             body.flipX = flip;
 
-            // Flash
+            // Flash + subtle warm amber atmosphere when near Thanh Vân Trấn lanterns / town square
             if (_flashTimer > 0f)
             {
                 _flashTimer -= dt;
                 body.color = _flashTimer > 0f ? Color.Lerp(baseTint, _flashColor, 0.75f) : baseTint;
+            }
+            else
+            {
+                float townWarmth = Mathf.Clamp01(1f - Mathf.Abs(basePos.z + 8f) / 18f) * 0.22f;
+                Color envTint = Color.Lerp(baseTint, baseTint * new Color(1.06f, 0.96f, 0.86f, 1f), townWarmth);
+                body.color = envTint;
             }
 
             if (shadow != null)
