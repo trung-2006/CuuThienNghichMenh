@@ -8,11 +8,11 @@ Dự án đã được lắp sẵn hệ thống **tự động nhận diện, ch
 Toàn bộ 23 nhân vật từ 6 bảng Concept Art đã được cắt thành **ảnh đơn 1 nhân vật/file** (tối ưu cho **Meshy.ai**, **Tripo3D**, **Hyper3D Rodin**, hoặc dựng tay trong **Blender**) tại:
 - `Docs/10_ART_DIRECTION/3D_Export_Refs/`
 
-## Bước 2 — Xuất file `.fbx` (khuyên dùng, Unity nhận trực tiếp) hoặc `.glb`
+## Bước 2 — Xuất file `.fbx` hoặc `.glb` (cả hai định dạng đều cắm là chạy!)
 - **Nếu dùng Meshy / Tripo3D / Rodin:**
-  1. Tải 1 ảnh đơn từ `Docs/10_ART_DIRECTION/3D_Export_Refs/` (ví dụ `Hero_KiemTu_Nam.png`).
+  1. Tải 1 ảnh đơn từ `Docs/10_ART_DIRECTION/3D_Export_Refs/` hoặc `Assets/Resources/CharacterSprites/` (ví dụ `Hero_KiemTu_Nam_front.png`).
   2. Tạo mô hình 3D (chọn **T-Pose / A-Pose** + **Auto-Rig Humanoid** nếu có).
-  3. Xuất định dạng **`.fbx`** (kèm Texture nhúng — *Embed Textures*). *(Nếu bạn chỉ có `.glb`, mở Blender → `Import glTF 2.0` → `Export FBX` với `Path Mode: Copy` + bật biểu tượng nhúng texture, hoặc cài thêm gói `com.unity.cloud.gltfast` trong Unity Package Manager).*
+  3. Xuất định dạng **`.glb`** (mặc định miễn phí trên Meshy/Tripo3D — dự án đã cài sẵn **`com.unity.cloud.gltfast 6.22.0`**, thả thẳng `.glb` vào Unity không cần qua Blender!) hoặc **`.fbx`** (bật *Embed Textures*).
 
 ## Bước 3 — Thả đúng tên vào 3 thư mục cắm-là-chạy (không cần sửa code!)
 

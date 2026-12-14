@@ -47,6 +47,7 @@
     "com.unity.modules.xr": "1.0.0",
     "com.unity.pipeline": "1.1.0",
     "com.unity.cinemachine": "3.1.8",
+    "com.unity.cloud.gltfast": "6.22.0",
     "com.unity.services.authentication": "3.9.1",
     "com.unity.remote-config": "4.3.1",
     "com.unity.services.cloudsave": "3.4.2"
