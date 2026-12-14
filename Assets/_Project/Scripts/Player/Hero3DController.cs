@@ -516,6 +516,7 @@ namespace CuuThien.Player
             if (!IsAlive || _dashTimer > 0f) return;
             currentHp = Mathf.Max(0, currentHp - amount);
             ShakeCamera(0.14f, 0.16f);
+            _rig.Billboard?.Flash(CuuThienPalette.AccentCrimson);
             SkillVfxManager3D.Instance?.EmitSparks(transform.position + Vector3.up * 1.1f, CuuThienPalette.AccentCrimson, 10);
             if (!IsAlive)
                 OnNotice?.Invoke("Bạn đã trọng thương! Bấm Hồi Sinh tại Thanh Vân Trấn.", CuuThienPalette.AccentCrimson);
@@ -558,7 +559,15 @@ namespace CuuThien.Player
             _gaitBlend = Mathf.MoveTowards(_gaitBlend, speedN, dt * 4.8f);
             _gaitPhase += dt * Mathf.Lerp(1.2f, 2.7f, _gaitBlend) * Mathf.PI * 2f;
 
-            if (_rig.IsExternalModel)
+            if (_rig.Billboard != null)
+            {
+                _rig.Billboard.moveBlend = _gaitBlend;
+                _rig.Billboard.attackStyle = _activeAttackStyle;
+                _rig.Billboard.attackT = _attackAnimTimer > 0f
+                    ? 1f - (_attackAnimTimer / Mathf.Max(0.01f, _attackAnimDuration))
+                    : 0f;
+            }
+            else if (_rig.IsExternalModel)
             {
                 if (_rig.ExternalAnimator != null && _rig.ExternalAnimator.runtimeAnimatorController != null)
                 {

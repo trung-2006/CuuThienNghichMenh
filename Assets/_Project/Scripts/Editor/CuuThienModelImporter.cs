@@ -10,6 +10,22 @@ namespace CuuThien.Editor
     /// </summary>
     public class CuuThienModelImporter : AssetPostprocessor
     {
+        private void OnPreprocessTexture()
+        {
+            string p = assetPath.Replace("\\", "/");
+            if (!p.Contains("Assets/Resources/CharacterSprites/")) return;
+            var ti = (TextureImporter)assetImporter;
+            ti.textureType = TextureImporterType.Default;
+            ti.alphaSource = TextureImporterAlphaSource.FromInput;
+            ti.alphaIsTransparency = true;
+            ti.mipmapEnabled = true;
+            ti.wrapMode = TextureWrapMode.Clamp;
+            ti.filterMode = FilterMode.Trilinear;
+            ti.npotScale = TextureImporterNPOTScale.None;
+            ti.maxTextureSize = 2048;
+            ti.textureCompression = TextureImporterCompression.CompressedHQ;
+        }
+
         private void OnPreprocessModel()
         {
             if (!assetPath.Replace("\\", "/").Contains("Assets/Resources/Models3D/")) return;

@@ -20,6 +20,7 @@ namespace CuuThien.Player
         public bool IsExternalModel;
         public Transform ExternalModelRoot;
         public Animator ExternalAnimator;
+        public BillboardCharacter3D Billboard;
     }
 
     /// <summary>
@@ -34,6 +35,10 @@ namespace CuuThien.Player
             // 1. Prefer real imported .fbx / .glb 3D model if user dropped it into Assets/Resources/Models3D/Heroes/
             if (ExternalModelLoader3D.TryBuildExternalHeroRig(parent, isFemale, role, out CultivatorRigRefs extRefs))
                 return extRefs;
+
+            // 2. Painted concept-art character brought to life in 3D (HD-2.5D front/back billboard)
+            if (BillboardCharacter3D.TryBuildHeroRig(parent, isFemale, role, appearancePreset, out CultivatorRigRefs bbRefs))
+                return bbRefs;
 
             // 2. Fallback to stylized procedural 3D Cultivator Rig until external 3D mesh is imported
             Transform existing = parent.Find("CultivatorRig");

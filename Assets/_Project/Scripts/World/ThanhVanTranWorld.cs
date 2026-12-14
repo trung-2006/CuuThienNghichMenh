@@ -260,8 +260,10 @@ namespace CuuThien.World
             var matSkin = CuuThienPalette.GetLitMaterial("HeroSkin", CuuThienPalette.HeroSkin, 0.18f);
             var matAura = CuuThienPalette.GetLitMaterial("NpcAura_" + npcName, auraCol, 0.8f, 0f, auraCol, 2.0f);
 
-            string extNpcPath = kind == InteractableKind.NpcToVanNinh ? "NPCs/NPC_ToVanNinh" : "NPCs/NPC_LacVoTran";
-            if (ExternalModelLoader3D.TrySpawnExternalUnit(go.transform, extNpcPath, 1.82f, out _) == null)
+            string npcId = kind == InteractableKind.NpcToVanNinh ? "NPC_ToVanNinh" : "NPC_LacVoTran";
+            go.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+            if (ExternalModelLoader3D.TrySpawnExternalUnit(go.transform, "NPCs/" + npcId, 1.82f, out _) == null &&
+                BillboardCharacter3D.Create(go.transform, go.transform, npcId, kind == InteractableKind.NpcToVanNinh ? 1.78f : 1.88f, Color.white) == null)
             {
                 CreateCylinder("Body", go.transform, new Vector3(0f, 0.9f, 0f), new Vector3(0.55f, 0.9f, 0.55f), matRobe);
                 var head = GameObject.CreatePrimitive(PrimitiveType.Sphere);
@@ -357,11 +359,20 @@ namespace CuuThien.World
                 isBoss ? CuuThienPalette.AccentCrimson : CuuThienPalette.AccentGold, 2.2f);
 
             float s = isBoss ? 1.65f : 1.0f;
-            string extMobPath = isBoss ? "Monsters/Boss_ThuLinhHuyenThien" : "Monsters/Mob_MaThuTrucLam";
+            bool isBeast = name.Contains("Yêu Thú");
+            string unitId = isBoss ? "Boss_ThuLinhHuyenThien" : (isBeast ? "Mob_MaThuTrucLam" : "Mob_TuSiHuyetAn");
+            float unitH = isBoss ? 2.9f : (isBeast ? 1.35f : 1.8f);
             Renderer bodyRend;
-            if (ExternalModelLoader3D.TrySpawnExternalUnit(go.transform, extMobPath, isBoss ? 2.85f : 1.55f, out Renderer extRend) != null)
+            BillboardCharacter3D bb = null;
+            if (ExternalModelLoader3D.TrySpawnExternalUnit(go.transform, "Monsters/" + unitId, isBoss ? 2.85f : 1.55f, out Renderer extRend) != null)
             {
                 bodyRend = extRend;
+            }
+            else if ((bb = BillboardCharacter3D.Create(go.transform, go.transform, unitId, unitH, Color.white)) != null)
+            {
+                bb.autoMeasureMovement = true;
+                bodyRend = bb.body;
+                s = Mathf.Max(0.75f, unitH / 1.9f);
             }
             else
             {
@@ -381,6 +392,7 @@ namespace CuuThien.World
             ai.attackDamage = isBoss ? 34 : 16;
             ai.qiReward = isBoss ? 180 : 48;
             ai.goldReward = isBoss ? 350 : 45;
+            ai.billboard = bb;
             ai.InitVisuals(bodyRend, hpBar, 1.6f * s, bodyRend != null ? bodyRend.sharedMaterial : matBody);
             ai.OnDefeated += defeated =>
             {
@@ -583,6 +595,7 @@ namespace CuuThien.World
         public int qiReward = 48;
         public int goldReward = 45;
         public bool IsAlive => currentHp > 0;
+        public BillboardCharacter3D billboard;
 
         public event Action<Enemy3DAI> OnDefeated;
 
@@ -607,7 +620,7 @@ namespace CuuThien.World
         {
             transform.position = _homePos;
             currentHp = maxHp;
-            if (_bodyRenderer != null) _bodyRenderer.sharedMaterial = _baseMat;
+            if (_bodyRenderer != null && billboard == null) _bodyRenderer.sharedMaterial = _baseMat;
         }
 
         private void Update()
@@ -624,7 +637,7 @@ namespace CuuThien.World
             if (_flashTimer > 0f)
             {
                 _flashTimer -= Time.deltaTime;
-                if (_flashTimer <= 0f && _bodyRenderer != null) _bodyRenderer.sharedMaterial = _baseMat;
+                if (_flashTimer <= 0f && _bodyRenderer != null && billboard == null) _bodyRenderer.sharedMaterial = _baseMat;
             }
 
             if (_atkTimer > 0f) _atkTimer -= Time.deltaTime;
@@ -663,7 +676,9 @@ namespace CuuThien.World
             if (!IsAlive) return;
             currentHp = Mathf.Max(0, currentHp - amount);
             _flashTimer = 0.14f;
-            if (_bodyRenderer != null)
+            if (billboard != null)
+                billboard.Flash(CuuThienPalette.AccentCrimson);
+            else if (_bodyRenderer != null)
                 _bodyRenderer.sharedMaterial = CuuThienPalette.GetLitMaterial("HitFlash", CuuThienPalette.AccentCrimson, 0.8f, 0f, CuuThienPalette.AccentCrimson, 3.2f);
 
             // Hit sparks + brief knockback for crisp 3D impact feel
