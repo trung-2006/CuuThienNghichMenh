@@ -130,5 +130,107 @@ namespace CuuThien.Core
             int idx = (int)major * 4 + (int)minor;
             return 100 + idx * 90;
         }
+
+        public static string OriginShortSymbol(OriginType o) => o switch
+        {
+            OriginType.TanTu => "I",
+            OriginType.DeTuTheGia => "II",
+            OriginType.CoNhi => "III",
+            OriginType.NguoiBiTruySat => "IV",
+            OriginType.HauDueCoToc => "V",
+            _ => "VI"
+        };
+
+        public static string OriginBonusTag(OriginType o) => o switch
+        {
+            OriginType.TanTu => "+8% Bạo Kích • +5% Thân Pháp",
+            OriginType.DeTuTheGia => "+250 Bạc khởi đầu • +8% Phòng Thủ",
+            OriginType.CoNhi => "+10% Linh Lực • Khai mở Mảnh Hồn Nguyên",
+            OriginType.NguoiBiTruySat => "+10% Công Kích • Sát Ý Báo Thù",
+            OriginType.HauDueCoToc => "+35 Linh Khí đầu game • +10% Khống Chế",
+            _ => "+6% Toàn Thuộc Tính • Tự Viết Thiên Mệnh"
+        };
+
+        public static string RoleSymbol(CombatRole r) => r switch
+        {
+            CombatRole.KiemTu => "◆",
+            CombatRole.DaoTu => "▲",
+            CombatRole.PhapTu => "★",
+            CombatRole.TheTu => "■",
+            _ => "●"
+        };
+
+        public static string RoleDifficultyStars(CombatRole r) => r switch
+        {
+            CombatRole.KiemTu => "★★★★☆",
+            CombatRole.DaoTu => "★★★☆☆",
+            CombatRole.PhapTu => "★★★★☆",
+            CombatRole.TheTu => "★★☆☆☆",
+            _ => "★★★★★"
+        };
+
+        public static string RoleCombatTag(CombatRole r) => r switch
+        {
+            CombatRole.KiemTu => "CẬN CHIẾN DPS / KIẾM KHÍ",
+            CombatRole.DaoTu => "QUÉT DIỆN RỘNG / MA ĐAO",
+            CombatRole.PhapTu => "TẦM XA NGUYÊN TỐ / TRẬN PHÁP",
+            CombatRole.TheTu => "CHỐNG CHỊU / KIM CƯƠNG THỂ",
+            _ => "KHỐNG CHẾ / LINH THÚ HỖ TRỢ"
+        };
+
+        public static string RoleWeaponName(CombatRole r) => r switch
+        {
+            CombatRole.KiemTu => "Thanh Vân Kiếm",
+            CombatRole.DaoTu => "Huyết Sát Đao",
+            CombatRole.PhapTu => "Liên Hoa Trượng",
+            CombatRole.TheTu => "Kim Cương Quyền",
+            _ => "Thanh Linh Châu"
+        };
+
+        public static string RoleRelicName(CombatRole r) => r switch
+        {
+            CombatRole.KiemTu => "Tam Phi Kiếm Ấn",
+            CombatRole.DaoTu => "Huyết Sát Ma Lệnh",
+            CombatRole.PhapTu => "Cửu Thiên Pháp Luân",
+            CombatRole.TheTu => "Bất Động Kim Ấn",
+            _ => "Linh Hồ Hồn Ngọc"
+        };
+
+        public static string AppearancePresetName(int presetIdx) => (presetIdx % 4) switch
+        {
+            0 => "Thanh Vân Bạch Y",
+            1 => "Huyền Vũ Hắc Giáp",
+            2 => "Huyết Ảnh Ma Bào",
+            _ => "Kim Đan Tiên Y"
+        };
+
+        /// <summary>
+        /// Returns 6 normalized radar values (0..1) for [ATK, DEF, AGI, QI, CRIT, CTRL].
+        /// </summary>
+        public static float[] GetRoleRadarStats(CombatRole role, OriginType origin, RealmMajor major, RealmMinor minor)
+        {
+            float[] s = role switch
+            {
+                CombatRole.KiemTu => new[] { 0.86f, 0.56f, 0.90f, 0.72f, 0.92f, 0.62f },
+                CombatRole.DaoTu  => new[] { 0.94f, 0.74f, 0.66f, 0.60f, 0.84f, 0.58f },
+                CombatRole.PhapTu => new[] { 0.92f, 0.44f, 0.62f, 0.96f, 0.78f, 0.84f },
+                CombatRole.TheTu  => new[] { 0.72f, 0.96f, 0.54f, 0.58f, 0.64f, 0.76f },
+                _                 => new[] { 0.68f, 0.60f, 0.78f, 0.92f, 0.66f, 0.95f }
+            };
+
+            switch (origin)
+            {
+                case OriginType.TanTu:          s[2] += 0.05f; s[4] += 0.06f; break;
+                case OriginType.DeTuTheGia:     s[1] += 0.07f; s[3] += 0.04f; break;
+                case OriginType.CoNhi:          s[3] += 0.07f; s[4] += 0.05f; break;
+                case OriginType.NguoiBiTruySat: s[0] += 0.06f; s[2] += 0.05f; break;
+                case OriginType.HauDueCoToc:    s[3] += 0.05f; s[5] += 0.07f; break;
+                case OriginType.NguoiPham:      for (int i = 0; i < 6; i++) s[i] += 0.04f; break;
+            }
+
+            float realmBoost = ((int)major * 4 + (int)minor) * 0.015f;
+            for (int i = 0; i < 6; i++) s[i] = Mathf.Clamp(s[i] + realmBoost, 0.15f, 1.0f);
+            return s;
+        }
     }
 }

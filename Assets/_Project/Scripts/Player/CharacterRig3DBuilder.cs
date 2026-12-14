@@ -26,9 +26,9 @@ namespace CuuThien.Player
     /// </summary>
     public static class CharacterRig3DBuilder
     {
-        public static CultivatorRigRefs BuildRig(Transform parent, bool isFemale, CombatRole role)
+        public static CultivatorRigRefs BuildRig(Transform parent, bool isFemale, CombatRole role, int appearancePreset = 0)
         {
-            // Destroy previous rig if rebuilding when switching role/gender
+            // Destroy previous rig if rebuilding when switching role/gender/preset
             Transform existing = parent.Find("CultivatorRig");
             if (existing != null) Object.Destroy(existing.gameObject);
 
@@ -36,14 +36,28 @@ namespace CuuThien.Player
             refs.RigRoot = new GameObject("CultivatorRig").transform;
             refs.RigRoot.SetParent(parent, false);
 
+            int p = Mathf.Abs(appearancePreset) % 4;
             Color roleAccent = SkillVfxManager3D.GetRoleColor(role);
-            Color robeMain = isFemale ? CuuThienPalette.NpcToVanNinh : CuuThienPalette.HeroPrimary;
-            Color robeTrim = role == CombatRole.DaoTu ? CuuThienPalette.EnemyRobe : CuuThienPalette.HeroSecondary;
+            Color robeMain = p switch
+            {
+                1 => CuuThienPalette.FloorPath,
+                2 => CuuThienPalette.EnemyRobe,
+                3 => CuuThienPalette.PropJade,
+                _ => isFemale ? CuuThienPalette.NpcToVanNinh : CuuThienPalette.HeroPrimary
+            };
+            Color robeTrim = p switch
+            {
+                1 => CuuThienPalette.BossArmor,
+                2 => CuuThienPalette.AccentCrimson * 0.72f,
+                3 => CuuThienPalette.AccentGold * 0.75f,
+                _ => role == CombatRole.DaoTu ? CuuThienPalette.EnemyRobe : CuuThienPalette.HeroSecondary
+            };
+            Color hairCol = p == 2 ? CuuThienPalette.HeroPrimary : CuuThienPalette.RoofTile;
 
-            var matRobe = CuuThienPalette.GetLitMaterial($"CharRobe_{isFemale}_{role}", robeMain, 0.24f);
-            var matTrim = CuuThienPalette.GetLitMaterial($"CharTrim_{role}", robeTrim, 0.35f, 0.15f);
+            var matRobe = CuuThienPalette.GetLitMaterial($"CharRobe_{isFemale}_{role}_{p}", robeMain, 0.24f);
+            var matTrim = CuuThienPalette.GetLitMaterial($"CharTrim_{role}_{p}", robeTrim, 0.35f, 0.15f);
             var matSkin = CuuThienPalette.GetLitMaterial("CharSkin", CuuThienPalette.HeroSkin, 0.18f);
-            var matHair = CuuThienPalette.GetLitMaterial("CharHair", CuuThienPalette.RoofTile, 0.42f);
+            var matHair = CuuThienPalette.GetLitMaterial($"CharHair_{p}", hairCol, 0.42f);
             var matGold = CuuThienPalette.GetLitMaterial("CharGold", CuuThienPalette.AccentGold, 0.70f, 0.65f, CuuThienPalette.AccentGold, 0.7f);
             var matGlow = CuuThienPalette.GetLitMaterial($"CharGlow_{role}", roleAccent, 0.85f, 0.45f, roleAccent, 2.2f);
 

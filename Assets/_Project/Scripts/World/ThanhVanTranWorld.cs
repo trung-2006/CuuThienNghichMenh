@@ -90,6 +90,35 @@ namespace CuuThien.World
             CreateBox("TownPlaza", root, new Vector3(0f, 0.02f, -10f), new Vector3(26f, 0.15f, 22f), matPath);
             CreateBox("NorthStoneRoad", root, new Vector3(0f, 0.03f, 22f), new Vector3(6.5f, 0.14f, 52f), matPath);
 
+            // Carved Formation Pedestal at Hero Spawn (_townSpawnPos = (0, 0.2f, -14f)) for 3D Character Creation Showcase!
+            var pedestal = new GameObject("DaiPhapTran_TaoNhanVat").transform;
+            pedestal.SetParent(root, false);
+            pedestal.position = new Vector3(0f, 0.08f, -14f);
+            var matPedestal = CuuThienPalette.GetLitMaterial("PedestalStone", CuuThienPalette.FloorPath * 1.18f, 0.38f, 0.10f);
+            var matRuneCyan = CuuThienPalette.GetLitMaterial("PedestalRuneCyan", CuuThienPalette.AccentCyan, 0.85f, 0.2f, CuuThienPalette.AccentCyan, 1.9f);
+            var matRuneGold = CuuThienPalette.GetLitMaterial("PedestalRuneGold", CuuThienPalette.AccentGold, 0.85f, 0.3f, CuuThienPalette.AccentGold, 1.7f);
+            CreateCylinder("PedestalOuter", pedestal, new Vector3(0f, 0.03f, 0f), new Vector3(4.3f, 0.04f, 4.3f), matPedestal, withCollider: false);
+            CreateCylinder("PedestalInner", pedestal, new Vector3(0f, 0.055f, 0f), new Vector3(3.1f, 0.03f, 3.1f), matStone, withCollider: false);
+            CreateCylinder("PedestalRuneRing", pedestal, new Vector3(0f, 0.072f, 0f), new Vector3(3.45f, 0.008f, 3.45f), matRuneCyan, withCollider: false);
+            CreateCylinder("PedestalCenterCore", pedestal, new Vector3(0f, 0.084f, 0f), new Vector3(1.55f, 0.008f, 1.55f), matRuneGold, withCollider: false);
+
+            // Dedicated soft hero studio key/rim light illuminating the character on the Thanh Vân Trấn pedestal
+            var heroStageLight = new GameObject("HeroShowcaseKeyLight").AddComponent<Light>();
+            heroStageLight.transform.SetParent(pedestal, false);
+            heroStageLight.transform.localPosition = new Vector3(-1.8f, 2.8f, -2.6f);
+            heroStageLight.type = LightType.Point;
+            heroStageLight.color = CuuThienPalette.MoonKeyLight;
+            heroStageLight.intensity = 7.5f;
+            heroStageLight.range = 9.5f;
+
+            var heroWarmRim = new GameObject("HeroShowcaseWarmRim").AddComponent<Light>();
+            heroWarmRim.transform.SetParent(pedestal, false);
+            heroWarmRim.transform.localPosition = new Vector3(2.2f, 2.4f, 1.8f);
+            heroWarmRim.type = LightType.Point;
+            heroWarmRim.color = CuuThienPalette.AccentGold;
+            heroWarmRim.intensity = 5.5f;
+            heroWarmRim.range = 8.5f;
+
             // Grand Thanh Vân Trấn Archway Gate (Cổng Trấn cổ)
             var gate = new GameObject("CongTran_ThanhVan").transform;
             gate.SetParent(root, false);
@@ -281,7 +310,9 @@ namespace CuuThien.World
         {
             var go = new GameObject("HeroCultivator3D");
             go.transform.position = _townSpawnPos;
+            go.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
             Hero = go.AddComponent<Hero3DController>();
+            Hero.SetShowcaseMode(true);
             Hero.OnNotice += (m, c) => OnWorldNotice?.Invoke(m, c);
         }
 

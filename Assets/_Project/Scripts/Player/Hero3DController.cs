@@ -20,8 +20,16 @@ namespace CuuThien.Player
         public bool isFemale;
         public OriginType origin = OriginType.TanTu;
         public CombatRole combatRole = CombatRole.KiemTu;
+        public int appearancePreset = 0;
         public RealmMajor realmMajor = RealmMajor.LuyenThe;
         public RealmMinor realmMinor = RealmMinor.SoKy;
+
+        [Header("Character Creation / Profile 3D Showcase Camera")]
+        public bool isShowcaseMode = true;
+        public bool autoRotateShowcase = false;
+        public float showcaseYaw = 0f;
+        public float showcaseDistance = 3.85f;
+        public float showcaseHeightOffset = 1.15f;
 
         [Header("Combat Resources")]
         public int maxHp = 420;
@@ -126,21 +134,68 @@ namespace CuuThien.Player
 
         public void RebuildCharacterVisuals()
         {
-            _rig = CharacterRig3DBuilder.BuildRig(transform, isFemale, combatRole);
+            _rig = CharacterRig3DBuilder.BuildRig(transform, isFemale, combatRole, appearancePreset);
         }
 
-        public void ApplyCharacterConfig(string nameInput, bool female, OriginType chosenOrigin, CombatRole chosenRole)
+        public void PreviewCharacterConfig(bool female, OriginType chosenOrigin, CombatRole chosenRole, int preset, bool playBurstVfx = true)
+        {
+            isFemale = female;
+            origin = chosenOrigin;
+            combatRole = chosenRole;
+            appearancePreset = Mathf.Abs(preset) % 4;
+            ApplyRoleStats(chosenRole);
+            RebuildCharacterVisuals();
+            if (playBurstVfx)
+            {
+                Color col = SkillVfxManager3D.GetRoleColor(combatRole);
+                SkillVfxManager3D.Instance?.SpawnShockwaveRing(transform.position + Vector3.up * 0.12f, col, 2.8f, 0.35f);
+                SkillVfxManager3D.Instance?.EmitSparks(transform.position + Vector3.up * 1.15f, col, 18);
+            }
+            OnStatsUpdated?.Invoke();
+        }
+
+        public void TriggerShowcaseSkillPreview()
+        {
+            _activeAttackStyle = 2;
+            _attackAnimDuration = 0.34f;
+            _attackAnimTimer = _attackAnimDuration;
+            PlaySfx(_clipSkill, 1.05f);
+            Color col = SkillVfxManager3D.GetRoleColor(combatRole);
+            SkillVfxManager3D.Instance?.SpawnSlashArc(transform.position + Vector3.up * 1.15f, transform.rotation, col, 2.4f, 12f, 0.25f);
+            SkillVfxManager3D.Instance?.SpawnShockwaveRing(transform.position + Vector3.up * 0.14f, col, 3.4f, 0.38f);
+            SkillVfxManager3D.Instance?.EmitSparks(transform.position + Vector3.up * 1.2f, col, 24);
+        }
+
+        public void SetShowcaseMode(bool enabled)
+        {
+            isShowcaseMode = enabled;
+            if (enabled)
+            {
+                showcaseYaw = 0f;
+                transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+            }
+            else
+            {
+                transform.rotation = Quaternion.identity;
+                camYaw = 0f;
+                camPitch = 20f;
+            }
+        }
+
+        public void ApplyCharacterConfig(string nameInput, bool female, OriginType chosenOrigin, CombatRole chosenRole, int preset = 0)
         {
             heroName = string.IsNullOrWhiteSpace(nameInput) ? "Nghịch Mệnh Giả" : nameInput.Trim();
             isFemale = female;
             origin = chosenOrigin;
             combatRole = chosenRole;
+            appearancePreset = Mathf.Abs(preset) % 4;
 
             ApplyRoleStats(chosenRole);
             if (origin == OriginType.DeTuTheGia) silverGold += 250;
             if (origin == OriginType.HauDueCoToc) currentQi += 35;
 
             RebuildCharacterVisuals();
+            SetShowcaseMode(false);
             OnStatsUpdated?.Invoke();
         }
 
@@ -221,6 +276,19 @@ namespace CuuThien.Player
 
         private void HandleCameraOrbit(float dt)
         {
+            if (isShowcaseMode)
+            {
+                if (autoRotateShowcase) showcaseYaw += 32f * dt;
+                if (Input.GetMouseButton(1))
+                    showcaseYaw += Input.GetAxis("Mouse X") * 5.2f;
+                float sScroll = Input.GetAxis("Mouse ScrollWheel");
+                if (Mathf.Abs(sScroll) > 0.001f)
+                    showcaseDistance = Mathf.Clamp(showcaseDistance - sScroll * 2.2f, 2.75f, 5.4f);
+
+                transform.rotation = Quaternion.Euler(0f, 180f + showcaseYaw, 0f);
+                return;
+            }
+
             if (inputBlockedByUi) return;
 
             if (Input.GetMouseButton(1))
@@ -551,6 +619,20 @@ namespace CuuThien.Player
         private void UpdateThirdPersonCamera(float dt)
         {
             if (_mainCam == null) return;
+
+            if (isShowcaseMode)
+            {
+                // Hero stands on the Thanh Vân Trấn stone pedestal facing South (-Z) toward the camera,
+                // so behind the hero you see the pagoda archway, lanterns, bamboo wilds, and night moon!
+                Vector3 focus = transform.position + Vector3.up * showcaseHeightOffset;
+                Vector3 desiredShowcase = transform.position + new Vector3(0f, 1.38f, -showcaseDistance);
+                if (_smoothedCamPos == Vector3.zero) _smoothedCamPos = desiredShowcase;
+                _smoothedCamPos = Vector3.Lerp(_smoothedCamPos, desiredShowcase, Mathf.Clamp01(dt * 9f));
+                _mainCam.transform.position = _smoothedCamPos;
+                _mainCam.transform.LookAt(focus);
+                return;
+            }
+
             Quaternion rot = Quaternion.Euler(camPitch, camYaw, 0f);
             Vector3 pivot = transform.position + Vector3.up * 1.45f + (rot * Vector3.right) * 0.55f;
             Vector3 desired = pivot - (rot * Vector3.forward) * camDistance;
