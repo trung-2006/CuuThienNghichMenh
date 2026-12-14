@@ -27,6 +27,7 @@ namespace CuuThien.Editor
         private const string DefaultThemePath = "Assets/UI Toolkit/UnityThemes/UnityDefaultRuntimeTheme.tss";
         private const string VolumeProfilePath = "Assets/_Project/Settings/DarkXianxiaVolume.asset";
         private const string BaseLitMatPath = "Assets/_Project/Settings/CuuThienBaseLit.mat";
+        private const string BaseParticleMatPath = "Assets/_Project/Settings/CuuThienBaseParticle.mat";
         private const string VnFontPath = "Assets/_Project/Art/UI/Fonts/CuuThienVN.ttf";
         private const string PcOutputExe = "Builds/PC/CuuThienNghichMenh.exe";
         private const string WebGlOutputDir = "Builds/WebGL";
@@ -96,6 +97,13 @@ namespace CuuThien.Editor
                 AssetDatabase.CreateAsset(baseLit, BaseLitMatPath);
             }
 
+            Material baseParticle = AssetDatabase.LoadAssetAtPath<Material>(BaseParticleMatPath);
+            if (baseParticle == null)
+            {
+                baseParticle = new Material(Shader.Find("Sprites/Default"));
+                AssetDatabase.CreateAsset(baseParticle, BaseParticleMatPath);
+            }
+
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
@@ -104,6 +112,7 @@ namespace CuuThien.Editor
             ps = AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelSettingsPath);
             vp = AssetDatabase.LoadAssetAtPath<VolumeProfile>(VolumeProfilePath);
             baseLit = AssetDatabase.LoadAssetAtPath<Material>(BaseLitMatPath);
+            baseParticle = AssetDatabase.LoadAssetAtPath<Material>(BaseParticleMatPath);
             if (ps == null) throw new Exception("Failed to reload PanelSettings after NewScene.");
 
             // Dark Xianxia Atmosphere: Gradient Ambient + Palette-tinted Night Fog (no default skybox gray!)
@@ -149,6 +158,7 @@ namespace CuuThien.Editor
             var worldComp = worldGo.AddComponent<ThanhVanTranWorld>();
             var wSo = new SerializedObject(worldComp);
             wSo.FindProperty("baseLitMaterial").objectReferenceValue = baseLit;
+            wSo.FindProperty("baseParticleMaterial").objectReferenceValue = baseParticle;
             wSo.ApplyModifiedPropertiesWithoutUndo();
 
             // UI Toolkit HUD + Vietnamese Font

@@ -2,16 +2,15 @@ using System;
 using System.Collections;
 using UnityEngine;
 using CuuThien.Core;
+using CuuThien.VFX;
 
 namespace CuuThien.Player
 {
     /// <summary>
-    /// Full 3D Third-Person Action Cultivator Controller for "Cửu Thiên Nghịch Mệnh".
-    /// Includes:
-    /// - 360° Orbital Third-Person Camera (Right-Click drag / Q-E / Scroll Zoom, shoulder framing)
-    /// - Procedural 3D character rig with gait bob, alternating limb swing, lean, jump squash/stretch,
-    ///   secondary cape sway, and smooth idle breathing settle (craft-game-floors character-motion).
-    /// - 3-Hit Combo, 3 Role Skills (1/2/3), Dash (Shift), Jump (Space), and Lôi Kiếp Breakthrough (B).
+    /// Upgraded 3D Third-Person Action Cultivator Controller for "Cửu Thiên Nghịch Mệnh":
+    /// - 5 distinct Role 3D Character Rigs & Weapons via CharacterRig3DBuilder (live switchable via [Tab])
+    /// - Weapon TrailRenderer + 3-Hit animated combo with 3D Slash Arcs & Hit-Stop
+    /// - Role-specific Skill [1], Afterimage Dash Skill [2], Grand 8-Sword Sky Formation [3], and 3D Lôi Kiếp [B]
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public class Hero3DController : MonoBehaviour
@@ -31,22 +30,22 @@ namespace CuuThien.Player
         public float currentMp = 150f;
         public int currentQi = 0;
         public int requiredQi = 100;
-        public int baseAttack = 42;
+        public int baseAttack = 48;
         public int silverGold = 120;
         public int sectReputation = 0;
         public bool inputBlockedByUi = true;
 
         [Header("Movement & 360° Camera")]
-        public float moveSpeed = 6.8f;
-        public float dashSpeed = 16.5f;
-        public float jumpHeight = 2.3f;
+        public float moveSpeed = 7.0f;
+        public float dashSpeed = 17.5f;
+        public float jumpHeight = 2.4f;
         public float gravity = -22f;
-        public float camDistance = 6.4f;
-        public float camPitch = 22f;
+        public float camDistance = 6.2f;
+        public float camPitch = 20f;
         public float camYaw = 15f;
 
         public float[] SkillCooldowns { get; } = new float[3];
-        public float[] SkillMaxCooldowns { get; } = { 3.5f, 5.5f, 9.0f };
+        public float[] SkillMaxCooldowns { get; } = { 3.0f, 4.5f, 8.0f };
         public float DashCooldown { get; private set; }
         public bool IsAlive => currentHp > 0;
         public bool CanBreakthrough => currentQi >= requiredQi && !(realmMajor == RealmMajor.KimDan && realmMinor == RealmMinor.DinhPhong);
@@ -56,6 +55,7 @@ namespace CuuThien.Player
 
         private CharacterController _cc;
         private Camera _mainCam;
+        private CultivatorRigRefs _rig;
         private Vector3 _velocity;
         private Vector3 _smoothedCamPos;
         private float _dashTimer;
@@ -63,16 +63,13 @@ namespace CuuThien.Player
         private float _basicCd;
         private int _comboStep;
         private float _comboReset;
-        private float _attackAnimTimer;
+        private float _attackAnimTimer, _attackAnimDuration = 0.24f;
+        private int _activeAttackStyle; // 1=horizontal, 2=diagonal, 3=spin360
         private float _shakeTimer, _shakeAmp;
-        private float _gaitPhase, _gaitBlend;
+        private float _gaitPhase, _gaitBlend, _footstepTimer;
         private float _squashTimer;
-        private bool _wasGrounded = true;
-
-        // Articulated 3D Procedural Rig Parts
-        private Transform _rigRoot, _torso, _head, _armL, _armR, _legL, _legR, _cape, _weaponPivot;
-        private Renderer _robeRenderer, _sashRenderer, _weaponBladeRenderer;
         private float _capeLagAngle;
+        private bool _wasGrounded = true;
 
         private AudioSource _sfx;
         private AudioClip _clipSlash, _clipSkill, _clipDash, _clipThunder;
@@ -84,7 +81,6 @@ namespace CuuThien.Player
             _cc.radius = 0.38f;
             _cc.center = new Vector3(0f, 0.925f, 0f);
 
-            // Physics floor rule (character-motion.md): kinematic RB + trigger collider so pickups/clues always fire
             var rb = gameObject.AddComponent<Rigidbody>();
             rb.isKinematic = true;
             rb.useGravity = false;
@@ -97,17 +93,17 @@ namespace CuuThien.Player
             requiredQi = CuuThienLore.RequiredQiForStep(realmMajor, realmMinor);
 
             SetupAudio();
-            BuildProceduralCultivatorRig();
+            RebuildCharacterVisuals();
         }
 
         private void SetupAudio()
         {
             _sfx = gameObject.AddComponent<AudioSource>();
             _sfx.playOnAwake = false;
-            _clipSlash = MakeTone("slash", 420f, 130f, 0.09f, 0.16f, true);
-            _clipSkill = MakeTone("skill", 260f, 75f, 0.28f, 0.22f, true);
-            _clipDash = MakeTone("dash", 580f, 220f, 0.12f, 0.14f, false);
-            _clipThunder = MakeTone("thunder", 180f, 42f, 0.55f, 0.28f, true);
+            _clipSlash = MakeTone("slash", 440f, 130f, 0.09f, 0.16f, true);
+            _clipSkill = MakeTone("skill", 280f, 70f, 0.30f, 0.22f, true);
+            _clipDash = MakeTone("dash", 620f, 220f, 0.12f, 0.14f, false);
+            _clipThunder = MakeTone("thunder", 185f, 40f, 0.58f, 0.28f, true);
         }
 
         private static AudioClip MakeTone(string name, float f0, float f1, float dur, float vol, bool saw)
@@ -128,74 +124,9 @@ namespace CuuThien.Player
             return clip;
         }
 
-        private void BuildProceduralCultivatorRig()
+        public void RebuildCharacterVisuals()
         {
-            _rigRoot = new GameObject("CultivatorRig").transform;
-            _rigRoot.SetParent(transform, false);
-
-            var matRobe = CuuThienPalette.GetLitMaterial("HeroRobe", CuuThienPalette.HeroPrimary, 0.22f);
-            var matTrim = CuuThienPalette.GetLitMaterial("HeroTrim", CuuThienPalette.HeroSecondary, 0.35f, 0.15f);
-            var matSkin = CuuThienPalette.GetLitMaterial("HeroSkin", CuuThienPalette.HeroSkin, 0.18f);
-            var matHair = CuuThienPalette.GetLitMaterial("HeroHair", CuuThienPalette.RoofTile, 0.40f);
-            var matGold = CuuThienPalette.GetLitMaterial("HeroGold", CuuThienPalette.AccentGold, 0.65f, 0.6f, CuuThienPalette.AccentGold, 0.6f);
-            var matBlade = CuuThienPalette.GetLitMaterial("HeroBlade", CuuThienPalette.AccentCyan, 0.80f, 0.7f, CuuThienPalette.AccentCyan, 1.8f);
-
-            // Torso (tapered martial robe)
-            _torso = CreatePart("Torso", PrimitiveType.Capsule, _rigRoot, new Vector3(0f, 1.05f, 0f), new Vector3(0.46f, 0.44f, 0.32f), matRobe);
-            _robeRenderer = _torso.GetComponent<Renderer>();
-
-            // Armored shoulder pauldrons & waist sash
-            CreatePart("Belt", PrimitiveType.Cylinder, _torso, new Vector3(0f, -0.35f, 0f), new Vector3(1.06f, 0.18f, 1.08f), matTrim);
-            var pauldronL = CreatePart("PauldronL", PrimitiveType.Sphere, _torso, new Vector3(-0.62f, 0.42f, 0f), new Vector3(0.46f, 0.36f, 0.48f), matTrim);
-            pauldronL.localRotation = Quaternion.Euler(0, 0, 14f);
-            var pauldronR = CreatePart("PauldronR", PrimitiveType.Sphere, _torso, new Vector3(0.62f, 0.42f, 0f), new Vector3(0.46f, 0.36f, 0.48f), matTrim);
-            pauldronR.localRotation = Quaternion.Euler(0, 0, -14f);
-
-            // Flowing rear cloak/sash (secondary motion)
-            _cape = new GameObject("CapePivot").transform;
-            _cape.SetParent(_torso, false);
-            _cape.localPosition = new Vector3(0f, 0.38f, -0.45f);
-            var capeMesh = CreatePart("CapeCloth", PrimitiveType.Cube, _cape, new Vector3(0f, -0.82f, -0.10f), new Vector3(0.95f, 1.55f, 0.08f), matTrim);
-            _sashRenderer = capeMesh.GetComponent<Renderer>();
-
-            // Head + Hair Topknot + Golden Hairpin (Exaggerated Dark Xianxia silhouette)
-            _head = CreatePart("Head", PrimitiveType.Sphere, _torso, new Vector3(0f, 0.96f, 0.03f), new Vector3(0.66f, 0.68f, 0.72f), matSkin);
-            CreatePart("HairCap", PrimitiveType.Sphere, _head, new Vector3(0f, 0.16f, -0.06f), new Vector3(1.06f, 0.96f, 1.06f), matHair);
-            CreatePart("Topknot", PrimitiveType.Sphere, _head, new Vector3(0f, 0.62f, -0.10f), new Vector3(0.36f, 0.42f, 0.36f), matHair);
-            var pin = CreatePart("CrownPin", PrimitiveType.Cylinder, _head, new Vector3(0f, 0.62f, -0.10f), new Vector3(0.08f, 0.42f, 0.08f), matGold);
-            pin.localRotation = Quaternion.Euler(0f, 0f, 90f);
-
-            // Arms
-            _armL = new GameObject("ArmL").transform;
-            _armL.SetParent(_torso, false);
-            _armL.localPosition = new Vector3(-0.62f, 0.30f, 0f);
-            CreatePart("ArmLMesh", PrimitiveType.Capsule, _armL, new Vector3(0f, -0.45f, 0f), new Vector3(0.28f, 0.55f, 0.30f), matRobe);
-
-            _armR = new GameObject("ArmR").transform;
-            _armR.SetParent(_torso, false);
-            _armR.localPosition = new Vector3(0.62f, 0.30f, 0f);
-            CreatePart("ArmRMesh", PrimitiveType.Capsule, _armR, new Vector3(0f, -0.45f, 0f), new Vector3(0.28f, 0.55f, 0.30f), matRobe);
-
-            // Glowing 3D Xianxia Spirit Sword attached to Right Arm
-            _weaponPivot = new GameObject("WeaponPivot").transform;
-            _weaponPivot.SetParent(_armR, false);
-            _weaponPivot.localPosition = new Vector3(0.05f, -0.85f, 0.25f);
-            _weaponPivot.localRotation = Quaternion.Euler(20f, 0f, 0f);
-            CreatePart("Hilt", PrimitiveType.Cylinder, _weaponPivot, new Vector3(0f, 0f, -0.1f), new Vector3(0.09f, 0.22f, 0.09f), matGold).localRotation = Quaternion.Euler(90f, 0f, 0f);
-            CreatePart("Guard", PrimitiveType.Cube, _weaponPivot, new Vector3(0f, 0f, 0.14f), new Vector3(0.34f, 0.07f, 0.08f), matGold);
-            var blade = CreatePart("Blade", PrimitiveType.Cube, _weaponPivot, new Vector3(0f, 0f, 1.05f), new Vector3(0.11f, 0.03f, 1.75f), matBlade);
-            _weaponBladeRenderer = blade.GetComponent<Renderer>();
-
-            // Legs
-            _legL = new GameObject("LegL").transform;
-            _legL.SetParent(_rigRoot, false);
-            _legL.localPosition = new Vector3(-0.15f, 0.72f, 0f);
-            CreatePart("LegLMesh", PrimitiveType.Capsule, _legL, new Vector3(0f, -0.34f, 0f), new Vector3(0.17f, 0.36f, 0.18f), matTrim);
-
-            _legR = new GameObject("LegR").transform;
-            _legR.SetParent(_rigRoot, false);
-            _legR.localPosition = new Vector3(0.15f, 0.72f, 0f);
-            CreatePart("LegRMesh", PrimitiveType.Capsule, _legR, new Vector3(0f, -0.34f, 0f), new Vector3(0.17f, 0.36f, 0.18f), matTrim);
+            _rig = CharacterRig3DBuilder.BuildRig(transform, isFemale, combatRole);
         }
 
         public void ApplyCharacterConfig(string nameInput, bool female, OriginType chosenOrigin, CombatRole chosenRole)
@@ -205,34 +136,47 @@ namespace CuuThien.Player
             origin = chosenOrigin;
             combatRole = chosenRole;
 
-            // Role starting balance & visual weapon/aura tint
-            switch (combatRole)
-            {
-                case CombatRole.KiemTu: maxHp = 420; baseAttack = 48; moveSpeed = 7.2f; break;
-                case CombatRole.DaoTu:  maxHp = 480; baseAttack = 52; moveSpeed = 6.6f; break;
-                case CombatRole.PhapTu: maxHp = 370; baseAttack = 58; moveSpeed = 6.7f; break;
-                case CombatRole.TheTu:  maxHp = 600; baseAttack = 40; moveSpeed = 6.4f; break;
-                case CombatRole.LinhTu: maxHp = 410; baseAttack = 45; moveSpeed = 6.9f; break;
-            }
+            ApplyRoleStats(chosenRole);
             if (origin == OriginType.DeTuTheGia) silverGold += 250;
             if (origin == OriginType.HauDueCoToc) currentQi += 35;
 
-            currentHp = maxHp;
-            currentMp = maxMp;
-
-            Color primary = female ? CuuThienPalette.NpcToVanNinh : CuuThienPalette.HeroPrimary;
-            Color bladeCol = combatRole switch
-            {
-                CombatRole.DaoTu => CuuThienPalette.AccentCrimson,
-                CombatRole.PhapTu => CuuThienPalette.AccentGold,
-                CombatRole.LinhTu => CuuThienPalette.PropJade * 2.2f,
-                _ => CuuThienPalette.AccentCyan
-            };
-            if (_robeRenderer != null) _robeRenderer.sharedMaterial = CuuThienPalette.GetLitMaterial("HeroRobe_" + (female ? "F" : "M"), primary, 0.25f);
-            if (_weaponBladeRenderer != null) _weaponBladeRenderer.sharedMaterial = CuuThienPalette.GetLitMaterial("HeroBlade_" + combatRole, bladeCol, 0.8f, 0.6f, bladeCol, 2.0f);
-
+            RebuildCharacterVisuals();
             OnStatsUpdated?.Invoke();
         }
+
+        public void CycleCombatRole()
+        {
+            combatRole = (CombatRole)(((int)combatRole + 1) % 5);
+            ApplyRoleStats(combatRole);
+            RebuildCharacterVisuals();
+            SkillVfxManager3D.Instance?.SpawnShockwaveRing(transform.position + Vector3.up * 0.2f, SkillVfxManager3D.GetRoleColor(combatRole), 3.0f, 0.35f);
+            SkillVfxManager3D.Instance?.EmitSparks(transform.position + Vector3.up * 1.1f, SkillVfxManager3D.GetRoleColor(combatRole), 20);
+            OnNotice?.Invoke($"Đổi vai trò chiến đấu: {CuuThienLore.RoleName(combatRole)} — {GetSkill1Name(combatRole)}!", SkillVfxManager3D.GetRoleColor(combatRole));
+            OnStatsUpdated?.Invoke();
+        }
+
+        private void ApplyRoleStats(CombatRole role)
+        {
+            switch (role)
+            {
+                case CombatRole.KiemTu: maxHp = 420; baseAttack = 48; moveSpeed = 7.3f; break;
+                case CombatRole.DaoTu:  maxHp = 480; baseAttack = 54; moveSpeed = 6.7f; break;
+                case CombatRole.PhapTu: maxHp = 370; baseAttack = 60; moveSpeed = 6.8f; break;
+                case CombatRole.TheTu:  maxHp = 620; baseAttack = 44; moveSpeed = 6.5f; break;
+                case CombatRole.LinhTu: maxHp = 420; baseAttack = 48; moveSpeed = 7.0f; break;
+            }
+            currentHp = Mathf.Min(maxHp, Mathf.Max(currentHp, maxHp));
+            currentMp = maxMp;
+        }
+
+        public static string GetSkill1Name(CombatRole role) => role switch
+        {
+            CombatRole.KiemTu => "Vạn Kiếm Quy Tông",
+            CombatRole.DaoTu  => "Huyết Nguyệt Trảm",
+            CombatRole.PhapTu => "Cửu Thiên Hỏa Cầu",
+            CombatRole.TheTu  => "Băng Sơn Quyền",
+            _                 => "Thanh Linh Trói Hồn"
+        };
 
         private void Update()
         {
@@ -254,10 +198,7 @@ namespace CuuThien.Player
             AnimateProceduralMotion(dt);
         }
 
-        private void LateUpdate()
-        {
-            UpdateThirdPersonCamera(Time.deltaTime);
-        }
+        private void LateUpdate() => UpdateThirdPersonCamera(Time.deltaTime);
 
         private void TickCooldownsAndRegen(float dt)
         {
@@ -268,9 +209,12 @@ namespace CuuThien.Player
             for (int i = 0; i < 3; i++)
                 if (SkillCooldowns[i] > 0f) SkillCooldowns[i] = Mathf.Max(0f, SkillCooldowns[i] - dt);
 
+            if (_rig.WeaponTrail != null)
+                _rig.WeaponTrail.emitting = _attackAnimTimer > 0.03f || _dashTimer > 0f;
+
             if (IsAlive)
             {
-                currentMp = Mathf.Min(maxMp, currentMp + 10f * dt);
+                currentMp = Mathf.Min(maxMp, currentMp + 12f * dt);
                 if (currentHp < maxHp) currentHp = Mathf.Min(maxHp, currentHp + Mathf.RoundToInt(4f * dt));
             }
         }
@@ -289,13 +233,17 @@ namespace CuuThien.Player
 
             float scroll = Input.GetAxis("Mouse ScrollWheel");
             if (Mathf.Abs(scroll) > 0.001f)
-                camDistance = Mathf.Clamp(camDistance - scroll * 4.2f, 4.0f, 11.5f);
+                camDistance = Mathf.Clamp(camDistance - scroll * 4.2f, 3.8f, 11.5f);
         }
 
         private void HandleMovement(float dt)
         {
             bool grounded = _cc.isGrounded;
-            if (grounded && !_wasGrounded) _squashTimer = 0.14f;
+            if (grounded && !_wasGrounded)
+            {
+                _squashTimer = 0.14f;
+                SkillVfxManager3D.Instance?.EmitFootstepDust(transform.position);
+            }
             _wasGrounded = grounded;
 
             if (grounded && _velocity.y < 0f) _velocity.y = -2f;
@@ -308,11 +256,8 @@ namespace CuuThien.Player
 
             if (Input.GetKeyDown(KeyCode.LeftShift) && DashCooldown <= 0f && _dashTimer <= 0f)
             {
-                _dashTimer = 0.22f;
-                DashCooldown = 1.6f;
-                _dashDir = moveDir.sqrMagnitude > 0.01f ? moveDir : transform.forward;
-                PlaySfx(_clipDash);
-                SpawnSlashRing(transform.position + Vector3.up * 0.9f, CuuThienPalette.AccentCyan, 1.8f, 0.22f);
+                StartDash(moveDir.sqrMagnitude > 0.01f ? moveDir : transform.forward, 0.22f, spawnAfterimages: true);
+                DashCooldown = 1.4f;
             }
 
             if (_dashTimer > 0f)
@@ -324,17 +269,44 @@ namespace CuuThien.Player
             else if (moveDir.sqrMagnitude > 0.01f)
             {
                 _cc.Move(moveDir * (moveSpeed * dt));
-                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(moveDir), 12f * dt);
+                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(moveDir), 13f * dt);
+
+                _footstepTimer -= dt;
+                if (grounded && _footstepTimer <= 0f)
+                {
+                    _footstepTimer = 0.34f;
+                    SkillVfxManager3D.Instance?.EmitFootstepDust(transform.position);
+                }
             }
 
             if (Input.GetKeyDown(KeyCode.Space) && grounded)
             {
                 _velocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);
-                _squashTimer = -0.14f; // Rise stretch
+                _squashTimer = -0.14f;
+                SkillVfxManager3D.Instance?.EmitFootstepDust(transform.position);
             }
 
             _velocity.y += gravity * dt;
             _cc.Move(_velocity * dt);
+        }
+
+        private void StartDash(Vector3 dir, float duration, bool spawnAfterimages)
+        {
+            _dashTimer = duration;
+            _dashDir = dir.normalized;
+            PlaySfx(_clipDash);
+            Color col = SkillVfxManager3D.GetRoleColor(combatRole);
+            SkillVfxManager3D.Instance?.SpawnShockwaveRing(transform.position + Vector3.up * 0.9f, col, 2.2f, 0.22f);
+            if (spawnAfterimages) StartCoroutine(SpawnDashAfterimagesRoutine(col));
+        }
+
+        private IEnumerator SpawnDashAfterimagesRoutine(Color col)
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                SkillVfxManager3D.Instance?.SpawnAfterimage(transform.position, transform.rotation, col);
+                yield return new WaitForSeconds(0.06f);
+            }
         }
 
         private void ApplyGravityOnly(float dt)
@@ -351,28 +323,49 @@ namespace CuuThien.Player
             if (Input.GetKeyDown(KeyCode.Alpha2)) TryCastSkill(1);
             if (Input.GetKeyDown(KeyCode.Alpha3)) TryCastSkill(2);
             if (Input.GetKeyDown(KeyCode.B)) TryBreakthrough();
+            if (Input.GetKeyDown(KeyCode.Tab)) CycleCombatRole();
         }
 
         public void TryBasicAttack()
         {
             if (!IsAlive || _basicCd > 0f) return;
-            _basicCd = 0.34f;
+            _basicCd = 0.30f;
             _comboStep = (_comboStep % 3) + 1;
-            _comboReset = 0.9f;
-            _attackAnimTimer = 0.22f;
+            _comboReset = 0.95f;
+            _activeAttackStyle = _comboStep;
+            _attackAnimDuration = _comboStep == 3 ? 0.32f : 0.22f;
+            _attackAnimTimer = _attackAnimDuration;
 
-            float mult = _comboStep == 3 ? 1.45f : 1.0f;
-            PlaySfx(_clipSlash, 0.9f + _comboStep * 0.08f);
-            Vector3 center = transform.position + transform.forward * 1.9f + Vector3.up * 0.9f;
-            Color fxCol = _comboStep == 3 ? CuuThienPalette.AccentGold : CuuThienPalette.AccentCyan;
-            SpawnSlashRing(center, fxCol, _comboStep == 3 ? 3.2f : 2.1f, 0.20f);
-            DealSphereDamage(center, 2.5f, Mathf.RoundToInt(baseAttack * mult));
+            // Step forward slightly for snappy action feel
+            _cc.Move(transform.forward * (_comboStep == 3 ? 0.65f : 0.35f));
+
+            float mult = _comboStep == 3 ? 1.55f : 1.0f;
+            PlaySfx(_clipSlash, 0.90f + _comboStep * 0.09f);
+
+            Color roleCol = SkillVfxManager3D.GetRoleColor(combatRole);
+            Vector3 origin = transform.position + Vector3.up * 1.15f;
+            if (_comboStep == 3)
+            {
+                SkillVfxManager3D.Instance?.SpawnSlashArc(origin, transform.rotation, CuuThienPalette.AccentGold, 2.8f, 0f, 0.26f);
+                SkillVfxManager3D.Instance?.SpawnShockwaveRing(transform.position + Vector3.up * 0.15f, roleCol, 3.6f, 0.28f);
+                ShakeCamera(0.14f, 0.18f);
+            }
+            else
+            {
+                float tilt = _comboStep == 1 ? 14f : -22f;
+                SkillVfxManager3D.Instance?.SpawnSlashArc(origin, transform.rotation, roleCol, 2.2f, tilt, 0.20f);
+            }
+
+            Vector3 hitCenter = transform.position + transform.forward * 1.85f + Vector3.up * 0.9f;
+            int hits = DealSphereDamage(hitCenter, _comboStep == 3 ? 3.2f : 2.5f, Mathf.RoundToInt(baseAttack * mult));
+            if (hits > 0 && _comboStep == 3)
+                SkillVfxManager3D.Instance?.TriggerHitStop(0.055f);
         }
 
         public void TryCastSkill(int idx)
         {
             if (!IsAlive || idx < 0 || idx > 2 || SkillCooldowns[idx] > 0f) return;
-            float mpCost = idx == 0 ? 22f : idx == 1 ? 35f : 50f;
+            float mpCost = idx == 0 ? 20f : idx == 1 ? 28f : 45f;
             if (currentMp < mpCost)
             {
                 OnNotice?.Invoke("Linh lực không đủ!", CuuThienPalette.AccentCrimson);
@@ -380,18 +373,41 @@ namespace CuuThien.Player
             }
             currentMp -= mpCost;
             SkillCooldowns[idx] = SkillMaxCooldowns[idx];
-            _attackAnimTimer = 0.30f;
+            _activeAttackStyle = idx == 2 ? 3 : 2;
+            _attackAnimDuration = 0.32f;
+            _attackAnimTimer = _attackAnimDuration;
 
-            PlaySfx(_clipSkill);
-            ShakeCamera(idx == 2 ? 0.32f : 0.16f, idx == 2 ? 0.35f : 0.18f);
+            PlaySfx(_clipSkill, idx == 2 ? 0.85f : 1.05f);
+            Color col = SkillVfxManager3D.GetRoleColor(combatRole);
 
-            float radius = idx == 0 ? 3.6f : idx == 1 ? 4.4f : 5.8f;
-            float dmgMult = idx == 0 ? 1.85f : idx == 1 ? 2.35f : 3.4f;
-            Color col = idx == 0 ? CuuThienPalette.AccentCyan : idx == 1 ? CuuThienPalette.AccentCrimson : CuuThienPalette.AccentGold;
-
-            Vector3 center = transform.position + transform.forward * (idx == 0 ? 2.4f : 1.2f) + Vector3.up * 0.8f;
-            SpawnSlashRing(center, col, radius * 1.45f, 0.38f);
-            DealSphereDamage(center, radius, Mathf.RoundToInt(baseAttack * dmgMult));
+            if (idx == 0)
+            {
+                // Skill 1: Unique 3D Role Signature Skill!
+                ShakeCamera(0.15f, 0.18f);
+                SkillVfxManager3D.Instance?.SpawnRoleSkill1(combatRole, transform.position, transform.forward,
+                    (hitPos, rad) => DealSphereDamage(hitPos, rad, Mathf.RoundToInt(baseAttack * 1.95f)));
+            }
+            else if (idx == 1)
+            {
+                // Skill 2: Huyết Ảnh Xung Kích — Dash through enemies with 3 Afterimages + Crimson Slash!
+                StartDash(transform.forward, 0.28f, spawnAfterimages: true);
+                ShakeCamera(0.16f, 0.20f);
+                SkillVfxManager3D.Instance?.SpawnSlashArc(transform.position + Vector3.up * 1.1f, transform.rotation, CuuThienPalette.AccentCrimson, 3.0f, -12f, 0.28f);
+                int hits = DealSphereDamage(transform.position + transform.forward * 2.5f + Vector3.up, 3.8f, Mathf.RoundToInt(baseAttack * 2.3f));
+                if (hits > 0) SkillVfxManager3D.Instance?.TriggerHitStop(0.05f);
+            }
+            else
+            {
+                // Skill 3: Grand Ultimate — 8 Giant Sky Swords / Thunder Pillars + Formation Circle!
+                ShakeCamera(0.38f, 0.36f);
+                Vector3 center = transform.position + transform.forward * 2.6f;
+                SkillVfxManager3D.Instance?.SpawnGrandUltimateArray(combatRole, center,
+                    (impactCenter, rad) =>
+                    {
+                        ShakeCamera(0.30f, 0.32f);
+                        DealSphereDamage(impactCenter + Vector3.up, rad, Mathf.RoundToInt(baseAttack * 3.6f));
+                    });
+            }
         }
 
         public void TryBreakthrough()
@@ -403,26 +419,19 @@ namespace CuuThien.Player
             }
 
             currentQi -= requiredQi;
-            if (realmMinor < RealmMinor.DinhPhong)
-            {
-                realmMinor++;
-            }
-            else if (realmMajor < RealmMajor.KimDan)
-            {
-                realmMajor++;
-                realmMinor = RealmMinor.SoKy;
-            }
+            if (realmMinor < RealmMinor.DinhPhong) realmMinor++;
+            else if (realmMajor < RealmMajor.KimDan) { realmMajor++; realmMinor = RealmMinor.SoKy; }
 
             requiredQi = CuuThienLore.RequiredQiForStep(realmMajor, realmMinor);
-            maxHp += 140;
+            maxHp += 150;
             maxMp += 30f;
-            baseAttack += 18;
+            baseAttack += 20;
             currentHp = maxHp;
             currentMp = maxMp;
 
             PlaySfx(_clipThunder);
-            ShakeCamera(0.55f, 0.45f);
-            SpawnLightningPillar(transform.position);
+            ShakeCamera(0.60f, 0.48f);
+            SkillVfxManager3D.Instance?.SpawnLoiKiepBreakthrough(transform.position);
             OnNotice?.Invoke($"LÔI KIẾP THÀNH CÔNG! Đột phá {CuuThienLore.FormatRealm(realmMajor, realmMinor)}!", CuuThienPalette.AccentGold);
             OnStatsUpdated?.Invoke();
         }
@@ -436,9 +445,10 @@ namespace CuuThien.Player
 
         public void TakeDamage(int amount)
         {
-            if (!IsAlive || _dashTimer > 0f) return; // Dash i-frame!
+            if (!IsAlive || _dashTimer > 0f) return;
             currentHp = Mathf.Max(0, currentHp - amount);
             ShakeCamera(0.14f, 0.16f);
+            SkillVfxManager3D.Instance?.EmitSparks(transform.position + Vector3.up * 1.1f, CuuThienPalette.AccentCrimson, 10);
             if (!IsAlive)
                 OnNotice?.Invoke("Bạn đã trọng thương! Bấm Hồi Sinh tại Thanh Vân Trấn.", CuuThienPalette.AccentCrimson);
             OnStatsUpdated?.Invoke();
@@ -454,8 +464,9 @@ namespace CuuThien.Player
             OnStatsUpdated?.Invoke();
         }
 
-        private void DealSphereDamage(Vector3 center, float radius, int damage)
+        private int DealSphereDamage(Vector3 center, float radius, int damage)
         {
+            int count = 0;
             Collider[] hits = Physics.OverlapSphere(center, radius);
             foreach (var col in hits)
             {
@@ -464,43 +475,65 @@ namespace CuuThien.Player
                 if (enemy != null && enemy.IsAlive)
                 {
                     enemy.TakeDamage(damage, this);
+                    count++;
                 }
             }
+            return count;
         }
 
         private void AnimateProceduralMotion(float dt)
         {
+            if (_rig.RigRoot == null) return;
+
             float horizSpeed = new Vector3(_cc.velocity.x, 0f, _cc.velocity.z).magnitude;
             float speedN = Mathf.Clamp01(horizSpeed / Mathf.Max(0.1f, moveSpeed));
-            _gaitBlend = Mathf.MoveTowards(_gaitBlend, speedN, dt * 4.5f);
-            _gaitPhase += dt * Mathf.Lerp(1.2f, 2.6f, _gaitBlend) * Mathf.PI * 2f;
+            _gaitBlend = Mathf.MoveTowards(_gaitBlend, speedN, dt * 4.8f);
+            _gaitPhase += dt * Mathf.Lerp(1.2f, 2.7f, _gaitBlend) * Mathf.PI * 2f;
 
-            // Idle breathe + running gait bob & lean
             float breathe = Mathf.Sin(Time.time * 2.2f) * 0.025f * (1f - _gaitBlend);
             float gaitBob = Mathf.Abs(Mathf.Sin(_gaitPhase)) * 0.09f * _gaitBlend;
-            _torso.localPosition = new Vector3(0f, 1.05f + breathe + gaitBob, 0f);
-            _torso.localRotation = Quaternion.Euler(9f * _gaitBlend, 0f, Mathf.Sin(_gaitPhase * 0.5f) * 3f * _gaitBlend);
+            _rig.Torso.localPosition = new Vector3(0f, 1.08f + breathe + gaitBob, 0f);
 
-            // Alternating limb swing
-            float swing = Mathf.Sin(_gaitPhase) * 38f * _gaitBlend;
-            _legL.localRotation = Quaternion.Euler(swing, 0f, 0f);
-            _legR.localRotation = Quaternion.Euler(-swing, 0f, 0f);
-            _armL.localRotation = Quaternion.Euler(-swing * 0.75f, 0f, 8f);
+            float spinYaw = 0f;
+            if (_attackAnimTimer > 0f && _activeAttackStyle == 3)
+            {
+                float p = 1f - (_attackAnimTimer / Mathf.Max(0.01f, _attackAnimDuration));
+                spinYaw = p * 360f;
+            }
+            _rig.Torso.localRotation = Quaternion.Euler(10f * _gaitBlend, spinYaw, Mathf.Sin(_gaitPhase * 0.5f) * 3f * _gaitBlend);
+
+            float swing = Mathf.Sin(_gaitPhase) * 40f * _gaitBlend;
+            _rig.LegL.localRotation = Quaternion.Euler(swing, 0f, 0f);
+            _rig.LegR.localRotation = Quaternion.Euler(-swing, 0f, 0f);
+            _rig.ArmL.localRotation = Quaternion.Euler(-swing * 0.75f, 0f, 10f);
 
             if (_attackAnimTimer > 0f)
             {
-                float p = 1f - (_attackAnimTimer / 0.25f);
-                _armR.localRotation = Quaternion.Euler(Mathf.Lerp(-75f, 55f, p), Mathf.Lerp(-35f, 45f, p), -12f);
+                float p = 1f - (_attackAnimTimer / Mathf.Max(0.01f, _attackAnimDuration));
+                float armX = _activeAttackStyle == 1 ? Mathf.Lerp(-65f, 65f, p) : Mathf.Lerp(55f, -75f, p);
+                float armY = _activeAttackStyle == 1 ? Mathf.Lerp(-55f, 65f, p) : Mathf.Lerp(60f, -55f, p);
+                _rig.ArmR.localRotation = Quaternion.Euler(armX, armY, -16f);
             }
             else
             {
-                _armR.localRotation = Quaternion.Euler(swing * 0.65f - 10f, 0f, -8f);
+                _rig.ArmR.localRotation = Quaternion.Euler(swing * 0.65f - 12f, 0f, -10f);
             }
 
-            // Secondary delayed cape sway
-            float targetCapePitch = 8f + _gaitBlend * 32f + Mathf.Sin(Time.time * 2.8f) * 5f;
-            _capeLagAngle = Mathf.Lerp(_capeLagAngle, targetCapePitch, dt * 6f);
-            _cape.localRotation = Quaternion.Euler(_capeLagAngle, 0f, 0f);
+            // Secondary cape sway
+            float targetCape = 8f + _gaitBlend * 34f + Mathf.Sin(Time.time * 2.9f) * 5f;
+            _capeLagAngle = Mathf.Lerp(_capeLagAngle, targetCape, dt * 6f);
+            _rig.Cape.localRotation = Quaternion.Euler(_capeLagAngle, 0f, 0f);
+
+            // Animate Floating Back Ornament (Orbiting Flying Swords / Dharma Halo!)
+            if (_rig.BackOrnament != null)
+            {
+                float hover = Mathf.Sin(Time.time * 3.0f) * 0.12f;
+                _rig.BackOrnament.localPosition = new Vector3(0f, 1.55f + hover, -0.68f);
+                if (combatRole == CombatRole.PhapTu || combatRole == CombatRole.LinhTu)
+                    _rig.BackOrnament.Rotate(0f, 0f, 55f * dt);
+                else
+                    _rig.BackOrnament.localRotation = Quaternion.Euler(0f, Mathf.Sin(Time.time * 1.8f) * 10f, 0f);
+            }
 
             // Jump/Land squash & stretch
             if (Mathf.Abs(_squashTimer) > 0.001f)
@@ -510,9 +543,9 @@ namespace CuuThien.Player
                 float t = Mathf.Abs(_squashTimer) / 0.14f;
                 float sy = isRise ? Mathf.Lerp(1f, 1.12f, t) : Mathf.Lerp(1f, 0.86f, t);
                 float sxz = isRise ? Mathf.Lerp(1f, 0.92f, t) : Mathf.Lerp(1f, 1.10f, t);
-                _rigRoot.localScale = new Vector3(sxz, sy, sxz);
+                _rig.RigRoot.localScale = new Vector3(sxz, sy, sxz);
             }
-            else _rigRoot.localScale = Vector3.one;
+            else _rig.RigRoot.localScale = Vector3.one;
         }
 
         private void UpdateThirdPersonCamera(float dt)
@@ -547,52 +580,6 @@ namespace CuuThien.Player
             if (_sfx == null || clip == null) return;
             _sfx.pitch = pitch;
             _sfx.PlayOneShot(clip);
-        }
-
-        private void SpawnSlashRing(Vector3 pos, Color color, float maxScale, float dur)
-        {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            Destroy(go.GetComponent<Collider>());
-            go.transform.position = pos;
-            go.transform.localScale = new Vector3(0.5f, 0.04f, 0.5f);
-            go.GetComponent<Renderer>().sharedMaterial = CuuThienPalette.GetLitMaterial("Vfx_" + color.GetHashCode(), color, 0.8f, 0f, color, 2.4f);
-            StartCoroutine(ExpandAndDestroy(go, maxScale, 0.04f, dur));
-        }
-
-        private void SpawnLightningPillar(Vector3 pos)
-        {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            Destroy(go.GetComponent<Collider>());
-            go.transform.position = pos + Vector3.up * 8f;
-            go.transform.localScale = new Vector3(1.1f, 8f, 1.1f);
-            go.GetComponent<Renderer>().sharedMaterial = CuuThienPalette.GetLitMaterial("VfxLightning", CuuThienPalette.AccentGold, 0.9f, 0f, CuuThienPalette.AccentGold, 4.0f);
-            StartCoroutine(ExpandAndDestroy(go, 2.8f, 8f, 0.55f));
-        }
-
-        private static IEnumerator ExpandAndDestroy(GameObject go, float targetXZ, float heightY, float dur)
-        {
-            float t = 0f;
-            while (t < dur && go != null)
-            {
-                t += Time.deltaTime;
-                float p = Mathf.Clamp01(t / dur);
-                float xz = Mathf.Lerp(0.4f, targetXZ, p);
-                go.transform.localScale = new Vector3(xz, heightY * (1f - p * 0.5f), xz);
-                yield return null;
-            }
-            if (go != null) Destroy(go);
-        }
-
-        private static Transform CreatePart(string name, PrimitiveType type, Transform parent, Vector3 localPos, Vector3 scale, Material mat)
-        {
-            var go = GameObject.CreatePrimitive(type);
-            go.name = name;
-            Destroy(go.GetComponent<Collider>());
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = localPos;
-            go.transform.localScale = scale;
-            go.GetComponent<Renderer>().sharedMaterial = mat;
-            return go.transform;
         }
     }
 }

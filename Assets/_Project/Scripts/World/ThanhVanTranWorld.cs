@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using CuuThien.Core;
 using CuuThien.Player;
+using CuuThien.VFX;
 
 namespace CuuThien.World
 {
@@ -29,6 +30,7 @@ namespace CuuThien.World
         public static ThanhVanTranWorld Instance { get; private set; }
 
         [SerializeField] private Material baseLitMaterial;
+        [SerializeField] private Material baseParticleMaterial;
 
         public Hero3DController Hero { get; private set; }
         public HuyetAnStep QuestStep { get; private set; } = HuyetAnStep.TalkToVanNinh;
@@ -50,6 +52,9 @@ namespace CuuThien.World
             Instance = this;
             CuuThienPalette.ClearCache();
             if (baseLitMaterial != null) CuuThienPalette.SetBaseLitMaterial(baseLitMaterial);
+            if (baseParticleMaterial != null) SkillVfxManager3D.SharedParticleBaseMat = baseParticleMaterial;
+            if (SkillVfxManager3D.Instance == null)
+                gameObject.AddComponent<SkillVfxManager3D>();
 
             ToVanNinhRelation = new NpcRelationshipProfile
             {
@@ -612,12 +617,23 @@ namespace CuuThien.World
         {
             if (!IsAlive) return;
             currentHp = Mathf.Max(0, currentHp - amount);
-            _flashTimer = 0.12f;
+            _flashTimer = 0.14f;
             if (_bodyRenderer != null)
-                _bodyRenderer.sharedMaterial = CuuThienPalette.GetLitMaterial("HitFlash", CuuThienPalette.AccentCrimson, 0.8f, 0f, CuuThienPalette.AccentCrimson, 3.0f);
+                _bodyRenderer.sharedMaterial = CuuThienPalette.GetLitMaterial("HitFlash", CuuThienPalette.AccentCrimson, 0.8f, 0f, CuuThienPalette.AccentCrimson, 3.2f);
+
+            // Hit sparks + brief knockback for crisp 3D impact feel
+            SkillVfxManager3D.Instance?.EmitSparks(transform.position + Vector3.up * 1.1f, CuuThienPalette.AccentGold, isBoss ? 20 : 14);
+            if (!isBoss && attacker != null)
+            {
+                Vector3 push = (transform.position - attacker.transform.position);
+                push.y = 0f;
+                if (push.sqrMagnitude > 0.01f) transform.position += push.normalized * 0.45f;
+            }
 
             if (currentHp <= 0)
             {
+                SkillVfxManager3D.Instance?.SpawnShockwaveRing(transform.position + Vector3.up * 0.2f, CuuThienPalette.AccentCrimson, isBoss ? 5.5f : 2.5f, 0.4f);
+                SkillVfxManager3D.Instance?.EmitSparks(transform.position + Vector3.up, CuuThienPalette.AccentCrimson, isBoss ? 40 : 22);
                 OnDefeated?.Invoke(this);
             }
         }

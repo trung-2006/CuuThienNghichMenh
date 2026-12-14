@@ -26,7 +26,7 @@ namespace CuuThien.UI
         private Label _heroLbl, _realmLbl, _currencyLbl, _hpTxt, _mpTxt, _qiTxt;
         private Label _questTitleLbl, _questBodyLbl, _interactPromptLbl, _toastLbl;
         private Label _dlgSpeakerLbl, _dlgBodyLbl, _relationBodyLbl;
-        private Button _breakthroughBtn, _dlgCloseBtn;
+        private Button _skill1Btn, _skill2Btn, _skill3Btn, _breakthroughBtn, _dlgCloseBtn;
 
         private bool _pickFemale;
         private OriginType _pickOrigin = OriginType.TanTu;
@@ -203,13 +203,15 @@ namespace CuuThien.UI
             bar.style.paddingLeft = bar.style.paddingRight = 10;
             bar.style.paddingTop = bar.style.paddingBottom = 7;
 
-            bar.Add(MakeBtn("[LMB] Combo", () => _world.Hero.TryBasicAttack()));
-            bar.Add(MakeBtn("[1] Kiếm Khí", () => _world.Hero.TryCastSkill(0)));
-            bar.Add(MakeBtn("[2] Huyết Ảnh", () => _world.Hero.TryCastSkill(1)));
-            bar.Add(MakeBtn("[3] Lôi Trận", () => _world.Hero.TryCastSkill(2)));
-            bar.Add(MakeBtn("[Shift] Né Đòn", () => {}));
-            bar.Add(MakeBtn("[Space] Khinh Công", () => {}));
-            _breakthroughBtn = MakeBtn("[B] Độ Kiếp Đột Phá", () => _world.Hero.TryBreakthrough());
+            bar.Add(MakeBtn("[LMB] Combo 3 Nhịp", () => _world.Hero.TryBasicAttack()));
+            _skill1Btn = MakeBtn("[1] Vạn Kiếm", () => _world.Hero.TryCastSkill(0));
+            _skill2Btn = MakeBtn("[2] Huyết Ảnh Bộ", () => _world.Hero.TryCastSkill(1));
+            _skill3Btn = MakeBtn("[3] Cửu Thiên Trận", () => _world.Hero.TryCastSkill(2));
+            bar.Add(_skill1Btn);
+            bar.Add(_skill2Btn);
+            bar.Add(_skill3Btn);
+            bar.Add(MakeBtn("[Tab] Đổi Vai Trò", () => _world.Hero.CycleCombatRole()));
+            _breakthroughBtn = MakeBtn("[B] Độ Kiếp", () => _world.Hero.TryBreakthrough());
             bar.Add(_breakthroughBtn);
             bar.Add(MakeBtn("[N] Quan Hệ NPC", () =>
             {
@@ -394,6 +396,16 @@ namespace CuuThien.UI
             SetBar(_hpFill, _hpTxt, h.currentHp, h.maxHp, "Sinh Lực");
             SetBar(_mpFill, _mpTxt, Mathf.FloorToInt(h.currentMp), Mathf.FloorToInt(h.maxMp), "Linh Lực");
             SetBar(_qiFill, _qiTxt, h.currentQi, h.requiredQi, h.CanBreakthrough ? "SẴN SÀNG ĐỘ KIẾP [B]" : "Linh Khí");
+
+            if (_skill1Btn != null)
+            {
+                string s1 = CuuThien.Player.Hero3DController.GetSkill1Name(h.combatRole);
+                _skill1Btn.text = h.SkillCooldowns[0] > 0.05f ? $"[1] {h.SkillCooldowns[0]:0.0}s" : $"[1] {s1}";
+            }
+            if (_skill2Btn != null)
+                _skill2Btn.text = h.SkillCooldowns[1] > 0.05f ? $"[2] {h.SkillCooldowns[1]:0.0}s" : "[2] Huyết Ảnh Bộ";
+            if (_skill3Btn != null)
+                _skill3Btn.text = h.SkillCooldowns[2] > 0.05f ? $"[3] {h.SkillCooldowns[2]:0.0}s" : "[3] Cửu Thiên Trận";
 
             if (_breakthroughBtn != null)
             {
