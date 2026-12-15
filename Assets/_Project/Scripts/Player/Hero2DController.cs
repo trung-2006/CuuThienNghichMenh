@@ -73,6 +73,11 @@ namespace CuuThien.Player
         private Camera _mainCam;
         private Transform _visual;
         private SpriteRenderer _bodySr;
+        private SpriteDeformAnimator2D _anim;
+        private Sprite _curSprite;
+        private bool _curFlip;
+        private float _lastWorldH;
+        public bool AutoBattle { get; set; }
         private SpriteRenderer _shadowSr;
         private Sprite _frontSprite, _backSprite;
         private TrailRenderer _trail;
@@ -97,6 +102,11 @@ namespace CuuThien.Player
             SetupAudio();
             BuildVisualHierarchy();
             RebuildCharacterVisuals();
+        }
+
+        private void Start()
+        {
+            _anim?.EnsureRenderable(SkillVfxManager2D.SharedParticleBaseMat);
         }
 
         private void SetupAudio()
@@ -140,6 +150,11 @@ namespace CuuThien.Player
             visGo.transform.SetParent(transform, false);
             _visual = visGo.transform;
             _bodySr = visGo.AddComponent<SpriteRenderer>();
+            _bodySr.enabled = false;
+            if (SkillVfxManager2D.SharedParticleBaseMat != null)
+                _bodySr.sharedMaterial = SkillVfxManager2D.SharedParticleBaseMat;
+            _anim = visGo.AddComponent<SpriteDeformAnimator2D>();
+            _anim.Initialize(SkillVfxManager2D.SharedParticleBaseMat, 2.38f);
 
             var trailGo = new GameObject("WeaponTrail2D");
             trailGo.transform.SetParent(_visual, false);
@@ -288,14 +303,116 @@ namespace CuuThien.Player
                 float s = Input.GetAxis("Mouse ScrollWheel");
                 if (Mathf.Abs(s) > 0.001f)
                     ShowcaseZoom = Mathf.Clamp(ShowcaseZoom - s * 1.8f, 2.2f, 4.8f);
+                // Walk-in-place while auto-rotating so the creation screen shows a running cycle
+                float showcasePose = AutoRotateShowcase ? 0.82f : 0f;
+                _gaitBlend = Mathf.MoveTowards(_gaitBlend, showcasePose, dt * 2.4f);
             }
             else if (IsAlive && !inputBlockedByUi)
             {
-                HandleMovement2D(dt);
+                if (AutoBattle && (Mathf.Abs(Input.GetAxisRaw("Horizontal")) > 0.1f || Mathf.Abs(Input.GetAxisRaw("Vertical")) > 0.1f))
+                {
+                    AutoBattle = false;
+                    OnNotice?.Invoke("Tắt Treo Máy (tự điều khiển).", CuuThienPalette.UiTextMuted);
+                }
+                if (AutoBattle) HandleAutoBattle(dt);
+                else HandleMovement2D(dt);
                 HandleCombatInputs();
             }
 
-            AnimateSprite2D(dt);
+            _anim?.EnsureRenderable(SkillVfxManager2D.SharedParticleBaseMat);
+            if (_anim != null && _anim.HasShader)
+                AnimateMesh2D(dt);
+            else
+                AnimateSprite2D(dt);
+        }
+
+        private void HandleAutoBattle(float dt)
+        {
+            CuuThien.World.Enemy2DAI target = null;
+            float best = 14f;
+            foreach (var e in UnityEngine.Object.FindObjectsByType<CuuThien.World.Enemy2DAI>(FindObjectsSortMode.None))
+            {
+                if (e == null || !e.IsAlive) continue;
+                float d = Vector2.Distance(transform.position, e.transform.position);
+                if (d < best) { best = d; target = e; }
+            }
+
+            if (target == null)
+            {
+                _gaitBlend = Mathf.MoveTowards(_gaitBlend, 0f, dt * 7f);
+                return;
+            }
+
+            Vector2 pos = transform.position;
+            Vector2 to = (Vector2)target.transform.position - pos;
+            float dist = to.magnitude;
+            if (dist > 0.01f) _facing = to / dist;
+
+            if (dist > 1.5f)
+            {
+                pos += _facing * (moveSpeed * dt);
+                if (ClampWalkableFunc != null) pos = ClampWalkableFunc(pos);
+                transform.position = new Vector3(pos.x, pos.y, 0f);
+                _gaitBlend = Mathf.MoveTowards(_gaitBlend, 1f, dt * 6f);
+            }
+            else
+            {
+                _gaitBlend = Mathf.MoveTowards(_gaitBlend, 0f, dt * 7f);
+                if (SkillCooldowns[2] <= 0f && currentMp >= 60f && target.isBoss) TryCastSkill(2);
+                else if (SkillCooldowns[0] <= 0f && currentMp >= 40f) TryCastSkill(0);
+                else TryBasicAttack();
+            }
+        }
+
+        private void AnimateMesh2D(float dt)
+        {
+            if (_anim == null) return;
+            _anim.SetRendererEnabled(true);
+            if (_bodySr != null) _bodySr.enabled = false;
+
+            float worldH = isFemale ? 2.25f : 2.38f;
+            if (!Mathf.Approximately(worldH, _lastWorldH))
+            {
+                _lastWorldH = worldH;
+                _anim.SetWorldHeight(worldH);
+            }
+
+            bool showBack;
+            bool flipX = false;
+            if (isShowcaseMode)
+            {
+                float yaw = Mathf.Repeat(ShowcaseYaw, 360f);
+                showBack = _backSprite != null && yaw > 90f && yaw < 270f;
+                flipX = yaw > 180f;
+            }
+            else
+            {
+                showBack = _backSprite != null && _facing.y > 0.35f;
+                if (Mathf.Abs(_facing.x) > 0.15f) flipX = _facing.x > 0f;
+                if (showBack) flipX = !flipX;
+            }
+
+            Sprite spr = showBack ? _backSprite : _frontSprite;
+            _curSprite = spr;
+            _curFlip = flipX;
+            _anim.SetSprite(spr);
+            _anim.SetFlipX(flipX);
+
+            int order = Mathf.RoundToInt(-transform.position.y * 100f);
+            _anim.SetSortingOrder(order);
+            if (_shadowSr != null) _shadowSr.sortingOrder = order - 5;
+
+            float attackProgress = _attackTimer > 0f ? 1f - (_attackTimer / Mathf.Max(0.01f, _attackDur)) : 0f;
+            float hop = _hopTimer > 0f ? Mathf.Sin((1f - _hopTimer / _hopDur) * Mathf.PI) * 0.85f : 0f;
+            _anim.TickAnimation(dt, _gaitBlend, _facing, attackProgress, _attackStyle, hop);
+
+            Color baseC = GetPresetTint();
+            _anim.SetColor(_flashTimer > 0f ? Color.Lerp(baseC, CuuThienPalette.AccentCrimson, 0.78f) : baseC);
+            if (_shadowSr != null)
+            {
+                float squat = 1f - Mathf.Clamp01(hop) * 0.28f;
+                _shadowSr.transform.localScale = new Vector3(1.15f * (1f + hop * 0.15f), 0.45f * squat, 1f);
+            }
         }
 
         private void LateUpdate() => UpdateCamera2D(Time.deltaTime);
@@ -383,8 +500,8 @@ namespace CuuThien.Player
         {
             for (int i = 0; i < 3; i++)
             {
-                if (_bodySr != null)
-                    SkillVfxManager2D.Instance?.SpawnAfterimage(_bodySr.sprite, _visual.position, 1.9f, _bodySr.flipX, col);
+                if (_curSprite != null)
+                    SkillVfxManager2D.Instance?.SpawnAfterimage(_curSprite, transform.position, 1.9f, _curFlip, col);
                 yield return new WaitForSeconds(0.055f);
             }
         }
@@ -556,6 +673,10 @@ namespace CuuThien.Player
         private void AnimateSprite2D(float dt)
         {
             if (_bodySr == null || _visual == null) return;
+            _bodySr.enabled = true;
+            _anim?.SetRendererEnabled(false);
+            if (SkillVfxManager2D.SharedParticleBaseMat != null)
+                _bodySr.sharedMaterial = SkillVfxManager2D.SharedParticleBaseMat;
 
             bool showBack = false;
             bool flipX = false;
@@ -589,12 +710,15 @@ namespace CuuThien.Player
 
         private void _phaseTick(float dt, out float bob, out float roll, out float sx, out float sy, out float lateral)
         {
-            _gaitPhase += dt * Mathf.Lerp(1.5f, 3.0f, _gaitBlend) * Mathf.PI * 2f * Mathf.Max(0.25f, _gaitBlend);
-            bob = Mathf.Abs(Mathf.Sin(_gaitPhase)) * 0.08f * _gaitBlend;
-            roll = Mathf.Sin(_gaitPhase) * 3.2f * _gaitBlend - _facing.x * 4.5f * _gaitBlend;
-            sx = 1f;
-            sy = 1f + Mathf.Sin(Time.time * 2.2f) * 0.015f * (1f - _gaitBlend);
-            lateral = 0f;
+            float idle = 1f - _gaitBlend;
+            _gaitPhase += dt * Mathf.Lerp(1.6f, 3.4f, Mathf.Max(_gaitBlend, 0.35f)) * Mathf.PI * 2f;
+            bob = Mathf.Abs(Mathf.Sin(_gaitPhase)) * 0.12f * _gaitBlend;
+            bob += Mathf.Sin(Time.time * 2.2f) * 0.045f * idle;
+            roll = Mathf.Sin(_gaitPhase) * 4.5f * _gaitBlend - _facing.x * 5.5f * _gaitBlend;
+            roll += Mathf.Sin(Time.time * 1.35f) * 2.2f * idle;
+            sx = 1f + Mathf.Sin(Time.time * 2.2f) * 0.02f * idle;
+            sy = 1f + Mathf.Sin(Time.time * 2.2f) * 0.03f * idle;
+            lateral = Mathf.Sin(Time.time * 1.35f) * 0.03f * idle;
 
             if (_hopTimer > 0f)
             {

@@ -30,6 +30,7 @@ namespace CuuThien.VFX
             _particleMat = SharedParticleBaseMat != null
                 ? new Material(SharedParticleBaseMat) { name = "Mat_Vfx2D" }
                 : new Material(Shader.Find("Sprites/Default")) { name = "Mat_Vfx2D" };
+            _particleMat.mainTexture = GetGlowCircleSprite().texture;
 
             _burstParticles = CreateBurstSystem("BurstVFX_2D", 220);
             _dustParticles = CreateBurstSystem("DustVFX_2D", 70);

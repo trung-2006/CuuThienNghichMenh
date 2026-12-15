@@ -25,6 +25,7 @@ namespace CuuThien.Core
         bool CanBreakthrough { get; }
         float[] SkillCooldowns { get; }
 
+        bool AutoBattle { get; set; }
         bool AutoRotateShowcase { get; set; }
         float ShowcaseYaw { get; set; }
         float ShowcaseZoom { get; set; }

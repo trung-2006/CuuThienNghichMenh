@@ -70,6 +70,7 @@ namespace CuuThien.Player
         public int SectReputation { get => sectReputation; set => sectReputation = value; }
         public bool InputBlockedByUi { get => inputBlockedByUi; set => inputBlockedByUi = value; }
         public bool AutoRotateShowcase { get => autoRotateShowcase; set => autoRotateShowcase = value; }
+        public bool AutoBattle { get; set; }
         public float ShowcaseYaw { get => showcaseYaw; set => showcaseYaw = value; }
         public float ShowcaseZoom { get => showcaseDistance; set => showcaseDistance = Mathf.Clamp(value, 2.75f, 5.4f); }
 
