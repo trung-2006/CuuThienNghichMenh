@@ -6,7 +6,7 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/_Project/Scenes/ThanhVanTran.unity
-    guid: b44ac5a385c1a3b45b5d1f2186bf930a
+    path: Assets/_Project/Scenes/ThanhVanTran2D.unity
+    guid: d986d0d5c59086747b5a1f858b6ec32b
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
