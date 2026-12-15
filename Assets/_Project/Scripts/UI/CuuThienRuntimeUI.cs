@@ -10,12 +10,13 @@ using CuuThien.World;
 namespace CuuThien.UI
 {
     /// <summary>
-    /// AAA 3-Column Dark Xianxia UI Toolkit Interface for "Cửu Thiên Nghịch Mệnh" (Canon 1.0):
-    /// - Slide-3 Character Creation & Live 3D Showcase Pedestal (Left: 5 Roles + Male/Female + 6 Origin Crests;
-    ///   Center: transparent live 3D draggable showcase + bottom rotate/zoom/preset/skill-test toolbar;
-    ///   Right: 5 Equipment Slots + Vector Golden Lotus Realm Gauge + 6-Axis Hexagonal Stat Radar + Enter World)
-    /// - In-game [C] Live 3D Character Profile inspector
-    /// - Action HUD, Quest Tracker, Branching Moral Choice Dialogue, and [N] 6-Axis NPC Relationship Profile
+    /// Authentic Tu Tiên / Tiên Hiệp UI Toolkit Interface for "Cửu Thiên Nghịch Mệnh":
+    /// - Ornate Gold & Deep-Jade Filigree Frames (Painter2D Hồi Văn Cổ Phong corner brackets + double border)
+    /// - 3-Column Character Creation & Profile Screen (Tạo Đạo Hữu / Đạo Quả & Trang Bị / Đài Sen / Radar 6 chỉ số)
+    /// - Tu Tiên Top-Left Khí Hải Frame (Circular Bagua Portrait + Chiến Lực + Cảnh Giới + Huyết/Chân Nguyên/Tu Vi bars)
+    /// - Top-Right Quest Scroll + Live Painter2D Mini-Map (Thanh Vân Trấn • Cầu Suối Linh • Đàn Pháp Boss)
+    /// - Bottom Circular Skill Medallion Bar ([LMB], [1], [2], [3], central pulsing [B] Độ Kiếp Lotus, [Tab], [C], [N])
+    /// - Branching Moral Choice Dialogue & 6-Axis NPC Relationship Scroll
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     public class CuuThienRuntimeUI : MonoBehaviour
@@ -27,16 +28,24 @@ namespace CuuThien.UI
         private ICuuThienWorld _world;
         private bool _is2DMode;
 
-        // Gameplay HUD containers (hidden during Creation / Profile showcase)
+        // Gameplay HUD containers
         private VisualElement _hudTopLeft, _hudTopRight, _hudBottomBar;
         private VisualElement _hpFill, _mpFill, _qiFill;
-        private Label _heroLbl, _realmLbl, _currencyLbl, _hpTxt, _mpTxt, _qiTxt;
+        private Label _heroLbl, _roleSealLbl, _combatPowerLbl, _realmBadgeLbl, _realmLbl, _currencyLbl, _hpTxt, _mpTxt, _qiTxt;
         private Label _questTitleLbl, _questBodyLbl, _interactPromptLbl, _toastLbl;
-        private Button _skill1Btn, _skill2Btn, _skill3Btn, _breakthroughBtn, _dlgCloseBtn;
+        private VisualElement _miniMapCanvas;
+        private Vector2 _lastMiniMapPos = new(-999f, -999f);
+
+        // Circular Skill Medallion buttons & cooldown overlays
+        private Button _basicBtn, _skill1Btn, _skill2Btn, _skill3Btn, _breakthroughBtn;
+        private VisualElement _skill1Glyph, _breakthroughRing;
+        private Label _skill1NameLbl, _skill1CdLbl, _skill2CdLbl, _skill3CdLbl, _breakSubLbl;
+        private CombatRole _lastHudRole = (CombatRole)(-1);
 
         // Modals
         private VisualElement _showcaseOverlay, _leftCreatePanel, _rightProfilePanel, _bottomShowcaseBar;
         private VisualElement _dialogueOverlay, _relationOverlay, _respawnOverlay, _moralChoicesRow;
+        private Button _dlgCloseBtn;
         private Label _dlgSpeakerLbl, _dlgBodyLbl, _relationBodyLbl;
 
         // Character Creation & Profile live widgets
@@ -67,10 +76,14 @@ namespace CuuThien.UI
         private float[] _currentRadarValues = { 0.86f, 0.56f, 0.90f, 0.72f, 0.92f, 0.62f };
         private float _lotusProgress = 0.25f;
 
-        private static readonly Color GoldBorder = new(0.84f, 0.66f, 0.30f, 0.88f);
-        private static readonly Color GoldGlowBg = new(0.32f, 0.22f, 0.08f, 0.92f);
-        private static readonly Color ObsidianCard = new(0.055f, 0.075f, 0.115f, 0.91f);
-        private static readonly Color SlotBg = new(0.08f, 0.105f, 0.16f, 0.95f);
+        // Tu Tiên Cổ Phong Palette
+        private static readonly Color JadeObsidian = new(0.045f, 0.068f, 0.098f, 0.93f);
+        private static readonly Color JadeCardDark = new(0.032f, 0.048f, 0.072f, 0.90f);
+        private static readonly Color GoldTrim = new(0.86f, 0.68f, 0.31f, 0.94f);
+        private static readonly Color GoldHairline = new(0.78f, 0.60f, 0.25f, 0.48f);
+        private static readonly Color GoldGlowBg = new(0.32f, 0.22f, 0.08f, 0.94f);
+        private static readonly Color JadeSlotBg = new(0.065f, 0.095f, 0.135f, 0.96f);
+        private static readonly Color SealCrimson = new(0.56f, 0.13f, 0.16f, 0.95f);
 
         private void Start()
         {
@@ -96,7 +109,6 @@ namespace CuuThien.UI
             _world.OnQuestUpdated += RefreshQuestTracker;
             _world.HeroEntity.OnStatsUpdated += OnHeroStatsChanged;
 
-            // Start right on the live 3D Character Creation Showcase Pedestal
             OpenShowcase(creationMode: true);
             RefreshQuestTracker();
             RefreshHud();
@@ -143,7 +155,6 @@ namespace CuuThien.UI
             _world.HeroEntity.InputBlockedByUi = showcaseOpen || dlgOpen || relOpen || !_world.HeroEntity.IsAlive;
             _respawnOverlay.style.display = !showcaseOpen && !_world.HeroEntity.IsAlive ? DisplayStyle.Flex : DisplayStyle.None;
 
-            // Show/hide gameplay HUD cleanly so the Creation/Profile stage stays unobstructed
             DisplayStyle hudVis = showcaseOpen ? DisplayStyle.None : DisplayStyle.Flex;
             _hudTopLeft.style.display = hudVis;
             _hudTopRight.style.display = hudVis;
@@ -182,7 +193,7 @@ namespace CuuThien.UI
         }
 
         // =========================================================================
-        // 3-COLUMN DARK XIANXIA CHARACTER CREATION & PROFILE UI (SLIDE 3 LAYOUT)
+        // 3-COLUMN TU TIÊN CHARACTER CREATION & PROFILE UI
         // =========================================================================
 
         private void BuildThreeColumnShowcaseUI(VisualElement root)
@@ -192,36 +203,32 @@ namespace CuuThien.UI
             _showcaseOverlay.style.left = _showcaseOverlay.style.right = _showcaseOverlay.style.top = _showcaseOverlay.style.bottom = 0;
             _showcaseOverlay.style.flexDirection = FlexDirection.Row;
             _showcaseOverlay.style.justifyContent = Justify.SpaceBetween;
-            _showcaseOverlay.style.paddingLeft = _showcaseOverlay.style.paddingRight = 22;
-            _showcaseOverlay.style.paddingTop = 20;
-            _showcaseOverlay.style.paddingBottom = 18;
-            _showcaseOverlay.style.backgroundColor = Color.clear; // Fully transparent center to reveal live 3D Thanh Vân Trấn!
+            _showcaseOverlay.style.paddingLeft = _showcaseOverlay.style.paddingRight = 14;
+            _showcaseOverlay.style.paddingTop = 14;
+            _showcaseOverlay.style.paddingBottom = 14;
+            _showcaseOverlay.style.backgroundColor = Color.clear;
 
-            // 1. LEFT FLOATING PANEL — TẠO NHÂN VẬT
             _leftCreatePanel = BuildLeftCreationPanel();
             _showcaseOverlay.Add(_leftCreatePanel);
 
-            // 2. CENTER TRANSPARENT LIVE 3D STAGE (Click & Drag to rotate hero 360° + Bottom Showcase Toolbar)
             var centerStage = new VisualElement();
             centerStage.style.flexGrow = 1;
             centerStage.style.justifyContent = Justify.SpaceBetween;
             centerStage.style.alignItems = Align.Center;
-            centerStage.style.paddingLeft = centerStage.style.paddingRight = 14;
+            centerStage.style.paddingLeft = centerStage.style.paddingRight = 10;
 
-            // Top title crest floating gently above the moonlit pagoda
             var titleBanner = new VisualElement { style = { alignItems = Align.Center, marginTop = 2 } };
             titleBanner.pickingMode = PickingMode.Ignore;
-            var mainTitle = MakeLabel("CỬU THIÊN NGHỊCH MỆNH", 20, CuuThienPalette.AccentGold, FontStyle.Bold);
+            var mainTitle = MakeLabel("CỬU THIÊN NGHỊCH MỆNH", 21, CuuThienPalette.AccentGold, FontStyle.Bold);
             mainTitle.style.letterSpacing = 3;
             var subTitle = MakeLabel(_is2DMode
-                ? "Thanh Vân Trấn 2D • Kéo chuột hoặc bấm Xoay để xem Mặt Trước / Mặt Sau"
-                : "Thanh Vân Trấn • Kéo chuột giữa màn hình để xoay 360°", 11, CuuThienPalette.UiTextMuted);
+                ? "Thanh Vân Trấn • Kéo chuột hoặc bấm Xoay xem Mặt Trước / Sau"
+                : "Thanh Vân Trấn • Kéo chuột giữa màn hình xoay 360°", 11, CuuThienPalette.UiTextMuted);
             subTitle.style.marginTop = 2;
             titleBanner.Add(mainTitle);
             titleBanner.Add(subTitle);
             centerStage.Add(titleBanner);
 
-            // Invisible central drag area directly over the 3D Hero Pedestal
             var dragZone = new VisualElement { style = { flexGrow = 1, width = Length.Percent(100) } };
             dragZone.RegisterCallback<PointerDownEvent>(e =>
             {
@@ -249,12 +256,10 @@ namespace CuuThien.UI
             });
             centerStage.Add(dragZone);
 
-            // Bottom center toolbar (Rotate / Zoom / Appearance Preset / Test 3D Skill)
             _bottomShowcaseBar = BuildBottomShowcaseToolbar();
             centerStage.Add(_bottomShowcaseBar);
             _showcaseOverlay.Add(centerStage);
 
-            // 3. RIGHT FLOATING PANEL — HỒ SƠ NHÂN VẬT (5 Equipment + Golden Lotus + 6-Axis Radar + Enter World)
             _rightProfilePanel = BuildRightProfilePanel();
             _showcaseOverlay.Add(_rightProfilePanel);
 
@@ -263,20 +268,16 @@ namespace CuuThien.UI
 
         private VisualElement BuildLeftCreationPanel()
         {
-            var panel = MakeOrnatePanel(356, -1);
+            var panel = MakeTuTienPanel(340, -1, 12);
             panel.style.justifyContent = Justify.SpaceBetween;
 
-            // Header
-            var hdr = new VisualElement { style = { alignItems = Align.Center, marginBottom = 8 } };
-            hdr.Add(MakeLabel("◆  TẠO NHÂN VẬT  ◆", 16, CuuThienPalette.AccentGold, FontStyle.Bold));
-            hdr.Add(MakeGoldDivider());
+            var hdr = MakeScrollHeader("◆  TẠO ĐẠO HỮU  ◆", "CHỌN HƯỚNG TU & XUẤT THÂN");
             panel.Add(hdr);
 
-            // Two-column body: Left Role Rail | Right Gender + Origin Crests + Info
             var body = new VisualElement { style = { flexDirection = FlexDirection.Row, flexGrow = 1 } };
 
-            // Left vertical rail: 5 Combat Roles
-            var roleRail = new VisualElement { style = { width = 94, marginRight = 10, justifyContent = Justify.SpaceBetween } };
+            // Left vertical rail: 5 Cultivation Paths
+            var roleRail = new VisualElement { style = { width = 92, marginRight = 10, justifyContent = Justify.SpaceBetween } };
             _roleBtns.Clear();
             foreach (CombatRole r in Enum.GetValues(typeof(CombatRole)))
             {
@@ -286,44 +287,43 @@ namespace CuuThien.UI
                     _pickRole = cap;
                     ApplyLivePreview(playBurst: true);
                 });
-                rb.style.height = 66;
-                rb.style.marginBottom = 6;
+                rb.style.height = 64;
+                rb.style.marginBottom = 5;
                 rb.style.paddingLeft = rb.style.paddingRight = 4;
                 rb.style.paddingTop = rb.style.paddingBottom = 4;
-                rb.style.backgroundColor = SlotBg;
+                rb.style.backgroundColor = JadeSlotBg;
                 rb.style.color = CuuThienPalette.UiTextPrimary;
                 rb.style.whiteSpace = WhiteSpace.Normal;
                 rb.style.unityTextAlign = TextAnchor.MiddleCenter;
                 rb.style.fontSize = 11;
                 rb.style.unityFontStyleAndWeight = FontStyle.Bold;
                 rb.text = $"{CuuThienLore.RoleSymbol(cap)}\n{CuuThienLore.RoleName(cap)}";
-                ApplyBorder(rb, 1.5f, GoldBorder, 7);
+                ApplyBorder(rb, 1.5f, GoldTrim, 8);
                 _roleBtns[cap] = rb;
                 roleRail.Add(rb);
             }
             body.Add(roleRail);
 
-            // Right sub-column inside Left Panel
             var rightCol = new VisualElement { style = { flexGrow = 1, justifyContent = Justify.SpaceBetween } };
 
-            // Gender Switcher (♂ Nam | ♀ Nữ)
-            var genderRow = new VisualElement { style = { flexDirection = FlexDirection.Row, marginBottom = 8 } };
-            _maleBtn = MakeSegmentBtn("♂  NAM", () => { _pickFemale = false; ApplyLivePreview(playBurst: true); });
+            // Gender Switcher
+            var genderRow = new VisualElement { style = { flexDirection = FlexDirection.Row, marginBottom = 6 } };
+            _maleBtn = MakeSegmentBtn("♂  ĐẠO HUYNH (NAM)", () => { _pickFemale = false; ApplyLivePreview(playBurst: true); });
             _maleBtn.style.marginRight = 6;
-            _femaleBtn = MakeSegmentBtn("♀  NỮ", () => { _pickFemale = true; ApplyLivePreview(playBurst: true); });
+            _femaleBtn = MakeSegmentBtn("♀  ĐẠO TỶ (NỮ)", () => { _pickFemale = true; ApplyLivePreview(playBurst: true); });
             genderRow.Add(_maleBtn);
             genderRow.Add(_femaleBtn);
             rightCol.Add(genderRow);
 
-            // 6 Origin Crests (3x2 circular emblems)
-            var originTitle = MakeLabel("HUY HIỆU XUẤT THÂN (6 TUYẾN)", 10, CuuThienPalette.UiTextMuted, FontStyle.Bold);
+            // 6 Circular Bagua Origin Emblems
+            var originTitle = MakeLabel("LỤC ĐẠI XUẤT THÂN", 10, CuuThienPalette.AccentGold, FontStyle.Bold);
             originTitle.style.unityTextAlign = TextAnchor.MiddleCenter;
-            originTitle.style.marginBottom = 6;
+            originTitle.style.marginBottom = 5;
             rightCol.Add(originTitle);
 
             var originGrid = new VisualElement
             {
-                style = { flexDirection = FlexDirection.Row, flexWrap = Wrap.Wrap, justifyContent = Justify.SpaceBetween, marginBottom = 8 }
+                style = { flexDirection = FlexDirection.Row, flexWrap = Wrap.Wrap, justifyContent = Justify.SpaceBetween, marginBottom = 6 }
             };
             _originBtns.Clear();
             foreach (OriginType o in Enum.GetValues(typeof(OriginType)))
@@ -335,45 +335,45 @@ namespace CuuThien.UI
                     ApplyLivePreview(playBurst: false);
                 });
                 ob.style.width = 68;
-                ob.style.height = 56;
-                ob.style.marginBottom = 6;
-                ob.style.backgroundColor = SlotBg;
+                ob.style.height = 54;
+                ob.style.marginBottom = 5;
+                ob.style.backgroundColor = JadeSlotBg;
                 ob.style.color = CuuThienPalette.UiTextPrimary;
                 ob.style.fontSize = 10;
                 ob.style.whiteSpace = WhiteSpace.Normal;
                 ob.style.unityTextAlign = TextAnchor.MiddleCenter;
                 ob.text = $"{CuuThienLore.OriginShortSymbol(cap)}\n{ShortOriginLabel(cap)}";
-                ApplyBorder(ob, 1.5f, GoldBorder, 14);
+                ApplyBorder(ob, 1.5f, GoldTrim, 22);
                 _originBtns[cap] = ob;
                 originGrid.Add(ob);
             }
             rightCol.Add(originGrid);
 
-            // Role Specs & Origin Description Card (with real Concept Art Portrait!)
+            // Spec Card + Real Painted Portrait
             var infoCard = new VisualElement
             {
                 style =
                 {
-                    backgroundColor = new Color(0.035f, 0.05f, 0.08f, 0.88f),
+                    backgroundColor = JadeCardDark,
                     paddingLeft = 8, paddingRight = 8, paddingTop = 8, paddingBottom = 8,
-                    marginBottom = 8
+                    marginBottom = 6
                 }
             };
-            ApplyBorder(infoCard, 1f, new Color(0.75f, 0.58f, 0.25f, 0.45f), 6);
+            ApplyBorder(infoCard, 1f, GoldHairline, 6);
 
             var topInfoRow = new VisualElement { style = { flexDirection = FlexDirection.Row, alignItems = Align.Center } };
-            _createPortraitImg = MakePortraitFrame(68);
+            _createPortraitImg = MakePortraitFrame(64, circular: true);
             _createPortraitImg.style.marginRight = 8;
             var specCol = new VisualElement { style = { flexGrow = 1 } };
 
             _classNameLbl = MakeLabel("PHÁI: KIẾM TU", 12, CuuThienPalette.AccentGold, FontStyle.Bold);
             _difficultyLbl = MakeLabel("ĐỘ KHÓ: ★★★★☆", 11, CuuThienPalette.AccentGold);
             _difficultyLbl.style.marginTop = 2;
-            _roleTagLbl = MakeLabel("VAI TRÒ: CẬN CHIẾN DPS", 9, CuuThienPalette.AccentCyan, FontStyle.Bold);
+            _roleTagLbl = MakeLabel("CẬN CHIẾN DPS / KIẾM KHÍ", 9, CuuThienPalette.AccentCyan, FontStyle.Bold);
             _roleTagLbl.style.marginTop = 2;
             _roleTagLbl.style.whiteSpace = WhiteSpace.Normal;
-            _model3dStatusLbl = MakeLabel("3D: Khung chờ .fbx/.glb", 9, CuuThienPalette.UiTextMuted);
-            _model3dStatusLbl.style.marginTop = 3;
+            _model3dStatusLbl = MakeLabel("Sprite 2D: Sẵn sàng", 9, CuuThienPalette.UiTextMuted);
+            _model3dStatusLbl.style.marginTop = 2;
 
             specCol.Add(_classNameLbl);
             specCol.Add(_difficultyLbl);
@@ -383,16 +383,16 @@ namespace CuuThien.UI
             topInfoRow.Add(specCol);
 
             _originDetailLbl = MakeLabel("", 10, CuuThienPalette.UiTextMuted);
-            _originDetailLbl.style.marginTop = 6;
+            _originDetailLbl.style.marginTop = 5;
             _originDetailLbl.style.whiteSpace = WhiteSpace.Normal;
 
             infoCard.Add(topInfoRow);
             infoCard.Add(_originDetailLbl);
             rightCol.Add(infoCard);
 
-            // Character Name Input
+            // Daoist Title Input
             var nameBox = new VisualElement();
-            var nameLbl = MakeLabel("DANH XƯNG TU SĨ:", 10, CuuThienPalette.AccentGold, FontStyle.Bold);
+            var nameLbl = MakeLabel("ĐẠO HIỆU TU SĨ:", 10, CuuThienPalette.AccentGold, FontStyle.Bold);
             nameLbl.style.marginBottom = 3;
             _nameInput = new TextField { value = "Lâm Nghịch Thiên" };
             _nameInput.style.height = 28;
@@ -408,21 +408,12 @@ namespace CuuThien.UI
 
         private VisualElement BuildBottomShowcaseToolbar()
         {
-            var bar = new VisualElement
-            {
-                style =
-                {
-                    flexDirection = FlexDirection.Row,
-                    alignItems = Align.Center,
-                    backgroundColor = ObsidianCard,
-                    paddingLeft = 10, paddingRight = 10, paddingTop = 6, paddingBottom = 6
-                }
-            };
-            // Keep Character Creation bottom toolbar cleanly centered between Left (356px) and Right (376px) panels with zero overlap
+            var bar = MakeTuTienPanel(-1, -1, 8);
+            bar.style.flexDirection = FlexDirection.Row;
             bar.style.flexWrap = Wrap.Wrap;
             bar.style.justifyContent = Justify.Center;
-            bar.style.maxWidth = 460;
-            ApplyBorder(bar, 1.5f, GoldBorder, 8);
+            bar.style.alignItems = Align.Center;
+            bar.style.maxWidth = 370;
 
             bar.Add(MakeBtn("◄ Xoay Trái", () => { if (_world?.HeroEntity != null) _world.HeroEntity.ShowcaseYaw -= 45f; }));
             _autoRotateBtn = MakeBtn("Tự Xoay: Tắt", () =>
@@ -445,7 +436,7 @@ namespace CuuThien.UI
                     _world.HeroEntity.ShowcaseZoom = Mathf.Clamp(_world.HeroEntity.ShowcaseZoom - 0.45f, 2.2f, 5.4f);
             }));
 
-            _presetBtn = MakeBtn("Tùy Biến: Thanh Vân Bạch Y", () =>
+            _presetBtn = MakeBtn("Tiên Y: Thanh Vân", () =>
             {
                 _pickPreset = (_pickPreset + 1) % 4;
                 if (_isCreationFlow) ApplyLivePreview(playBurst: true);
@@ -469,43 +460,34 @@ namespace CuuThien.UI
 
         private VisualElement BuildRightProfilePanel()
         {
-            var outer = new VisualElement { style = { width = 376, justifyContent = Justify.SpaceBetween } };
+            var outer = new VisualElement { style = { width = 354, justifyContent = Justify.SpaceBetween } };
 
-            var panel = MakeOrnatePanel(376, -1);
+            var panel = MakeTuTienPanel(354, -1, 12);
             panel.style.flexGrow = 1;
 
-            // Header
-            var hdr = new VisualElement { style = { alignItems = Align.Center, marginBottom = 6 } };
-            hdr.Add(MakeLabel("HỒ SƠ NHÂN VẬT", 16, CuuThienPalette.AccentGold, FontStyle.Bold));
-            hdr.Add(MakeLabel("◆  TRANG BỊ & THUỘC TÍNH  ◆", 10, CuuThienPalette.UiTextMuted));
-            hdr.Add(MakeGoldDivider());
-            panel.Add(hdr);
+            panel.Add(MakeScrollHeader("HỒ SƠ ĐẠO QUẢ", "◆  PHÁP BẢO & LINH CĂN  ◆"));
 
-            // Body split: Left 5 Equipment Slots | Right Golden Lotus + 6-Axis Radar + Bars
             var body = new VisualElement { style = { flexDirection = FlexDirection.Row, flexGrow = 1 } };
 
-            // Left column: 5 Equipment Slots with custom vector gold emblems
-            var equipCol = new VisualElement { style = { width = 108, marginRight = 10, justifyContent = Justify.SpaceBetween } };
+            var equipCol = new VisualElement { style = { width = 106, marginRight = 10, justifyContent = Justify.SpaceBetween } };
             var eqHeader = MakeLabel("TRANG BỊ", 10, CuuThienPalette.AccentGold, FontStyle.Bold);
             eqHeader.style.unityTextAlign = TextAnchor.MiddleCenter;
-            eqHeader.style.marginBottom = 4;
+            eqHeader.style.marginBottom = 3;
             equipCol.Add(eqHeader);
 
-            equipCol.Add(MakeEquipSlot("VŨ KHÍ", 0, out _eqWeaponLbl, out _eqWeaponTile));
-            equipCol.Add(MakeEquipSlot("CHIẾN BÀO", 1, out _eqArmorLbl, out _));
+            equipCol.Add(MakeEquipSlot("BẢN MỆNH", 0, out _eqWeaponLbl, out _eqWeaponTile));
+            equipCol.Add(MakeEquipSlot("TIÊN BÀO", 1, out _eqArmorLbl, out _));
             equipCol.Add(MakeEquipSlot("NGỌC BỘI", 2, out _eqPendantLbl, out _));
             equipCol.Add(MakeEquipSlot("PHÁP BẢO", 3, out _eqRelicLbl, out _));
             equipCol.Add(MakeEquipSlot("KIẾM TÂM", 4, out _eqHeartLbl, out _));
             body.Add(equipCol);
 
-            // Right column: Cultivation Realm Golden Lotus + Hexagonal Radar + Horizontal Bars
             var statsCol = new VisualElement { style = { flexGrow = 1, justifyContent = Justify.SpaceBetween } };
 
-            // 1. Cultivation Realm Lotus Gauge
             var realmBox = new VisualElement { style = { alignItems = Align.Center } };
-            realmBox.Add(MakeLabel("CẢNH GIỚI TU LUYỆN", 10, CuuThienPalette.AccentGold, FontStyle.Bold));
+            realmBox.Add(MakeLabel("ĐÀI SEN CẢNH GIỚI", 10, CuuThienPalette.AccentGold, FontStyle.Bold));
 
-            _lotusCanvas = new VisualElement { style = { width = 112, height = 112, marginTop = 2, marginBottom = 2 } };
+            _lotusCanvas = new VisualElement { style = { width = 110, height = 110, marginTop = 2, marginBottom = 2 } };
             _lotusCanvas.generateVisualContent += DrawGoldenLotusGauge;
             realmBox.Add(_lotusCanvas);
 
@@ -515,24 +497,21 @@ namespace CuuThien.UI
             realmBox.Add(_lotusSubLbl);
             statsCol.Add(realmBox);
 
-            // 2. Attributes Hexagonal Radar Chart
-            var radarBox = new VisualElement { style = { alignItems = Align.Center, marginTop = 4 } };
-            radarBox.Add(MakeLabel("BIỂU ĐỒ THUỘC TÍNH", 10, CuuThienPalette.AccentGold, FontStyle.Bold));
+            var radarBox = new VisualElement { style = { alignItems = Align.Center, marginTop = 3 } };
+            radarBox.Add(MakeLabel("LỤC MẠCH THUỘC TÍNH", 10, CuuThienPalette.AccentGold, FontStyle.Bold));
 
-            _radarCanvas = new VisualElement { style = { width = 166, height = 136, marginTop = 2 } };
+            _radarCanvas = new VisualElement { style = { width = 166, height = 132, marginTop = 2 } };
             _radarCanvas.generateVisualContent += DrawHexStatRadar;
-            // Radar axis labels positioned neatly around the hexagon
             AddRadarAxisTag(_radarCanvas, "CÔNG", 64, 0);
-            AddRadarAxisTag(_radarCanvas, "THỦ", 132, 32);
-            AddRadarAxisTag(_radarCanvas, "THÂN", 128, 92);
-            AddRadarAxisTag(_radarCanvas, "LINH", 66, 120);
-            AddRadarAxisTag(_radarCanvas, "BẠO", 4, 92);
-            AddRadarAxisTag(_radarCanvas, "KHỐNG", 0, 32);
+            AddRadarAxisTag(_radarCanvas, "THỦ", 132, 30);
+            AddRadarAxisTag(_radarCanvas, "THÂN", 128, 90);
+            AddRadarAxisTag(_radarCanvas, "LINH", 66, 116);
+            AddRadarAxisTag(_radarCanvas, "BẠO", 4, 90);
+            AddRadarAxisTag(_radarCanvas, "KHỐNG", 0, 30);
             radarBox.Add(_radarCanvas);
             statsCol.Add(radarBox);
 
-            // 3. Five compact golden horizontal stat bars (matching Slide 3 bottom-right!)
-            var barsBox = new VisualElement { style = { marginTop = 4 } };
+            var barsBox = new VisualElement { style = { marginTop = 3 } };
             string[] barNames = { "CÔNG", "THỦ", "THÂN", "BẠO", "KHỐNG" };
             for (int i = 0; i < 5; i++)
             {
@@ -540,7 +519,7 @@ namespace CuuThien.UI
                 var lbl = MakeLabel(barNames[i], 9, CuuThienPalette.UiTextMuted, FontStyle.Bold);
                 lbl.style.width = 40;
                 var track = new VisualElement { style = { flexGrow = 1, height = 7, backgroundColor = new Color(0.11f, 0.14f, 0.20f, 0.95f) } };
-                ApplyBorder(track, 1f, new Color(0.55f, 0.42f, 0.18f, 0.6f), 3);
+                ApplyBorder(track, 1f, GoldHairline, 3);
                 var fill = new VisualElement { style = { height = Length.Percent(100), width = Length.Percent(70), backgroundColor = CuuThienPalette.AccentGold } };
                 track.Add(fill);
                 var valLbl = MakeLabel("86", 9, CuuThienPalette.UiTextPrimary);
@@ -560,19 +539,18 @@ namespace CuuThien.UI
             panel.Add(body);
             outer.Add(panel);
 
-            // Prominent Golden ENTER WORLD / CLOSE PROFILE Button right below the Right Panel (exact Slide 3 placement!)
             _enterOrCloseBtn = new Button(OnPrimaryShowcaseAction)
             {
-                text = "◆  BƯỚC VÀO THẾ GIỚI  ◆"
+                text = "◆  NHẬP THẾ TU TIÊN  ◆"
             };
             _enterOrCloseBtn.style.height = 44;
-            _enterOrCloseBtn.style.marginTop = 10;
+            _enterOrCloseBtn.style.marginTop = 8;
             _enterOrCloseBtn.style.backgroundColor = CuuThienPalette.AccentGold;
-            _enterOrCloseBtn.style.color = new Color(0.08f, 0.06f, 0.04f, 1f);
+            _enterOrCloseBtn.style.color = new Color(0.08f, 0.05f, 0.03f, 1f);
             _enterOrCloseBtn.style.fontSize = 15;
             _enterOrCloseBtn.style.unityFontStyleAndWeight = FontStyle.Bold;
             _enterOrCloseBtn.style.letterSpacing = 1.5f;
-            ApplyBorder(_enterOrCloseBtn, 2f, new Color(1f, 0.91f, 0.62f, 1f), 8);
+            ApplyBorder(_enterOrCloseBtn, 2f, new Color(1f, 0.92f, 0.65f, 1f), 8);
             outer.Add(_enterOrCloseBtn);
 
             return outer;
@@ -586,7 +564,7 @@ namespace CuuThien.UI
                 _isCreationFlow = false;
                 _isProfileOpen = false;
                 _showcaseOverlay.style.display = DisplayStyle.None;
-                ShowToast("Chào mừng đến Thanh Vân Trấn! Gặp Tô Vân Ninh phía trước bấm [F] • Bấm [C] mở Hồ Sơ bất cứ lúc nào.", CuuThienPalette.AccentCyan);
+                ShowToast("Chào mừng Đạo Hữu đến Thanh Vân Trấn! Gặp Tô Vân Ninh bấm [F] • Bấm [C] mở Đạo Quả.", CuuThienPalette.AccentCyan);
             }
             else
             {
@@ -600,7 +578,7 @@ namespace CuuThien.UI
             _isProfileOpen = !creationMode;
             _showcaseOverlay.style.display = DisplayStyle.Flex;
             _leftCreatePanel.style.display = creationMode ? DisplayStyle.Flex : DisplayStyle.None;
-            _enterOrCloseBtn.text = creationMode ? "◆  BƯỚC VÀO THẾ GIỚI  ◆" : "◆  QUAY LẠI CHIẾN ĐẤU [C]  ◆";
+            _enterOrCloseBtn.text = creationMode ? "◆  NHẬP THẾ TU TIÊN  ◆" : "◆  QUAY LẠI HÀNH TẨU [C]  ◆";
 
             if (_world?.HeroEntity != null)
             {
@@ -641,29 +619,25 @@ namespace CuuThien.UI
             int preset = _isCreationFlow ? _pickPreset : h.AppearancePreset;
             Color roleCol = SkillVfxManager3D.GetRoleColor(role);
 
-            // Highlight active Role rail button
             foreach (var kv in _roleBtns)
             {
                 bool active = kv.Key == role;
-                kv.Value.style.backgroundColor = active ? GoldGlowBg : SlotBg;
+                kv.Value.style.backgroundColor = active ? GoldGlowBg : JadeSlotBg;
                 kv.Value.style.color = active ? CuuThienPalette.AccentGold : CuuThienPalette.UiTextPrimary;
-                ApplyBorder(kv.Value, active ? 2.2f : 1.2f, active ? roleCol : new Color(0.55f, 0.45f, 0.24f, 0.55f), 7);
+                ApplyBorder(kv.Value, active ? 2.2f : 1.2f, active ? roleCol : GoldHairline, 8);
             }
 
-            // Highlight Gender buttons
             StyleSegment(_maleBtn, !female);
             StyleSegment(_femaleBtn, female);
 
-            // Highlight active Origin Crest
             foreach (var kv in _originBtns)
             {
                 bool active = kv.Key == origin;
-                kv.Value.style.backgroundColor = active ? GoldGlowBg : SlotBg;
+                kv.Value.style.backgroundColor = active ? GoldGlowBg : JadeSlotBg;
                 kv.Value.style.color = active ? CuuThienPalette.AccentGold : CuuThienPalette.UiTextPrimary;
-                ApplyBorder(kv.Value, active ? 2.2f : 1.2f, active ? CuuThienPalette.AccentGold : new Color(0.55f, 0.45f, 0.24f, 0.55f), 14);
+                ApplyBorder(kv.Value, active ? 2.2f : 1.2f, active ? CuuThienPalette.AccentGold : GoldHairline, 22);
             }
 
-            // Role & Origin Spec Text + Live Concept Art Portrait
             string modelId = ExternalModelLoader3D.GetHeroModelId(role, female);
             SetPortrait(_createPortraitImg, modelId);
             if (_model3dStatusLbl != null)
@@ -671,49 +645,45 @@ namespace CuuThien.UI
                 if (_is2DMode)
                 {
                     bool has2D = BillboardCharacter3D.HasSprites(modelId);
-                    _model3dStatusLbl.text = has2D ? $"Sprite 2D: {modelId}" : "Sprite 2D: Dùng mẫu cùng phái";
+                    _model3dStatusLbl.text = has2D ? $"Tiên Ảnh 2D: {modelId}" : "Tiên Ảnh 2D: Chuẩn đồng phái";
                     _model3dStatusLbl.style.color = new Color(0.32f, 0.90f, 0.62f, 1f);
                 }
                 else
                 {
                     bool hasExternal3D = Resources.Load<GameObject>("Models3D/Heroes/" + modelId) != null;
-                    _model3dStatusLbl.text = hasExternal3D ? $"3D: Đã nạp {modelId}" : $"3D: Chờ {modelId}.fbx/.glb";
+                    _model3dStatusLbl.text = hasExternal3D ? $"3D: Đã nạp {modelId}" : $"3D: Chờ {modelId}.fbx";
                     _model3dStatusLbl.style.color = hasExternal3D ? new Color(0.32f, 0.90f, 0.62f, 1f) : CuuThienPalette.UiTextMuted;
                 }
             }
             _classNameLbl.text = $"PHÁI: {CuuThienLore.RoleName(role).ToUpper()} ({(female ? "NỮ" : "NAM")})";
             _difficultyLbl.text = $"ĐỘ KHÓ: {CuuThienLore.RoleDifficultyStars(role)}";
-            _roleTagLbl.text = $"VAI TRÒ: {CuuThienLore.RoleCombatTag(role)}";
+            _roleTagLbl.text = CuuThienLore.RoleCombatTag(role);
             _originDetailLbl.text = $"• Xuất thân {CuuThienLore.OriginName(origin)}: {CuuThienLore.OriginDesc(origin)}\n• Thiên phú: {CuuThienLore.OriginBonusTag(origin)}";
 
-            // Preset toolbar button label
             if (_presetBtn != null)
-                _presetBtn.text = $"Tùy Biến: {CuuThienLore.AppearancePresetName(preset)}";
+                _presetBtn.text = $"Tiên Y: {CuuThienLore.AppearancePresetName(preset)}";
 
-            // 5 Equipment Slots
             _eqWeaponLbl.text = CuuThienLore.RoleWeaponName(role);
             _eqArmorLbl.text = CuuThienLore.AppearancePresetName(preset);
             _eqPendantLbl.text = origin == OriginType.DeTuTheGia ? "Thế Gia Ngọc Bội" : "Thanh Vân Ngọc Bội";
             _eqRelicLbl.text = CuuThienLore.RoleRelicName(role);
             _eqHeartLbl.text = "Mảnh Hồn Nguyên";
             if (_eqWeaponTile != null)
-                ApplyBorder(_eqWeaponTile, 2f, roleCol, 6);
+                ApplyBorder(_eqWeaponTile, 2f, roleCol, 8);
 
-            // Golden Lotus Cultivation Gauge
             _lotusRealmLbl.text = CuuThienLore.FormatRealm(h.RealmMajor, h.RealmMinor);
             int stepIdx = (int)h.RealmMajor * 4 + (int)h.RealmMinor;
             float qiFrac = h.RequiredQi > 0 ? Mathf.Clamp01((float)h.CurrentQi / h.RequiredQi) : 0f;
             _lotusProgress = _isCreationFlow ? 0.35f + (int)role * 0.10f : Mathf.Clamp01((stepIdx + qiFrac) / 16f + 0.12f);
             _lotusSubLbl.text = _isCreationFlow
-                ? $"Khởi đầu Mùa 1 • Sinh Lực {h.MaxHp}"
+                ? $"Khởi đầu Mùa 1 • Huyết Khí {h.MaxHp}"
                 : $"Linh Khí: {h.CurrentQi}/{h.RequiredQi} • Bạc: {h.SilverGold:N0}";
             _lotusCanvas?.MarkDirtyRepaint();
 
-            // 6-Axis Radar & 5 Horizontal Bars
             _currentRadarValues = CuuThienLore.GetRoleRadarStats(role, origin, h.RealmMajor, h.RealmMinor);
             _radarCanvas?.MarkDirtyRepaint();
 
-            int[] barMap = { 0, 1, 2, 4, 5 }; // CÔNG, THỦ, THÂN, BẠO, KHỐNG
+            int[] barMap = { 0, 1, 2, 4, 5 };
             for (int i = 0; i < 5; i++)
             {
                 float v = _currentRadarValues[barMap[i]];
@@ -723,43 +693,595 @@ namespace CuuThien.UI
         }
 
         // =========================================================================
-        // VECTOR PAINTER2D: GOLDEN LOTUS REALM GAUGE & 6-AXIS HEX STAT RADAR
+        // AUTHENTIC TU TIÊN HUD: KHÍ HẢI PORTRAIT, QUEST SCROLL + MINI-MAP, SKILL WHEEL
         // =========================================================================
+
+        private void BuildTopLeftHud(VisualElement root)
+        {
+            _hudTopLeft = MakeTuTienPanel(412, -1, 10);
+            _hudTopLeft.style.position = Position.Absolute;
+            _hudTopLeft.style.left = 12;
+            _hudTopLeft.style.top = 12;
+
+            var mainRow = new VisualElement { style = { flexDirection = FlexDirection.Row, alignItems = Align.Center } };
+
+            // Left: Circular Jade/Gold Bagua Portrait + Realm Seal Pill
+            var portraitWrap = new VisualElement { style = { alignItems = Align.Center, marginRight = 12 } };
+            var baguaRing = new VisualElement
+            {
+                style =
+                {
+                    width = 76, height = 76,
+                    alignItems = Align.Center, justifyContent = Justify.Center
+                }
+            };
+            baguaRing.generateVisualContent += DrawBaguaPortraitRing;
+            _hudPortraitImg = MakePortraitFrame(64, circular: true);
+            baguaRing.Add(_hudPortraitImg);
+            portraitWrap.Add(baguaRing);
+
+            _realmBadgeLbl = MakeLabel("Luyện Thể", 10, new Color(0.08f, 0.05f, 0.02f, 1f), FontStyle.Bold);
+            _realmBadgeLbl.style.backgroundColor = CuuThienPalette.AccentGold;
+            _realmBadgeLbl.style.paddingLeft = _realmBadgeLbl.style.paddingRight = 7;
+            _realmBadgeLbl.style.paddingTop = _realmBadgeLbl.style.paddingBottom = 2;
+            _realmBadgeLbl.style.marginTop = -8;
+            ApplyBorder(_realmBadgeLbl, 1f, new Color(1f, 0.92f, 0.68f, 1f), 7);
+            portraitWrap.Add(_realmBadgeLbl);
+            mainRow.Add(portraitWrap);
+
+            // Right: Dao Title, Role Seal, Chiến Lực, 3 Essence Bars, Currency
+            var rightCol = new VisualElement { style = { flexGrow = 1 } };
+
+            var nameLine = new VisualElement { style = { flexDirection = FlexDirection.Row, justifyContent = Justify.SpaceBetween, alignItems = Align.Center } };
+            _heroLbl = MakeLabel("Lâm Nghịch Thiên", 14, CuuThienPalette.AccentGold, FontStyle.Bold);
+            _roleSealLbl = MakeLabel("Kiếm Tu", 10, CuuThienPalette.UiTextPrimary, FontStyle.Bold);
+            _roleSealLbl.style.backgroundColor = SealCrimson;
+            _roleSealLbl.style.paddingLeft = _roleSealLbl.style.paddingRight = 6;
+            _roleSealLbl.style.paddingTop = _roleSealLbl.style.paddingBottom = 2;
+            ApplyBorder(_roleSealLbl, 1f, GoldTrim, 4);
+            nameLine.Add(_heroLbl);
+            nameLine.Add(_roleSealLbl);
+            rightCol.Add(nameLine);
+
+            var cpLine = new VisualElement { style = { flexDirection = FlexDirection.Row, justifyContent = Justify.SpaceBetween, marginTop = 2, marginBottom = 2 } };
+            _realmLbl = MakeLabel("Sơ Kỳ • Tán Tu", 11, CuuThienPalette.AccentCyan);
+            _combatPowerLbl = MakeLabel("Chiến Lực: 1,180", 11, new Color(1f, 0.85f, 0.42f, 1f), FontStyle.Bold);
+            cpLine.Add(_realmLbl);
+            cpLine.Add(_combatPowerLbl);
+            rightCol.Add(cpLine);
+
+            rightCol.Add(MakeTuTienBar(CuuThienPalette.UiBarHp, out _hpFill, out _hpTxt));
+            rightCol.Add(MakeTuTienBar(CuuThienPalette.UiBarMp, out _mpFill, out _mpTxt));
+            rightCol.Add(MakeTuTienBar(CuuThienPalette.UiBarQi, out _qiFill, out _qiTxt));
+
+            _currencyLbl = MakeLabel("◆ Linh Thạch / Bạc: 120   |   Danh Vọng: 0", 10, CuuThienPalette.UiTextMuted);
+            _currencyLbl.style.marginTop = 4;
+            rightCol.Add(_currencyLbl);
+
+            mainRow.Add(rightCol);
+            _hudTopLeft.Add(mainRow);
+            root.Add(_hudTopLeft);
+        }
+
+        private void BuildTopRightQuestTracker(VisualElement root)
+        {
+            _hudTopRight = MakeTuTienPanel(410, -1, 10);
+            _hudTopRight.style.position = Position.Absolute;
+            _hudTopRight.style.right = 12;
+            _hudTopRight.style.top = 12;
+
+            var row = new VisualElement { style = { flexDirection = FlexDirection.Row, alignItems = Align.Stretch } };
+
+            // Left: Quest Scroll Details
+            var questCol = new VisualElement { style = { flexGrow = 1, marginRight = 10, justifyContent = Justify.SpaceBetween } };
+            var ribbon = new VisualElement
+            {
+                style =
+                {
+                    backgroundColor = SealCrimson,
+                    paddingLeft = 8, paddingRight = 8, paddingTop = 3, paddingBottom = 3,
+                    marginBottom = 5
+                }
+            };
+            ApplyBorder(ribbon, 1f, GoldTrim, 4);
+            _questTitleLbl = MakeLabel("◆ CHÍNH TUYẾN: HUYẾT ẤN", 11, new Color(1f, 0.90f, 0.65f, 1f), FontStyle.Bold);
+            ribbon.Add(_questTitleLbl);
+            questCol.Add(ribbon);
+
+            _questBodyLbl = MakeLabel("", 11, CuuThienPalette.UiTextPrimary);
+            _questBodyLbl.style.whiteSpace = WhiteSpace.Normal;
+            _questBodyLbl.style.flexGrow = 1;
+            questCol.Add(_questBodyLbl);
+
+            var tip = MakeLabel("WASD đi • Chuột phải/LMB đánh • [F] Tương tác", 9, CuuThienPalette.UiTextMuted);
+            tip.style.whiteSpace = WhiteSpace.Normal;
+            tip.style.marginTop = 5;
+            questCol.Add(tip);
+            row.Add(questCol);
+
+            // Right: Live Thanh Vân Trấn Mini-Map
+            var mapFrame = new VisualElement { style = { width = 94, alignItems = Align.Center } };
+            mapFrame.Add(MakeLabel("THANH VÂN", 9, CuuThienPalette.AccentGold, FontStyle.Bold));
+            _miniMapCanvas = new VisualElement
+            {
+                style =
+                {
+                    width = 90, height = 124,
+                    marginTop = 3,
+                    backgroundColor = new Color(0.03f, 0.05f, 0.08f, 0.98f)
+                }
+            };
+            ApplyBorder(_miniMapCanvas, 1.5f, GoldTrim, 6);
+            _miniMapCanvas.generateVisualContent += DrawMiniMap;
+            mapFrame.Add(_miniMapCanvas);
+            row.Add(mapFrame);
+
+            _hudTopRight.Add(row);
+            root.Add(_hudTopRight);
+        }
+
+        private void BuildToastAndInteractPrompt(VisualElement root)
+        {
+            _toastLbl = MakeLabel("", 12, CuuThienPalette.AccentGold, FontStyle.Bold);
+            _toastLbl.style.position = Position.Absolute;
+            _toastLbl.style.top = 192;
+            _toastLbl.style.right = 12;
+            _toastLbl.style.maxWidth = 390;
+            _toastLbl.style.whiteSpace = WhiteSpace.Normal;
+            _toastLbl.style.backgroundColor = JadeObsidian;
+            ApplyBorder(_toastLbl, 1.5f, GoldTrim, 8);
+            _toastLbl.style.paddingLeft = _toastLbl.style.paddingRight = 12;
+            _toastLbl.style.paddingTop = _toastLbl.style.paddingBottom = 8;
+            _toastLbl.style.display = DisplayStyle.None;
+            root.Add(_toastLbl);
+
+            _interactPromptLbl = MakeLabel("[F] Tương tác", 13, CuuThienPalette.AccentGold, FontStyle.Bold);
+            _interactPromptLbl.style.position = Position.Absolute;
+            _interactPromptLbl.style.bottom = 112;
+            _interactPromptLbl.style.alignSelf = Align.Center;
+            _interactPromptLbl.style.backgroundColor = JadeObsidian;
+            ApplyBorder(_interactPromptLbl, 2, CuuThienPalette.AccentCyan, 10);
+            _interactPromptLbl.style.paddingLeft = _interactPromptLbl.style.paddingRight = 18;
+            _interactPromptLbl.style.paddingTop = _interactPromptLbl.style.paddingBottom = 7;
+            _interactPromptLbl.style.display = DisplayStyle.None;
+            root.Add(_interactPromptLbl);
+        }
+
+        private void BuildBottomActionBar(VisualElement root)
+        {
+            _hudBottomBar = MakeTuTienPanel(-1, -1, 8);
+            _hudBottomBar.style.position = Position.Absolute;
+            _hudBottomBar.style.bottom = 10;
+            _hudBottomBar.style.alignSelf = Align.Center;
+            _hudBottomBar.style.flexDirection = FlexDirection.Row;
+            _hudBottomBar.style.alignItems = Align.Center;
+            _hudBottomBar.style.paddingLeft = _hudBottomBar.style.paddingRight = 12;
+            _hudBottomBar.style.paddingTop = _hudBottomBar.style.paddingBottom = 6;
+
+            // Combat Skill Medallions
+            _basicBtn = MakeSkillMedallion("LMB", "Thường", 0, () => _world.HeroEntity.TryBasicAttack(), out _, out _, out _);
+            _skill1Btn = MakeSkillMedallion("1", "Tuyệt Kỹ", 1, () => _world.HeroEntity.TryCastSkill(0), out _skill1Glyph, out _skill1NameLbl, out _skill1CdLbl);
+            _skill2Btn = MakeSkillMedallion("2", "Thân Pháp", 2, () => _world.HeroEntity.TryCastSkill(1), out _, out _, out _skill2CdLbl);
+            _skill3Btn = MakeSkillMedallion("3", "Đại Trận", 3, () => _world.HeroEntity.TryCastSkill(2), out _, out _, out _skill3CdLbl);
+
+            _hudBottomBar.Add(_basicBtn);
+            _hudBottomBar.Add(_skill1Btn);
+            _hudBottomBar.Add(_skill2Btn);
+            _hudBottomBar.Add(_skill3Btn);
+
+            // Center-Piece Golden Lotus Đan Điền Độ Kiếp Medallion ([B])
+            var btWrap = new VisualElement { style = { alignItems = Align.Center, marginLeft = 6, marginRight = 10 } };
+            _breakthroughBtn = new Button(() => _world.HeroEntity.TryBreakthrough());
+            _breakthroughBtn.style.width = 58;
+            _breakthroughBtn.style.height = 58;
+            _breakthroughBtn.style.backgroundColor = new Color(0.11f, 0.08f, 0.03f, 0.98f);
+            _breakthroughBtn.style.alignItems = Align.Center;
+            _breakthroughBtn.style.justifyContent = Justify.Center;
+            ApplyBorder(_breakthroughBtn, 2.2f, GoldTrim, 29);
+
+            _breakthroughRing = new VisualElement { style = { position = Position.Absolute, left = 0, right = 0, top = 0, bottom = 0 } };
+            _breakthroughRing.pickingMode = PickingMode.Ignore;
+            _breakthroughRing.generateVisualContent += ctx => DrawGoldenLotusMini(ctx, 29f);
+            _breakthroughBtn.Add(_breakthroughRing);
+
+            var bKey = MakeLabel("B", 10, new Color(0.08f, 0.05f, 0.02f, 1f), FontStyle.Bold);
+            bKey.style.position = Position.Absolute;
+            bKey.style.top = -4;
+            bKey.style.right = -4;
+            bKey.style.backgroundColor = CuuThienPalette.AccentGold;
+            bKey.style.paddingLeft = bKey.style.paddingRight = 4;
+            ApplyBorder(bKey, 1f, Color.white, 6);
+            _breakthroughBtn.Add(bKey);
+            btWrap.Add(_breakthroughBtn);
+
+            _breakSubLbl = MakeLabel("Độ Kiếp", 9, CuuThienPalette.AccentGold, FontStyle.Bold);
+            _breakSubLbl.style.marginTop = 2;
+            btWrap.Add(_breakSubLbl);
+            _hudBottomBar.Add(btWrap);
+
+            // Right Antique Jade Utility Seals ([Tab], [C], [N])
+            _hudBottomBar.Add(MakeSealUtilityBtn("Tab", "Đổi Phái", 4, () => _world.HeroEntity.CycleCombatRole()));
+            _hudBottomBar.Add(MakeSealUtilityBtn("C", "Đạo Quả", 5, () => OpenShowcase(creationMode: false)));
+            var rel = MakeSealUtilityBtn("N", "Nhân Quả", 6, () =>
+            {
+                _relationOverlay.style.display = DisplayStyle.Flex;
+                RefreshRelationModal();
+            });
+            rel.style.marginRight = 0;
+            _hudBottomBar.Add(rel);
+
+            root.Add(_hudBottomBar);
+        }
+
+        private Button MakeSkillMedallion(string hotkey, string shortName, int iconKind, Action onClick, out VisualElement glyphBox, out Label nameLbl, out Label cdLbl)
+        {
+            var container = new Button(onClick);
+            container.style.width = 58;
+            container.style.height = 68;
+            container.style.marginRight = 6;
+            container.style.backgroundColor = Color.clear;
+            container.style.borderTopWidth = container.style.borderBottomWidth =
+                container.style.borderLeftWidth = container.style.borderRightWidth = 0;
+            container.style.alignItems = Align.Center;
+            container.style.justifyContent = Justify.SpaceBetween;
+            container.style.paddingLeft = container.style.paddingRight = container.style.paddingTop = container.style.paddingBottom = 0;
+
+            var socket = new VisualElement
+            {
+                style =
+                {
+                    width = 48, height = 48,
+                    backgroundColor = JadeSlotBg,
+                    alignItems = Align.Center,
+                    justifyContent = Justify.Center
+                }
+            };
+            socket.pickingMode = PickingMode.Ignore;
+            ApplyBorder(socket, 1.8f, GoldTrim, 24);
+
+            glyphBox = new VisualElement { style = { width = 44, height = 44 } };
+            glyphBox.pickingMode = PickingMode.Ignore;
+            int capKind = iconKind;
+            glyphBox.generateVisualContent += ctx => DrawSkillMedallionGlyph(ctx, capKind);
+            socket.Add(glyphBox);
+
+            cdLbl = MakeLabel("", 12, Color.white, FontStyle.Bold);
+            cdLbl.style.position = Position.Absolute;
+            cdLbl.style.unityTextAlign = TextAnchor.MiddleCenter;
+            cdLbl.style.backgroundColor = new Color(0.02f, 0.03f, 0.06f, 0.78f);
+            cdLbl.style.left = cdLbl.style.right = cdLbl.style.top = cdLbl.style.bottom = 2;
+            ApplyBorder(cdLbl, 0f, Color.clear, 22);
+            cdLbl.style.display = DisplayStyle.None;
+            cdLbl.pickingMode = PickingMode.Ignore;
+            socket.Add(cdLbl);
+
+            var keyTag = MakeLabel(hotkey, 9, CuuThienPalette.AccentGold, FontStyle.Bold);
+            keyTag.style.position = Position.Absolute;
+            keyTag.style.top = -4;
+            keyTag.style.left = -4;
+            keyTag.style.backgroundColor = JadeObsidian;
+            keyTag.style.paddingLeft = keyTag.style.paddingRight = 4;
+            ApplyBorder(keyTag, 1f, GoldTrim, 5);
+            keyTag.pickingMode = PickingMode.Ignore;
+            socket.Add(keyTag);
+
+            nameLbl = MakeLabel(shortName, 9, CuuThienPalette.UiTextPrimary, FontStyle.Bold);
+            nameLbl.style.unityTextAlign = TextAnchor.MiddleCenter;
+            nameLbl.pickingMode = PickingMode.Ignore;
+
+            container.Add(socket);
+            container.Add(nameLbl);
+            return container;
+        }
+
+        private Button MakeSealUtilityBtn(string hotkey, string label, int iconKind, Action onClick)
+        {
+            var container = new Button(onClick);
+            container.style.width = 50;
+            container.style.height = 64;
+            container.style.marginRight = 6;
+            container.style.backgroundColor = Color.clear;
+            container.style.borderTopWidth = container.style.borderBottomWidth =
+                container.style.borderLeftWidth = container.style.borderRightWidth = 0;
+            container.style.alignItems = Align.Center;
+            container.style.justifyContent = Justify.SpaceBetween;
+            container.style.paddingLeft = container.style.paddingRight = container.style.paddingTop = container.style.paddingBottom = 0;
+
+            var tile = new VisualElement
+            {
+                style =
+                {
+                    width = 42, height = 42,
+                    backgroundColor = JadeSlotBg,
+                    alignItems = Align.Center,
+                    justifyContent = Justify.Center
+                }
+            };
+            tile.pickingMode = PickingMode.Ignore;
+            ApplyBorder(tile, 1.5f, GoldTrim, 8);
+
+            var glyph = new VisualElement { style = { width = 38, height = 38 } };
+            glyph.pickingMode = PickingMode.Ignore;
+            int cap = iconKind;
+            glyph.generateVisualContent += ctx => DrawSkillMedallionGlyph(ctx, cap);
+            tile.Add(glyph);
+
+            var keyTag = MakeLabel(hotkey, 8, CuuThienPalette.AccentCyan, FontStyle.Bold);
+            keyTag.style.position = Position.Absolute;
+            keyTag.style.top = -4;
+            keyTag.style.right = -4;
+            keyTag.style.backgroundColor = JadeObsidian;
+            keyTag.style.paddingLeft = keyTag.style.paddingRight = 3;
+            ApplyBorder(keyTag, 1f, GoldTrim, 4);
+            keyTag.pickingMode = PickingMode.Ignore;
+            tile.Add(keyTag);
+
+            var lbl = MakeLabel(label, 9, CuuThienPalette.UiTextMuted, FontStyle.Bold);
+            lbl.pickingMode = PickingMode.Ignore;
+            container.Add(tile);
+            container.Add(lbl);
+            return container;
+        }
+
+        // =========================================================================
+        // VECTOR PAINTER2D: TU TIÊN ORNAMENTS, BAGUA RING, MINI-MAP, SKILL GLYPHS
+        // =========================================================================
+
+        private static void DrawTuTienFrame(MeshGenerationContext ctx)
+        {
+            var el = ctx.visualElement;
+            float w = el.resolvedStyle.width;
+            float h = el.resolvedStyle.height;
+            if (w < 20f || h < 20f) return;
+
+            var p = ctx.painter2D;
+
+            // Inner subtle gold hairline inset
+            p.strokeColor = GoldHairline;
+            p.lineWidth = 1.0f;
+            p.BeginPath();
+            p.MoveTo(new Vector2(6f, 6f));
+            p.LineTo(new Vector2(w - 6f, 6f));
+            p.LineTo(new Vector2(w - 6f, h - 6f));
+            p.LineTo(new Vector2(6f, h - 6f));
+            p.ClosePath();
+            p.Stroke();
+
+            // 4 Antique Corner Hồi Văn Cloud Brackets
+            float len = Mathf.Min(18f, Mathf.Min(w, h) * 0.24f);
+            float inset = 3f;
+            p.strokeColor = new Color(1f, 0.87f, 0.50f, 0.95f);
+            p.lineWidth = 2.0f;
+
+            void Corner(Vector2 c, float sx, float sy)
+            {
+                p.BeginPath();
+                p.MoveTo(c + new Vector2(sx * len, 0f));
+                p.LineTo(c);
+                p.LineTo(c + new Vector2(0f, sy * len));
+                p.Stroke();
+
+                // Inner spiral tick
+                p.BeginPath();
+                p.MoveTo(c + new Vector2(sx * 6f, sy * 2f));
+                p.LineTo(c + new Vector2(sx * 6f, sy * 6f));
+                p.LineTo(c + new Vector2(sx * 2f, sy * 6f));
+                p.Stroke();
+            }
+
+            Corner(new Vector2(inset, inset), 1f, 1f);
+            Corner(new Vector2(w - inset, inset), -1f, 1f);
+            Corner(new Vector2(inset, h - inset), 1f, -1f);
+            Corner(new Vector2(w - inset, h - inset), -1f, -1f);
+        }
+
+        private static void DrawBaguaPortraitRing(MeshGenerationContext ctx)
+        {
+            var p = ctx.painter2D;
+            Vector2 c = new(38f, 38f);
+            p.strokeColor = GoldTrim;
+            p.lineWidth = 2.2f;
+            p.BeginPath();
+            p.Arc(c, 35.5f, 0f, 360f);
+            p.Stroke();
+
+            p.fillColor = new Color(0.95f, 0.82f, 0.44f, 0.95f);
+            for (int i = 0; i < 8; i++)
+            {
+                float a = i * 45f * Mathf.Deg2Rad;
+                Vector2 dot = c + new Vector2(Mathf.Cos(a) * 35.5f, Mathf.Sin(a) * 35.5f);
+                p.BeginPath();
+                p.Arc(dot, 2.0f, 0f, 360f);
+                p.Fill();
+            }
+        }
+
+        private void DrawMiniMap(MeshGenerationContext ctx)
+        {
+            var p = ctx.painter2D;
+            float w = 90f, h = 124f;
+
+            // Stone courtyard south + Boss altar north + cobbled path
+            p.fillColor = new Color(0.11f, 0.14f, 0.19f, 1f);
+            p.BeginPath();
+            p.MoveTo(new Vector2(18f, 84f)); p.LineTo(new Vector2(72f, 84f)); p.LineTo(new Vector2(72f, 118f)); p.LineTo(new Vector2(18f, 118f)); p.ClosePath();
+            p.Fill();
+
+            p.fillColor = new Color(0.15f, 0.13f, 0.18f, 1f);
+            p.BeginPath();
+            p.Arc(new Vector2(45f, 20f), 16f, 0f, 360f);
+            p.Fill();
+
+            // Spirit Stream horizontal glow band
+            p.fillColor = new Color(0.13f, 0.48f, 0.56f, 0.72f);
+            p.BeginPath();
+            p.MoveTo(new Vector2(4f, 56f)); p.LineTo(new Vector2(86f, 56f)); p.LineTo(new Vector2(86f, 68f)); p.LineTo(new Vector2(4f, 68f)); p.ClosePath();
+            p.Fill();
+
+            // Center stone road & arched bridge
+            p.fillColor = new Color(0.24f, 0.28f, 0.34f, 1f);
+            p.BeginPath();
+            p.MoveTo(new Vector2(39f, 30f)); p.LineTo(new Vector2(51f, 30f)); p.LineTo(new Vector2(51f, 88f)); p.LineTo(new Vector2(39f, 88f)); p.ClosePath();
+            p.Fill();
+
+            Vector2 WorldToMini(Vector3 wp)
+            {
+                float wy = _is2DMode ? wp.y : wp.z;
+                float nx = Mathf.InverseLerp(-11f, 11f, wp.x);
+                float ny = _is2DMode ? Mathf.InverseLerp(17f, -18f, wy) : Mathf.InverseLerp(50f, -18f, wy);
+                return new Vector2(Mathf.Clamp(nx * w, 5f, w - 5f), Mathf.Clamp(ny * h, 5f, h - 5f));
+            }
+
+            // NPCs: Tô Vân Ninh (cyan), Lạc Vô Trần (gold)
+            p.fillColor = CuuThienPalette.AccentCyan;
+            p.BeginPath(); p.Arc(WorldToMini(new Vector3(-2.2f, -10.9f, -8.5f)), 2.8f, 0f, 360f); p.Fill();
+            p.fillColor = CuuThienPalette.AccentGold;
+            p.BeginPath(); p.Arc(WorldToMini(new Vector3(2.7f, -11.3f, -7.8f)), 2.6f, 0f, 360f); p.Fill();
+
+            // Boss Altar Seal
+            if (_world != null && !_world.BossDefeated)
+            {
+                p.fillColor = CuuThienPalette.AccentCrimson;
+                p.BeginPath(); p.Arc(WorldToMini(new Vector3(0f, 14.3f, 48f)), 4.2f, 0f, 360f); p.Fill();
+            }
+
+            // Live Player Beacon
+            if (_world?.HeroEntity is Component hc)
+            {
+                Vector2 hp = WorldToMini(hc.transform.position);
+                p.strokeColor = Color.white;
+                p.lineWidth = 1.4f;
+                p.fillColor = new Color(0.28f, 0.94f, 0.65f, 1f);
+                p.BeginPath(); p.Arc(hp, 4.0f, 0f, 360f); p.Fill(); p.Stroke();
+            }
+        }
+
+        private void DrawSkillMedallionGlyph(MeshGenerationContext ctx, int kind)
+        {
+            var p = ctx.painter2D;
+            float sz = kind >= 4 ? 19f : 22f;
+            Vector2 c = new(sz, sz);
+            Color roleCol = _world?.HeroEntity != null ? SkillVfxManager3D.GetRoleColor(_world.HeroEntity.CombatRole) : CuuThienPalette.AccentCyan;
+
+            switch (kind)
+            {
+                case 0: // Basic Attack Slash
+                    p.strokeColor = CuuThienPalette.UiTextPrimary;
+                    p.lineWidth = 2.8f;
+                    p.BeginPath();
+                    p.Arc(c + new Vector2(-2f, 2f), 11f, -125f, 30f);
+                    p.Stroke();
+                    break;
+
+                case 1: // Role Signature Skill [1]
+                    p.strokeColor = roleCol;
+                    p.lineWidth = 2.6f;
+                    p.BeginPath();
+                    p.MoveTo(c + new Vector2(-10f, 10f)); p.LineTo(c + new Vector2(10f, -10f));
+                    p.MoveTo(c + new Vector2(-11f, 1f));  p.LineTo(c + new Vector2(2f, -12f));
+                    p.MoveTo(c + new Vector2(-1f, 11f));  p.LineTo(c + new Vector2(12f, -2f));
+                    p.Stroke();
+                    break;
+
+                case 2: // Dash Huyết Ảnh Bộ [2]
+                    p.strokeColor = CuuThienPalette.AccentCrimson;
+                    p.lineWidth = 2.6f;
+                    p.BeginPath();
+                    p.MoveTo(c + new Vector2(-11f, 4f)); p.QuadraticCurveTo(c, c + new Vector2(11f, -6f));
+                    p.MoveTo(c + new Vector2(-9f, 9f)); p.QuadraticCurveTo(c + new Vector2(1f, 4f), c + new Vector2(10f, 1f));
+                    p.Stroke();
+                    break;
+
+                case 3: // Grand 8-Sword Formation [3]
+                    p.strokeColor = CuuThienPalette.AccentGold;
+                    p.lineWidth = 2.0f;
+                    p.BeginPath(); p.Arc(c, 12f, 0f, 360f); p.Stroke();
+                    p.BeginPath();
+                    for (int i = 0; i < 6; i++)
+                    {
+                        float a = (i * 60f - 90f) * Mathf.Deg2Rad;
+                        Vector2 pt = c + new Vector2(Mathf.Cos(a) * 11f, Mathf.Sin(a) * 11f);
+                        if (i == 0) p.MoveTo(pt); else p.LineTo(pt);
+                    }
+                    p.ClosePath();
+                    p.Stroke();
+                    break;
+
+                case 4: // [Tab] Cycle Role Yin-Yang Switch
+                    p.strokeColor = CuuThienPalette.AccentCyan;
+                    p.lineWidth = 2.0f;
+                    p.BeginPath(); p.Arc(c, 9.5f, 0f, 150f); p.Stroke();
+                    p.strokeColor = CuuThienPalette.AccentGold;
+                    p.BeginPath(); p.Arc(c, 9.5f, 180f, 330f); p.Stroke();
+                    break;
+
+                case 5: // [C] Profile Scroll
+                    p.strokeColor = CuuThienPalette.AccentGold;
+                    p.lineWidth = 2.0f;
+                    p.BeginPath(); p.Arc(c + new Vector2(0f, -4f), 4.2f, 0f, 360f); p.Stroke();
+                    p.BeginPath(); p.Arc(c + new Vector2(0f, 10f), 9f, 200f, 340f); p.Stroke();
+                    break;
+
+                default: // [N] Relationship Jade Link
+                    p.strokeColor = new Color(0.28f, 0.90f, 0.62f, 1f);
+                    p.lineWidth = 2.0f;
+                    p.BeginPath(); p.Arc(c + new Vector2(-4f, 0f), 6.2f, 0f, 360f); p.Stroke();
+                    p.strokeColor = CuuThienPalette.AccentGold;
+                    p.BeginPath(); p.Arc(c + new Vector2(4f, 0f), 6.2f, 0f, 360f); p.Stroke();
+                    break;
+            }
+        }
+
+        private void DrawGoldenLotusMini(MeshGenerationContext ctx, float r)
+        {
+            var p = ctx.painter2D;
+            Vector2 c = new(r, r);
+            float prog = 0.08f;
+            if (_world?.HeroEntity != null && _world.HeroEntity.RequiredQi > 0)
+                prog = Mathf.Clamp01((float)_world.HeroEntity.CurrentQi / _world.HeroEntity.RequiredQi);
+
+            p.strokeColor = new Color(0.24f, 0.19f, 0.10f, 0.85f);
+            p.lineWidth = 4.0f;
+            p.BeginPath(); p.Arc(c, r - 4f, 0f, 360f); p.Stroke();
+
+            p.strokeColor = prog >= 0.99f ? new Color(1f, 0.94f, 0.55f, 1f) : CuuThienPalette.AccentGold;
+            p.lineWidth = 4.0f;
+            p.BeginPath(); p.Arc(c, r - 4f, -90f, -90f + 360f * Mathf.Max(0.05f, prog)); p.Stroke();
+
+            DrawLotusPetal(p, c + new Vector2(0f, 8f), 0f, 19f, 8.5f, new Color(0.96f, 0.78f, 0.32f, 0.95f));
+            DrawLotusPetal(p, c + new Vector2(-3f, 9f), -34f, 16f, 7f, new Color(0.86f, 0.64f, 0.22f, 0.88f));
+            DrawLotusPetal(p, c + new Vector2(3f, 9f), 34f, 16f, 7f, new Color(0.86f, 0.64f, 0.22f, 0.88f));
+        }
 
         private void DrawGoldenLotusGauge(MeshGenerationContext ctx)
         {
             var p = ctx.painter2D;
-            Vector2 c = new(56f, 56f);
+            Vector2 c = new(55f, 55f);
 
-            // Outer dark halo track
             p.strokeColor = new Color(0.32f, 0.25f, 0.14f, 0.65f);
             p.lineWidth = 6f;
             p.BeginPath();
-            p.Arc(c, 46f, 0f, 360f);
+            p.Arc(c, 45f, 0f, 360f);
             p.Stroke();
 
-            // Glowing Gold Progress Arc
             p.strokeColor = CuuThienPalette.AccentGold;
             p.lineWidth = 5.5f;
             p.BeginPath();
-            p.Arc(c, 46f, -90f, -90f + 360f * Mathf.Clamp(_lotusProgress, 0.12f, 1f));
+            p.Arc(c, 45f, -90f, -90f + 360f * Mathf.Clamp(_lotusProgress, 0.12f, 1f));
             p.Stroke();
 
-            // Inner delicate ornate ring
             p.strokeColor = new Color(0.95f, 0.78f, 0.36f, 0.45f);
             p.lineWidth = 1.5f;
             p.BeginPath();
-            p.Arc(c, 36f, 0f, 360f);
+            p.Arc(c, 35f, 0f, 360f);
             p.Stroke();
 
-            // Golden Lotus Petals (5 sculpted layered petals)
-            DrawLotusPetal(p, c + new Vector2(0f, 16f), 0f, 34f, 15f, new Color(0.96f, 0.78f, 0.32f, 0.95f));
-            DrawLotusPetal(p, c + new Vector2(-5f, 17f), -32f, 30f, 13f, new Color(0.88f, 0.65f, 0.22f, 0.88f));
-            DrawLotusPetal(p, c + new Vector2(5f, 17f), 32f, 30f, 13f, new Color(0.88f, 0.65f, 0.22f, 0.88f));
-            DrawLotusPetal(p, c + new Vector2(-10f, 18f), -60f, 25f, 11f, new Color(0.75f, 0.52f, 0.18f, 0.82f));
-            DrawLotusPetal(p, c + new Vector2(10f, 18f), 60f, 25f, 11f, new Color(0.75f, 0.52f, 0.18f, 0.82f));
+            DrawLotusPetal(p, c + new Vector2(0f, 16f), 0f, 33f, 15f, new Color(0.96f, 0.78f, 0.32f, 0.95f));
+            DrawLotusPetal(p, c + new Vector2(-5f, 17f), -32f, 29f, 13f, new Color(0.88f, 0.65f, 0.22f, 0.88f));
+            DrawLotusPetal(p, c + new Vector2(5f, 17f), 32f, 29f, 13f, new Color(0.88f, 0.65f, 0.22f, 0.88f));
+            DrawLotusPetal(p, c + new Vector2(-10f, 18f), -60f, 24f, 11f, new Color(0.75f, 0.52f, 0.18f, 0.82f));
+            DrawLotusPetal(p, c + new Vector2(10f, 18f), 60f, 24f, 11f, new Color(0.75f, 0.52f, 0.18f, 0.82f));
 
-            // Glowing spirit pearl core inside the lotus
             p.fillColor = new Color(1f, 0.94f, 0.72f, 0.95f);
             p.BeginPath();
             p.Arc(c + new Vector2(0f, 4f), 4.5f, 0f, 360f);
@@ -791,10 +1313,9 @@ namespace CuuThien.UI
         private void DrawHexStatRadar(MeshGenerationContext ctx)
         {
             var p = ctx.painter2D;
-            Vector2 c = new(83f, 68f);
-            float maxR = 48f;
+            Vector2 c = new(83f, 66f);
+            float maxR = 46f;
 
-            // 3 Concentric dark-gold hexagonal spiderweb grids
             float[] rings = { 0.35f, 0.68f, 1.0f };
             foreach (float rf in rings)
             {
@@ -811,7 +1332,6 @@ namespace CuuThien.UI
                 p.Stroke();
             }
 
-            // 6 Radial axes
             p.strokeColor = new Color(0.72f, 0.58f, 0.30f, 0.28f);
             p.lineWidth = 1.0f;
             for (int i = 0; i < 6; i++)
@@ -822,7 +1342,6 @@ namespace CuuThien.UI
                 p.Stroke();
             }
 
-            // Filled translucent golden stat polygon
             p.fillColor = new Color(0.95f, 0.68f, 0.19f, 0.36f);
             p.strokeColor = CuuThienPalette.AccentGold;
             p.lineWidth = 2.0f;
@@ -838,7 +1357,6 @@ namespace CuuThien.UI
             p.Fill();
             p.Stroke();
 
-            // Glowing vertex dots
             p.fillColor = new Color(1f, 0.93f, 0.68f, 1f);
             for (int i = 0; i < 6; i++)
             {
@@ -868,18 +1386,18 @@ namespace CuuThien.UI
 
         private VisualElement MakeEquipSlot(string slotType, int iconKind, out Label itemNameLbl, out VisualElement tile)
         {
-            var wrap = new VisualElement { style = { alignItems = Align.Center, marginBottom = 4 } };
+            var wrap = new VisualElement { style = { alignItems = Align.Center, marginBottom = 3 } };
             tile = new VisualElement
             {
                 style =
                 {
-                    width = 50, height = 50,
-                    backgroundColor = SlotBg,
+                    width = 48, height = 48,
+                    backgroundColor = JadeSlotBg,
                     alignItems = Align.Center,
                     justifyContent = Justify.Center
                 }
             };
-            ApplyBorder(tile, 1.5f, GoldBorder, 6);
+            ApplyBorder(tile, 1.5f, GoldTrim, 8);
             int capKind = iconKind;
             tile.generateVisualContent += ctx => DrawEquipVectorIcon(ctx, capKind);
 
@@ -898,219 +1416,73 @@ namespace CuuThien.UI
         private static void DrawEquipVectorIcon(MeshGenerationContext ctx, int kind)
         {
             var p = ctx.painter2D;
-            Vector2 c = new(25f, 25f);
+            Vector2 c = new(24f, 24f);
             p.strokeColor = CuuThienPalette.AccentGold;
             p.lineWidth = 2.0f;
 
             switch (kind)
             {
-                case 0: // Sword / Weapon diagonal blade
+                case 0:
                     p.strokeColor = CuuThienPalette.AccentCyan;
                     p.lineWidth = 3.0f;
-                    p.BeginPath();
-                    p.MoveTo(new Vector2(12f, 38f));
-                    p.LineTo(new Vector2(38f, 12f));
-                    p.Stroke();
+                    p.BeginPath(); p.MoveTo(new Vector2(12f, 36f)); p.LineTo(new Vector2(36f, 12f)); p.Stroke();
                     p.strokeColor = CuuThienPalette.AccentGold;
                     p.lineWidth = 2.4f;
-                    p.BeginPath();
-                    p.MoveTo(new Vector2(14f, 26f));
-                    p.LineTo(new Vector2(24f, 36f));
-                    p.Stroke();
+                    p.BeginPath(); p.MoveTo(new Vector2(14f, 25f)); p.LineTo(new Vector2(23f, 34f)); p.Stroke();
                     break;
-
-                case 1: // Armor / Robe silhouette
+                case 1:
                     p.fillColor = new Color(0.85f, 0.80f, 0.72f, 0.85f);
                     p.BeginPath();
-                    p.MoveTo(new Vector2(17f, 12f));
-                    p.LineTo(new Vector2(33f, 12f));
-                    p.LineTo(new Vector2(40f, 22f));
-                    p.LineTo(new Vector2(34f, 25f));
-                    p.LineTo(new Vector2(32f, 39f));
-                    p.LineTo(new Vector2(18f, 39f));
-                    p.LineTo(new Vector2(16f, 25f));
-                    p.LineTo(new Vector2(10f, 22f));
+                    p.MoveTo(new Vector2(16f, 11f)); p.LineTo(new Vector2(32f, 11f));
+                    p.LineTo(new Vector2(38f, 21f)); p.LineTo(new Vector2(33f, 24f));
+                    p.LineTo(new Vector2(31f, 37f)); p.LineTo(new Vector2(17f, 37f));
+                    p.LineTo(new Vector2(15f, 24f)); p.LineTo(new Vector2(10f, 21f));
                     p.ClosePath();
-                    p.Fill();
-                    p.Stroke();
+                    p.Fill(); p.Stroke();
                     break;
-
-                case 2: // Jade Pendant ring
+                case 2:
                     p.strokeColor = new Color(0.28f, 0.86f, 0.62f, 0.95f);
-                    p.lineWidth = 5.0f;
-                    p.BeginPath();
-                    p.Arc(c, 11f, 0f, 360f);
-                    p.Stroke();
+                    p.lineWidth = 4.6f;
+                    p.BeginPath(); p.Arc(c, 10.5f, 0f, 360f); p.Stroke();
                     p.strokeColor = CuuThienPalette.AccentGold;
                     p.lineWidth = 1.6f;
-                    p.BeginPath();
-                    p.MoveTo(new Vector2(25f, 6f));
-                    p.LineTo(new Vector2(25f, 14f));
-                    p.Stroke();
+                    p.BeginPath(); p.MoveTo(new Vector2(24f, 6f)); p.LineTo(new Vector2(24f, 14f)); p.Stroke();
                     break;
-
-                case 3: // Spirit Relic / Talisman Scroll
+                case 3:
                     p.fillColor = new Color(0.18f, 0.25f, 0.36f, 0.95f);
                     p.BeginPath();
-                    p.MoveTo(new Vector2(15f, 11f));
-                    p.LineTo(new Vector2(35f, 11f));
-                    p.LineTo(new Vector2(35f, 39f));
-                    p.LineTo(new Vector2(15f, 39f));
+                    p.MoveTo(new Vector2(14f, 10f)); p.LineTo(new Vector2(34f, 10f));
+                    p.LineTo(new Vector2(34f, 38f)); p.LineTo(new Vector2(14f, 38f));
                     p.ClosePath();
-                    p.Fill();
-                    p.Stroke();
+                    p.Fill(); p.Stroke();
                     p.strokeColor = CuuThienPalette.AccentCyan;
                     p.lineWidth = 1.8f;
-                    p.BeginPath();
-                    p.Arc(c, 5.5f, 0f, 360f);
-                    p.Stroke();
+                    p.BeginPath(); p.Arc(c, 5.2f, 0f, 360f); p.Stroke();
                     break;
-
-                default: // Sword Heart / Primordial Soul Shard crystal
+                default:
                     p.fillColor = new Color(0.29f, 0.83f, 0.91f, 0.88f);
                     p.strokeColor = new Color(0.85f, 0.97f, 1f, 0.95f);
                     p.lineWidth = 1.8f;
                     p.BeginPath();
-                    p.MoveTo(new Vector2(25f, 9f));
-                    p.LineTo(new Vector2(36f, 24f));
-                    p.LineTo(new Vector2(25f, 41f));
-                    p.LineTo(new Vector2(14f, 24f));
+                    p.MoveTo(new Vector2(24f, 8f)); p.LineTo(new Vector2(35f, 24f));
+                    p.LineTo(new Vector2(24f, 40f)); p.LineTo(new Vector2(13f, 24f));
                     p.ClosePath();
-                    p.Fill();
-                    p.Stroke();
+                    p.Fill(); p.Stroke();
                     break;
             }
         }
 
         // =========================================================================
-        // GAMEPLAY HUD, QUEST TRACKER, DIALOGUE & NPC RELATIONSHIP MODALS
+        // DIALOGUE, MORAL CHOICES & 6-AXIS NPC RELATIONSHIP SCROLLS
         // =========================================================================
-
-        private void BuildTopLeftHud(VisualElement root)
-        {
-            _hudTopLeft = MakePanel(386, -1);
-            _hudTopLeft.style.position = Position.Absolute;
-            _hudTopLeft.style.left = 14;
-            _hudTopLeft.style.top = 14;
-            _hudTopLeft.style.paddingLeft = _hudTopLeft.style.paddingRight = 12;
-            _hudTopLeft.style.paddingTop = _hudTopLeft.style.paddingBottom = 10;
-
-            var topRow = new VisualElement { style = { flexDirection = FlexDirection.Row, alignItems = Align.Center, marginBottom = 4 } };
-            _hudPortraitImg = MakePortraitFrame(56);
-            _hudPortraitImg.style.marginRight = 10;
-            var idCol = new VisualElement { style = { flexGrow = 1 } };
-
-            _heroLbl = MakeLabel("Nghịch Mệnh Giả (Kiếm Tu)", 14, CuuThienPalette.AccentGold, FontStyle.Bold);
-            _realmLbl = MakeLabel("Luyện Thể • Sơ Kỳ", 12, CuuThienPalette.AccentCyan);
-            _currencyLbl = MakeLabel("Bạc: 120  |  Danh vọng Chính Đạo: 0", 11, CuuThienPalette.UiTextMuted);
-
-            idCol.Add(_heroLbl);
-            idCol.Add(_realmLbl);
-            idCol.Add(_currencyLbl);
-            topRow.Add(_hudPortraitImg);
-            topRow.Add(idCol);
-
-            _hudTopLeft.Add(topRow);
-            _hudTopLeft.Add(MakeBar(CuuThienPalette.UiBarHp, out _hpFill, out _hpTxt));
-            _hudTopLeft.Add(MakeBar(CuuThienPalette.UiBarMp, out _mpFill, out _mpTxt));
-            _hudTopLeft.Add(MakeBar(CuuThienPalette.UiBarQi, out _qiFill, out _qiTxt));
-            root.Add(_hudTopLeft);
-        }
-
-        private void BuildTopRightQuestTracker(VisualElement root)
-        {
-            _hudTopRight = MakePanel(334, -1);
-            _hudTopRight.style.position = Position.Absolute;
-            _hudTopRight.style.right = 14;
-            _hudTopRight.style.top = 14;
-            _hudTopRight.style.paddingLeft = _hudTopRight.style.paddingRight = 12;
-            _hudTopRight.style.paddingTop = _hudTopRight.style.paddingBottom = 10;
-
-            _questTitleLbl = MakeLabel("CHÍNH TUYẾN: HUYẾT ẤN THANH VÂN", 13, CuuThienPalette.AccentCrimson, FontStyle.Bold);
-            _questBodyLbl = MakeLabel("", 12, CuuThienPalette.UiTextPrimary);
-            _questBodyLbl.style.whiteSpace = WhiteSpace.Normal;
-            _questBodyLbl.style.marginTop = 5;
-
-            var camTip = MakeLabel(_is2DMode
-                ? "WASD / Mũi tên đi • Chuột trái đánh • [1][2][3] Kỹ năng • [Space] Nhảy • [Shift] Lướt • [C] Hồ Sơ • [Tab] Đổi Phái"
-                : "WASD đi • Chuột phải/Q-E xoay 360° • [C] Hồ Sơ 3D • [Tab] Đổi Phái", 10, CuuThienPalette.UiTextMuted);
-            camTip.style.marginTop = 8;
-            camTip.style.whiteSpace = WhiteSpace.Normal;
-
-            _hudTopRight.Add(_questTitleLbl);
-            _hudTopRight.Add(_questBodyLbl);
-            _hudTopRight.Add(camTip);
-            root.Add(_hudTopRight);
-        }
-
-        private void BuildToastAndInteractPrompt(VisualElement root)
-        {
-            _toastLbl = MakeLabel("", 13, CuuThienPalette.AccentGold, FontStyle.Bold);
-            _toastLbl.style.position = Position.Absolute;
-            _toastLbl.style.top = 182;
-            _toastLbl.style.right = 14;
-            _toastLbl.style.maxWidth = 350;
-            _toastLbl.style.whiteSpace = WhiteSpace.Normal;
-            _toastLbl.style.backgroundColor = CuuThienPalette.UiPanelBg;
-            ApplyBorder(_toastLbl, 2, CuuThienPalette.AccentGold, 8);
-            _toastLbl.style.paddingLeft = _toastLbl.style.paddingRight = 12;
-            _toastLbl.style.paddingTop = _toastLbl.style.paddingBottom = 8;
-            _toastLbl.style.display = DisplayStyle.None;
-            root.Add(_toastLbl);
-
-            _interactPromptLbl = MakeLabel("[F] Tương tác", 14, CuuThienPalette.AccentGold, FontStyle.Bold);
-            _interactPromptLbl.style.position = Position.Absolute;
-            _interactPromptLbl.style.bottom = 78;
-            _interactPromptLbl.style.alignSelf = Align.Center;
-            _interactPromptLbl.style.backgroundColor = CuuThienPalette.UiPanelBg;
-            ApplyBorder(_interactPromptLbl, 2, CuuThienPalette.AccentCyan, 8);
-            _interactPromptLbl.style.paddingLeft = _interactPromptLbl.style.paddingRight = 16;
-            _interactPromptLbl.style.paddingTop = _interactPromptLbl.style.paddingBottom = 7;
-            _interactPromptLbl.style.display = DisplayStyle.None;
-            root.Add(_interactPromptLbl);
-        }
-
-        private void BuildBottomActionBar(VisualElement root)
-        {
-            _hudBottomBar = MakePanel(-1, -1);
-            _hudBottomBar.style.position = Position.Absolute;
-            _hudBottomBar.style.bottom = 14;
-            _hudBottomBar.style.alignSelf = Align.Center;
-            _hudBottomBar.style.flexDirection = FlexDirection.Row;
-            _hudBottomBar.style.paddingLeft = _hudBottomBar.style.paddingRight = 10;
-            _hudBottomBar.style.paddingTop = _hudBottomBar.style.paddingBottom = 7;
-
-            _hudBottomBar.Add(MakeBtn("[LMB] Combo 3 Nhịp", () => _world.HeroEntity.TryBasicAttack()));
-            _skill1Btn = MakeBtn("[1] Vạn Kiếm", () => _world.HeroEntity.TryCastSkill(0));
-            _skill2Btn = MakeBtn("[2] Huyết Ảnh Bộ", () => _world.HeroEntity.TryCastSkill(1));
-            _skill3Btn = MakeBtn("[3] Cửu Thiên Trận", () => _world.HeroEntity.TryCastSkill(2));
-            _hudBottomBar.Add(_skill1Btn);
-            _hudBottomBar.Add(_skill2Btn);
-            _hudBottomBar.Add(_skill3Btn);
-            _hudBottomBar.Add(MakeBtn("[Tab] Đổi Phái", () => _world.HeroEntity.CycleCombatRole()));
-            _breakthroughBtn = MakeBtn("[B] Độ Kiếp", () => _world.HeroEntity.TryBreakthrough());
-            _hudBottomBar.Add(_breakthroughBtn);
-            _hudBottomBar.Add(MakeBtn(_is2DMode ? "[C] Hồ Sơ 2D" : "[C] Hồ Sơ 3D", () => OpenShowcase(creationMode: false)));
-            var relBtn = MakeBtn("[N] Quan Hệ NPC", () =>
-            {
-                _relationOverlay.style.display = DisplayStyle.Flex;
-                RefreshRelationModal();
-            });
-            relBtn.style.marginRight = 0;
-            _hudBottomBar.Add(relBtn);
-
-            root.Add(_hudBottomBar);
-        }
 
         private void BuildDialogueModal(VisualElement root)
         {
             _dialogueOverlay = MakeDimOverlay();
-            var panel = MakePanel(580, -1);
-            panel.style.paddingLeft = panel.style.paddingRight = 20;
-            panel.style.paddingTop = panel.style.paddingBottom = 16;
+            var panel = MakeTuTienPanel(590, -1, 18);
 
             var dlgHead = new VisualElement { style = { flexDirection = FlexDirection.Row, alignItems = Align.Center } };
-            _dlgPortraitImg = MakePortraitFrame(72);
+            _dlgPortraitImg = MakePortraitFrame(76, circular: false);
             _dlgPortraitImg.style.marginRight = 14;
             var dlgTextCol = new VisualElement { style = { flexGrow = 1 } };
 
@@ -1133,7 +1505,7 @@ namespace CuuThien.UI
             _moralChoicesRow.Add(c2);
             _moralChoicesRow.Add(c3);
 
-            _dlgCloseBtn = MakeBtn("Tiếp tục", () => _dialogueOverlay.style.display = DisplayStyle.None);
+            _dlgCloseBtn = MakeBtn("◆ Tiếp Tục ◆", () => _dialogueOverlay.style.display = DisplayStyle.None);
             _dlgCloseBtn.style.marginTop = 14;
             _dlgCloseBtn.style.alignSelf = Align.FlexEnd;
 
@@ -1149,17 +1521,16 @@ namespace CuuThien.UI
         private void BuildRelationModal(VisualElement root)
         {
             _relationOverlay = MakeDimOverlay();
-            var panel = MakePanel(500, -1);
-            panel.style.paddingLeft = panel.style.paddingRight = 20;
-            panel.style.paddingTop = panel.style.paddingBottom = 16;
+            var panel = MakeTuTienPanel(520, -1, 18);
 
-            var top = new VisualElement { style = { flexDirection = FlexDirection.Row, justifyContent = Justify.SpaceBetween } };
-            top.Add(MakeLabel("HỒ SƠ QUAN HỆ NPC (6 TRỤC NHÂN QUẢ)", 15, CuuThienPalette.AccentGold, FontStyle.Bold));
+            var top = new VisualElement { style = { flexDirection = FlexDirection.Row, justifyContent = Justify.SpaceBetween, alignItems = Align.Center } };
+            top.Add(MakeLabel("◆ NHÂN QUẢ ĐẠO HỮU (LỤC TRỤC) ◆", 15, CuuThienPalette.AccentGold, FontStyle.Bold));
             top.Add(MakeBtn("[X] Đóng", () => _relationOverlay.style.display = DisplayStyle.None));
             panel.Add(top);
+            panel.Add(MakeGoldDivider());
 
-            var relBodyRow = new VisualElement { style = { flexDirection = FlexDirection.Row, alignItems = Align.FlexStart, marginTop = 10 } };
-            _relPortraitImg = MakePortraitFrame(78);
+            var relBodyRow = new VisualElement { style = { flexDirection = FlexDirection.Row, alignItems = Align.FlexStart, marginTop = 12 } };
+            _relPortraitImg = MakePortraitFrame(82, circular: true);
             _relPortraitImg.style.marginRight = 14;
             SetPortrait(_relPortraitImg, "NPC_ToVanNinh");
 
@@ -1178,11 +1549,11 @@ namespace CuuThien.UI
         private void BuildRespawnModal(VisualElement root)
         {
             _respawnOverlay = MakeDimOverlay();
-            var panel = MakePanel(360, 160);
+            var panel = MakeTuTienPanel(380, 170, 16);
             panel.style.alignItems = Align.Center;
             panel.style.justifyContent = Justify.Center;
-            panel.Add(MakeLabel("BẠN ĐÃ TRỌNG THƯƠNG!", 18, CuuThienPalette.AccentCrimson, FontStyle.Bold));
-            var btn = MakeBtn("Hồi Sinh Tại Thanh Vân Trấn", () => _world.RespawnHero());
+            panel.Add(MakeLabel("NGUYÊN THẦN TRỌNG THƯƠNG!", 18, CuuThienPalette.AccentCrimson, FontStyle.Bold));
+            var btn = MakeBtn("◆ Tụ Khí Hồi Sinh Tại Thanh Vân Trấn ◆", () => _world.RespawnHero());
             btn.style.marginTop = 14;
             panel.Add(btn);
             _respawnOverlay.Add(panel);
@@ -1214,43 +1585,91 @@ namespace CuuThien.UI
             if (_world == null || _world.HeroEntity == null || _heroLbl == null) return;
             var h = _world.HeroEntity;
             SetPortrait(_hudPortraitImg, ExternalModelLoader3D.GetHeroModelId(h.CombatRole, h.IsFemale));
-            _heroLbl.text = $"{h.HeroName} ({CuuThienLore.RoleName(h.CombatRole)} • {CuuThienLore.OriginName(h.Origin)})";
-            _realmLbl.text = $"Cảnh Giới: {CuuThienLore.FormatRealm(h.RealmMajor, h.RealmMinor)}";
-            _currencyLbl.text = $"Bạc: {h.SilverGold:N0}  |  Danh vọng Chính Đạo: {h.SectReputation}";
 
-            SetBar(_hpFill, _hpTxt, h.CurrentHp, h.MaxHp, "Sinh Lực");
-            SetBar(_mpFill, _mpTxt, Mathf.FloorToInt(h.CurrentMp), Mathf.FloorToInt(h.MaxMp), "Linh Lực");
-            SetBar(_qiFill, _qiTxt, h.CurrentQi, h.RequiredQi, h.CanBreakthrough ? "SẴN SÀNG ĐỘ KIẾP [B]" : "Linh Khí");
-
-            if (_skill1Btn != null)
+            _heroLbl.text = h.HeroName;
+            _roleSealLbl.text = CuuThienLore.RoleName(h.CombatRole);
+            _realmBadgeLbl.text = h.RealmMajor switch
             {
-                string s1 = Hero3DController.GetSkill1Name(h.CombatRole);
-                _skill1Btn.text = h.SkillCooldowns[0] > 0.05f ? $"[1] {h.SkillCooldowns[0]:0.0}s" : $"[1] {s1}";
+                RealmMajor.LuyenThe => "Luyện Thể",
+                RealmMajor.LuyenKhi => "Luyện Khí",
+                RealmMajor.TrucCo => "Trúc Cơ",
+                _ => "Kim Đan"
+            };
+            string minorTxt = h.RealmMinor switch
+            {
+                RealmMinor.SoKy => "Sơ Kỳ",
+                RealmMinor.TrungKy => "Trung Kỳ",
+                RealmMinor.HauKy => "Hậu Kỳ",
+                _ => "Đỉnh Phong"
+            };
+            _realmLbl.text = $"{minorTxt} • {CuuThienLore.OriginName(h.Origin)}";
+            int realmTier = (int)h.RealmMajor * 4 + (int)h.RealmMinor;
+            int cp = 950 + h.MaxHp + realmTier * 420 + (h.CurrentQi * 2);
+            _combatPowerLbl.text = $"Chiến Lực: {cp:N0}";
+            _currencyLbl.text = $"◆ Bạc: {h.SilverGold:N0}   |   Danh Vọng: {h.SectReputation}";
+
+            SetBar(_hpFill, _hpTxt, h.CurrentHp, h.MaxHp, "Huyết Khí");
+            SetBar(_mpFill, _mpTxt, Mathf.FloorToInt(h.CurrentMp), Mathf.FloorToInt(h.MaxMp), "Chân Nguyên");
+            SetBar(_qiFill, _qiTxt, h.CurrentQi, h.RequiredQi, h.CanBreakthrough ? "VIÊN MÃN • ĐỘ KIẾP [B]" : "Tu Vi");
+
+            if (_lastHudRole != h.CombatRole)
+            {
+                _lastHudRole = h.CombatRole;
+                _skill1Glyph?.MarkDirtyRepaint();
+                if (_skill1NameLbl != null) _skill1NameLbl.text = ShortSkill1Name(h.CombatRole);
             }
-            if (_skill2Btn != null)
-                _skill2Btn.text = h.SkillCooldowns[1] > 0.05f ? $"[2] {h.SkillCooldowns[1]:0.0}s" : "[2] Huyết Ảnh Bộ";
-            if (_skill3Btn != null)
-                _skill3Btn.text = h.SkillCooldowns[2] > 0.05f ? $"[3] {h.SkillCooldowns[2]:0.0}s" : "[3] Cửu Thiên Trận";
 
-            if (_breakthroughBtn != null)
+            UpdateCooldownOverlay(_skill1CdLbl, h.SkillCooldowns[0]);
+            UpdateCooldownOverlay(_skill2CdLbl, h.SkillCooldowns[1]);
+            UpdateCooldownOverlay(_skill3CdLbl, h.SkillCooldowns[2]);
+
+            if (_breakthroughRing != null) _breakthroughRing.MarkDirtyRepaint();
+            if (_breakSubLbl != null)
             {
-                _breakthroughBtn.style.borderTopColor = _breakthroughBtn.style.borderBottomColor =
-                    _breakthroughBtn.style.borderLeftColor = _breakthroughBtn.style.borderRightColor =
-                    h.CanBreakthrough ? CuuThienPalette.AccentGold : CuuThienPalette.UiTextMuted;
+                _breakSubLbl.text = h.CanBreakthrough ? "ĐỘ KIẾP!" : "Độ Kiếp";
+                _breakSubLbl.style.color = h.CanBreakthrough ? new Color(1f, 0.94f, 0.45f, 1f) : CuuThienPalette.AccentGold;
+            }
+
+            if (_world.HeroEntity is Component hc)
+            {
+                Vector2 cur = new(hc.transform.position.x, _is2DMode ? hc.transform.position.y : hc.transform.position.z);
+                if (Vector2.SqrMagnitude(cur - _lastMiniMapPos) > 0.04f)
+                {
+                    _lastMiniMapPos = cur;
+                    _miniMapCanvas?.MarkDirtyRepaint();
+                }
             }
         }
+
+        private static void UpdateCooldownOverlay(Label cdLbl, float cd)
+        {
+            if (cdLbl == null) return;
+            bool onCd = cd > 0.05f;
+            cdLbl.style.display = onCd ? DisplayStyle.Flex : DisplayStyle.None;
+            if (onCd) cdLbl.text = $"{cd:0.0}";
+        }
+
+        private static string ShortSkill1Name(CombatRole r) => r switch
+        {
+            CombatRole.KiemTu => "Vạn Kiếm",
+            CombatRole.DaoTu => "Huyết Trảm",
+            CombatRole.PhapTu => "Hỏa Cầu",
+            CombatRole.TheTu => "Băng Sơn",
+            _ => "Linh Trói"
+        };
 
         private void RefreshQuestTracker()
         {
             if (_questBodyLbl == null || _world == null) return;
             _questBodyLbl.text = _world.QuestStep switch
             {
-                HuyetAnStep.TalkToVanNinh => "• Gặp nữ kiếm tu Tô Vân Ninh tại Quảng trường Thanh Vân Trấn (bấm [F]).",
-                HuyetAnStep.InvestigateClues => $"• Điều tra 3 Huyết Ấn đỏ quanh Thanh Vân Trấn & Cầu Suối Linh ({_world.CluesFound}/3).",
-                HuyetAnStep.DefeatSectBoss => "• Tiến lên Đàn Pháp Linh Mạch phía Bắc, đánh bại Thủ Lĩnh Tông Môn [BOSS].",
-                HuyetAnStep.MakeMoralChoice => "• Quay về Quảng trường gặp Tô Vân Ninh để quyết định chân tướng (3 kết cục).",
-                _ => $"• Hoàn thành Huyết Ấn Thanh Vân!\n• Lựa chọn của bạn: {_world.FinalChoice}\n• Tiếp tục tu luyện đánh quái và Độ Kiếp [B] lên Trúc Cơ / Kim Đan!"
+                HuyetAnStep.TalkToVanNinh => "• Gặp Tô Vân Ninh tại quảng trường Thanh Vân Trấn [F].",
+                HuyetAnStep.InvestigateClues => $"• Tìm 3 Huyết Ấn đỏ quanh trấn & cầu Suối Linh ({_world.CluesFound}/3).",
+                HuyetAnStep.DefeatSectBoss => "• Vượt cầu qua Rừng Trúc, hạ Thủ Lĩnh trên Đàn Pháp [BOSS].",
+                HuyetAnStep.MakeMoralChoice => "• Quay về gặp Tô Vân Ninh định đoạt chân tướng (3 kết cục).",
+                _ => $"• Đã phá án Huyết Ấn Thanh Vân ({_world.FinalChoice})!\n• Tiếp tục tu luyện & Độ Kiếp [B]!"
             };
+            _miniMapCanvas?.MarkDirtyRepaint();
         }
 
         private void RefreshRelationModal()
@@ -1274,7 +1693,7 @@ namespace CuuThien.UI
             _toastTimer = 5.0f;
         }
 
-        private VisualElement MakePortraitFrame(float size)
+        private VisualElement MakePortraitFrame(float size, bool circular)
         {
             var img = new VisualElement
             {
@@ -1282,11 +1701,11 @@ namespace CuuThien.UI
                 {
                     width = size, height = size,
                     minWidth = size, minHeight = size,
-                    backgroundColor = SlotBg,
+                    backgroundColor = JadeSlotBg,
                     backgroundSize = new BackgroundSize(BackgroundSizeType.Cover)
                 }
             };
-            ApplyBorder(img, 2f, CuuThienPalette.AccentGold, 8);
+            ApplyBorder(img, 2f, GoldTrim, circular ? size * 0.5f : 8f);
             return img;
         }
 
@@ -1314,46 +1733,56 @@ namespace CuuThien.UI
 
         private static void StyleSegment(Button btn, bool active)
         {
-            btn.style.backgroundColor = active ? GoldGlowBg : SlotBg;
+            btn.style.backgroundColor = active ? GoldGlowBg : JadeSlotBg;
             btn.style.color = active ? CuuThienPalette.AccentGold : CuuThienPalette.UiTextMuted;
-            ApplyBorder(btn, active ? 2f : 1.2f, active ? CuuThienPalette.AccentGold : new Color(0.55f, 0.45f, 0.24f, 0.5f), 6);
+            ApplyBorder(btn, active ? 2f : 1.2f, active ? CuuThienPalette.AccentGold : GoldHairline, 6);
         }
 
         private static Button MakeSegmentBtn(string text, Action onClick)
         {
             var b = new Button(onClick) { text = text };
             b.style.flexGrow = 1;
-            b.style.height = 34;
-            b.style.fontSize = 12;
+            b.style.height = 32;
+            b.style.fontSize = 11;
             b.style.unityFontStyleAndWeight = FontStyle.Bold;
             return b;
         }
 
-        private static VisualElement MakeOrnatePanel(float w, float h)
+        private static VisualElement MakeTuTienPanel(float w, float h, float pad)
         {
             var p = new VisualElement();
             if (w > 0) p.style.width = w;
             if (h > 0) p.style.height = h;
-            p.style.backgroundColor = ObsidianCard;
-            p.style.paddingLeft = p.style.paddingRight = 14;
-            p.style.paddingTop = p.style.paddingBottom = 14;
-            ApplyBorder(p, 2f, GoldBorder, 10);
+            p.style.backgroundColor = JadeObsidian;
+            p.style.paddingLeft = p.style.paddingRight = pad;
+            p.style.paddingTop = p.style.paddingBottom = pad;
+            ApplyBorder(p, 1.8f, GoldTrim, 8);
+            p.generateVisualContent += DrawTuTienFrame;
             return p;
+        }
+
+        private static VisualElement MakeScrollHeader(string title, string sub)
+        {
+            var hdr = new VisualElement { style = { alignItems = Align.Center, marginBottom = 6 } };
+            hdr.Add(MakeLabel(title, 15, CuuThienPalette.AccentGold, FontStyle.Bold));
+            if (!string.IsNullOrEmpty(sub))
+                hdr.Add(MakeLabel(sub, 9, CuuThienPalette.UiTextMuted));
+            hdr.Add(MakeGoldDivider());
+            return hdr;
         }
 
         private static VisualElement MakeGoldDivider()
         {
-            var d = new VisualElement
+            return new VisualElement
             {
                 style =
                 {
                     height = 1,
                     width = Length.Percent(92),
-                    marginTop = 6,
-                    backgroundColor = new Color(0.84f, 0.66f, 0.30f, 0.55f)
+                    marginTop = 5,
+                    backgroundColor = GoldHairline
                 }
             };
-            return d;
         }
 
         private static void SetBar(VisualElement fill, Label txt, int cur, int max, string label)
@@ -1363,14 +1792,14 @@ namespace CuuThien.UI
             if (txt != null) txt.text = $"{label}: {cur:N0} / {max:N0}";
         }
 
-        private static VisualElement MakeBar(Color col, out VisualElement fill, out Label txt)
+        private static VisualElement MakeTuTienBar(Color col, out VisualElement fill, out Label txt)
         {
             var track = new VisualElement();
-            track.style.height = 20;
-            track.style.marginTop = 4;
+            track.style.height = 17;
+            track.style.marginTop = 3;
             track.style.justifyContent = Justify.Center;
-            track.style.backgroundColor = CuuThienPalette.ShadowMist;
-            ApplyBorder(track, 1, CuuThienPalette.HeroSecondary, 5);
+            track.style.backgroundColor = new Color(0.03f, 0.04f, 0.07f, 0.96f);
+            ApplyBorder(track, 1.2f, GoldHairline, 4);
             track.style.overflow = Overflow.Hidden;
 
             fill = new VisualElement();
@@ -1379,9 +1808,17 @@ namespace CuuThien.UI
             fill.style.height = Length.Percent(100);
             fill.style.width = Length.Percent(100);
             fill.style.backgroundColor = col;
+
+            // Subtle upper specular highlight ribbon inside the essence bar
+            var sheen = new VisualElement();
+            sheen.style.height = 3;
+            sheen.style.width = Length.Percent(100);
+            sheen.style.backgroundColor = new Color(1f, 1f, 1f, 0.22f);
+            fill.Add(sheen);
+
             track.Add(fill);
 
-            txt = MakeLabel("", 11, CuuThienPalette.UiTextPrimary, FontStyle.Bold);
+            txt = MakeLabel("", 10, CuuThienPalette.UiTextPrimary, FontStyle.Bold);
             txt.style.marginLeft = 8;
             txt.style.unityTextAlign = TextAnchor.MiddleLeft;
             track.Add(txt);
@@ -1399,16 +1836,6 @@ namespace CuuThien.UI
             return ov;
         }
 
-        private static VisualElement MakePanel(float w, float h)
-        {
-            var p = new VisualElement();
-            if (w > 0) p.style.width = w;
-            if (h > 0) p.style.height = h;
-            p.style.backgroundColor = CuuThienPalette.UiPanelBg;
-            ApplyBorder(p, 2, CuuThienPalette.AccentGold, 10);
-            return p;
-        }
-
         private static Label MakeLabel(string text, int size, Color col, FontStyle style = FontStyle.Normal)
         {
             var l = new Label(text);
@@ -1421,13 +1848,14 @@ namespace CuuThien.UI
         private static Button MakeBtn(string text, Action onClick)
         {
             var b = new Button(onClick) { text = text };
-            b.style.backgroundColor = CuuThienPalette.UiButtonBg;
+            b.style.backgroundColor = JadeSlotBg;
             b.style.color = CuuThienPalette.UiTextPrimary;
             b.style.fontSize = 11;
             b.style.marginRight = 5;
-            b.style.paddingLeft = b.style.paddingRight = 9;
-            b.style.paddingTop = b.style.paddingBottom = 6;
-            ApplyBorder(b, 1, CuuThienPalette.AccentGold, 6);
+            b.style.marginBottom = 3;
+            b.style.paddingLeft = b.style.paddingRight = 8;
+            b.style.paddingTop = b.style.paddingBottom = 5;
+            ApplyBorder(b, 1.2f, GoldTrim, 6);
             return b;
         }
 
