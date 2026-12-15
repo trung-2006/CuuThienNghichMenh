@@ -24,7 +24,8 @@ namespace CuuThien.UI
         [SerializeField] private Font vietnameseFont;
 
         private UIDocument _doc;
-        private ThanhVanTranWorld _world;
+        private ICuuThienWorld _world;
+        private bool _is2DMode;
 
         // Gameplay HUD containers (hidden during Creation / Profile showcase)
         private VisualElement _hudTopLeft, _hudTopRight, _hudBottomBar;
@@ -74,7 +75,8 @@ namespace CuuThien.UI
         private void Start()
         {
             _doc = GetComponent<UIDocument>();
-            _world = ThanhVanTranWorld.Instance;
+            _world = (ICuuThienWorld)ThanhVanTran2DWorld.Instance ?? ThanhVanTranWorld.Instance;
+            _is2DMode = ThanhVanTran2DWorld.Instance != null;
             if (_doc == null || _world == null) return;
 
             if (_doc.panelSettings == null && fallbackPanelSettings != null)
@@ -92,7 +94,7 @@ namespace CuuThien.UI
             _world.OnOpenDialogue += ShowDialogue;
             _world.OnWorldNotice += ShowToast;
             _world.OnQuestUpdated += RefreshQuestTracker;
-            _world.Hero.OnStatsUpdated += OnHeroStatsChanged;
+            _world.HeroEntity.OnStatsUpdated += OnHeroStatsChanged;
 
             // Start right on the live 3D Character Creation Showcase Pedestal
             OpenShowcase(creationMode: true);
@@ -109,7 +111,7 @@ namespace CuuThien.UI
 
         private void Update()
         {
-            if (_world == null || _world.Hero == null || _showcaseOverlay == null) return;
+            if (_world == null || _world.HeroEntity == null || _showcaseOverlay == null) return;
 
             bool showcaseOpen = _showcaseOverlay.style.display == DisplayStyle.Flex;
             bool dlgOpen = _dialogueOverlay.style.display == DisplayStyle.Flex;
@@ -138,19 +140,19 @@ namespace CuuThien.UI
                 }
             }
 
-            _world.Hero.inputBlockedByUi = showcaseOpen || dlgOpen || relOpen || !_world.Hero.IsAlive;
-            _respawnOverlay.style.display = !showcaseOpen && !_world.Hero.IsAlive ? DisplayStyle.Flex : DisplayStyle.None;
+            _world.HeroEntity.InputBlockedByUi = showcaseOpen || dlgOpen || relOpen || !_world.HeroEntity.IsAlive;
+            _respawnOverlay.style.display = !showcaseOpen && !_world.HeroEntity.IsAlive ? DisplayStyle.Flex : DisplayStyle.None;
 
-            // Show/hide gameplay HUD cleanly so the 3D Creation/Profile stage looks pure like Slide 3
+            // Show/hide gameplay HUD cleanly so the Creation/Profile stage stays unobstructed
             DisplayStyle hudVis = showcaseOpen ? DisplayStyle.None : DisplayStyle.Flex;
             _hudTopLeft.style.display = hudVis;
             _hudTopRight.style.display = hudVis;
             _hudBottomBar.style.display = hudVis;
 
-            var near = _world.NearestInteractable;
-            if (!showcaseOpen && !dlgOpen && !relOpen && near != null)
+            string interactLabel = _world.NearestInteractLabel;
+            if (!showcaseOpen && !dlgOpen && !relOpen && !string.IsNullOrEmpty(interactLabel))
             {
-                _interactPromptLbl.text = near.label;
+                _interactPromptLbl.text = interactLabel;
                 _interactPromptLbl.style.display = DisplayStyle.Flex;
             }
             else _interactPromptLbl.style.display = DisplayStyle.None;
@@ -211,7 +213,9 @@ namespace CuuThien.UI
             titleBanner.pickingMode = PickingMode.Ignore;
             var mainTitle = MakeLabel("CỬU THIÊN NGHỊCH MỆNH", 20, CuuThienPalette.AccentGold, FontStyle.Bold);
             mainTitle.style.letterSpacing = 3;
-            var subTitle = MakeLabel("Thanh Vân Trấn • Kéo chuột giữa màn hình để xoay 360°", 11, CuuThienPalette.UiTextMuted);
+            var subTitle = MakeLabel(_is2DMode
+                ? "Thanh Vân Trấn 2D • Kéo chuột hoặc bấm Xoay để xem Mặt Trước / Mặt Sau"
+                : "Thanh Vân Trấn • Kéo chuột giữa màn hình để xoay 360°", 11, CuuThienPalette.UiTextMuted);
             subTitle.style.marginTop = 2;
             titleBanner.Add(mainTitle);
             titleBanner.Add(subTitle);
@@ -230,10 +234,10 @@ namespace CuuThien.UI
             });
             dragZone.RegisterCallback<PointerMoveEvent>(e =>
             {
-                if (!_draggingHero || _world?.Hero == null) return;
+                if (!_draggingHero || _world?.HeroEntity == null) return;
                 float dx = e.position.x - _lastDragPos.x;
                 _lastDragPos = e.position;
-                _world.Hero.showcaseYaw -= dx * 0.65f;
+                _world.HeroEntity.ShowcaseYaw -= dx * 0.65f;
             });
             dragZone.RegisterCallback<PointerUpEvent>(e =>
             {
@@ -416,41 +420,41 @@ namespace CuuThien.UI
             };
             ApplyBorder(bar, 1.5f, GoldBorder, 8);
 
-            bar.Add(MakeBtn("◄ Xoay Trái", () => { if (_world?.Hero != null) _world.Hero.showcaseYaw -= 35f; }));
+            bar.Add(MakeBtn("◄ Xoay Trái", () => { if (_world?.HeroEntity != null) _world.HeroEntity.ShowcaseYaw -= 45f; }));
             _autoRotateBtn = MakeBtn("Tự Xoay: Tắt", () =>
             {
-                if (_world?.Hero == null) return;
-                _world.Hero.autoRotateShowcase = !_world.Hero.autoRotateShowcase;
-                _autoRotateBtn.text = _world.Hero.autoRotateShowcase ? "Tự Xoay: Bật" : "Tự Xoay: Tắt";
+                if (_world?.HeroEntity == null) return;
+                _world.HeroEntity.AutoRotateShowcase = !_world.HeroEntity.AutoRotateShowcase;
+                _autoRotateBtn.text = _world.HeroEntity.AutoRotateShowcase ? "Tự Xoay: Bật" : "Tự Xoay: Tắt";
             });
             bar.Add(_autoRotateBtn);
-            bar.Add(MakeBtn("Xoay Phải ►", () => { if (_world?.Hero != null) _world.Hero.showcaseYaw += 35f; }));
+            bar.Add(MakeBtn("Xoay Phải ►", () => { if (_world?.HeroEntity != null) _world.HeroEntity.ShowcaseYaw += 45f; }));
 
             bar.Add(MakeBtn("Thu −", () =>
             {
-                if (_world?.Hero != null)
-                    _world.Hero.showcaseDistance = Mathf.Clamp(_world.Hero.showcaseDistance + 0.45f, 2.75f, 5.4f);
+                if (_world?.HeroEntity != null)
+                    _world.HeroEntity.ShowcaseZoom = Mathf.Clamp(_world.HeroEntity.ShowcaseZoom + 0.45f, 2.2f, 5.4f);
             }));
             bar.Add(MakeBtn("Phóng +", () =>
             {
-                if (_world?.Hero != null)
-                    _world.Hero.showcaseDistance = Mathf.Clamp(_world.Hero.showcaseDistance - 0.45f, 2.75f, 5.4f);
+                if (_world?.HeroEntity != null)
+                    _world.HeroEntity.ShowcaseZoom = Mathf.Clamp(_world.HeroEntity.ShowcaseZoom - 0.45f, 2.2f, 5.4f);
             }));
 
             _presetBtn = MakeBtn("Tùy Biến: Thanh Vân Bạch Y", () =>
             {
                 _pickPreset = (_pickPreset + 1) % 4;
                 if (_isCreationFlow) ApplyLivePreview(playBurst: true);
-                else if (_world?.Hero != null)
+                else if (_world?.HeroEntity != null)
                 {
-                    _world.Hero.appearancePreset = _pickPreset;
-                    _world.Hero.RebuildCharacterVisuals();
+                    _world.HeroEntity.AppearancePreset = _pickPreset;
+                    _world.HeroEntity.RebuildCharacterVisuals();
                     RefreshShowcasePanel();
                 }
             });
             bar.Add(_presetBtn);
 
-            var skillTestBtn = MakeBtn("★ Thử Chiêu 3D", () => _world?.Hero?.TriggerShowcaseSkillPreview());
+            var skillTestBtn = MakeBtn(_is2DMode ? "★ Thử Chiêu 2D" : "★ Thử Chiêu 3D", () => _world?.HeroEntity?.TriggerShowcaseSkillPreview());
             skillTestBtn.style.marginRight = 0;
             skillTestBtn.style.borderTopColor = skillTestBtn.style.borderBottomColor =
                 skillTestBtn.style.borderLeftColor = skillTestBtn.style.borderRightColor = CuuThienPalette.AccentCyan;
@@ -574,11 +578,11 @@ namespace CuuThien.UI
         {
             if (_isCreationFlow)
             {
-                _world.Hero.ApplyCharacterConfig(_nameInput.value, _pickFemale, _pickOrigin, _pickRole, _pickPreset);
+                _world.HeroEntity.ApplyCharacterConfig(_nameInput.value, _pickFemale, _pickOrigin, _pickRole, _pickPreset);
                 _isCreationFlow = false;
                 _isProfileOpen = false;
                 _showcaseOverlay.style.display = DisplayStyle.None;
-                ShowToast("Chào mừng đến Thanh Vân Trấn! Gặp Tô Vân Ninh phía trước bấm [F] • Bấm [C] mở Hồ Sơ 3D bất cứ lúc nào.", CuuThienPalette.AccentCyan);
+                ShowToast("Chào mừng đến Thanh Vân Trấn! Gặp Tô Vân Ninh phía trước bấm [F] • Bấm [C] mở Hồ Sơ bất cứ lúc nào.", CuuThienPalette.AccentCyan);
             }
             else
             {
@@ -594,16 +598,16 @@ namespace CuuThien.UI
             _leftCreatePanel.style.display = creationMode ? DisplayStyle.Flex : DisplayStyle.None;
             _enterOrCloseBtn.text = creationMode ? "◆  BƯỚC VÀO THẾ GIỚI  ◆" : "◆  QUAY LẠI CHIẾN ĐẤU [C]  ◆";
 
-            if (_world?.Hero != null)
+            if (_world?.HeroEntity != null)
             {
                 if (!creationMode)
                 {
-                    _pickFemale = _world.Hero.isFemale;
-                    _pickOrigin = _world.Hero.origin;
-                    _pickRole = _world.Hero.combatRole;
-                    _pickPreset = _world.Hero.appearancePreset;
+                    _pickFemale = _world.HeroEntity.IsFemale;
+                    _pickOrigin = _world.HeroEntity.Origin;
+                    _pickRole = _world.HeroEntity.CombatRole;
+                    _pickPreset = _world.HeroEntity.AppearancePreset;
                 }
-                _world.Hero.SetShowcaseMode(true);
+                _world.HeroEntity.SetShowcaseMode(true);
                 if (creationMode) ApplyLivePreview(playBurst: false);
                 else RefreshShowcasePanel();
             }
@@ -613,24 +617,24 @@ namespace CuuThien.UI
         {
             _isProfileOpen = false;
             _showcaseOverlay.style.display = DisplayStyle.None;
-            _world?.Hero?.SetShowcaseMode(false);
+            _world?.HeroEntity?.SetShowcaseMode(false);
         }
 
         private void ApplyLivePreview(bool playBurst)
         {
-            if (_world?.Hero != null)
-                _world.Hero.PreviewCharacterConfig(_pickFemale, _pickOrigin, _pickRole, _pickPreset, playBurst);
+            if (_world?.HeroEntity != null)
+                _world.HeroEntity.PreviewCharacterConfig(_pickFemale, _pickOrigin, _pickRole, _pickPreset, playBurst);
             RefreshShowcasePanel();
         }
 
         private void RefreshShowcasePanel()
         {
-            if (_world?.Hero == null) return;
-            var h = _world.Hero;
-            CombatRole role = _isCreationFlow ? _pickRole : h.combatRole;
-            OriginType origin = _isCreationFlow ? _pickOrigin : h.origin;
-            bool female = _isCreationFlow ? _pickFemale : h.isFemale;
-            int preset = _isCreationFlow ? _pickPreset : h.appearancePreset;
+            if (_world?.HeroEntity == null) return;
+            var h = _world.HeroEntity;
+            CombatRole role = _isCreationFlow ? _pickRole : h.CombatRole;
+            OriginType origin = _isCreationFlow ? _pickOrigin : h.Origin;
+            bool female = _isCreationFlow ? _pickFemale : h.IsFemale;
+            int preset = _isCreationFlow ? _pickPreset : h.AppearancePreset;
             Color roleCol = SkillVfxManager3D.GetRoleColor(role);
 
             // Highlight active Role rail button
@@ -658,11 +662,20 @@ namespace CuuThien.UI
             // Role & Origin Spec Text + Live Concept Art Portrait
             string modelId = ExternalModelLoader3D.GetHeroModelId(role, female);
             SetPortrait(_createPortraitImg, modelId);
-            bool hasExternal3D = Resources.Load<GameObject>("Models3D/Heroes/" + modelId) != null;
             if (_model3dStatusLbl != null)
             {
-                _model3dStatusLbl.text = hasExternal3D ? $"3D: Đã nạp {modelId}" : $"3D: Chờ {modelId}.fbx/.glb";
-                _model3dStatusLbl.style.color = hasExternal3D ? new Color(0.32f, 0.90f, 0.62f, 1f) : CuuThienPalette.UiTextMuted;
+                if (_is2DMode)
+                {
+                    bool has2D = BillboardCharacter3D.HasSprites(modelId);
+                    _model3dStatusLbl.text = has2D ? $"Sprite 2D: {modelId}" : "Sprite 2D: Dùng mẫu cùng phái";
+                    _model3dStatusLbl.style.color = new Color(0.32f, 0.90f, 0.62f, 1f);
+                }
+                else
+                {
+                    bool hasExternal3D = Resources.Load<GameObject>("Models3D/Heroes/" + modelId) != null;
+                    _model3dStatusLbl.text = hasExternal3D ? $"3D: Đã nạp {modelId}" : $"3D: Chờ {modelId}.fbx/.glb";
+                    _model3dStatusLbl.style.color = hasExternal3D ? new Color(0.32f, 0.90f, 0.62f, 1f) : CuuThienPalette.UiTextMuted;
+                }
             }
             _classNameLbl.text = $"PHÁI: {CuuThienLore.RoleName(role).ToUpper()} ({(female ? "NỮ" : "NAM")})";
             _difficultyLbl.text = $"ĐỘ KHÓ: {CuuThienLore.RoleDifficultyStars(role)}";
@@ -683,17 +696,17 @@ namespace CuuThien.UI
                 ApplyBorder(_eqWeaponTile, 2f, roleCol, 6);
 
             // Golden Lotus Cultivation Gauge
-            _lotusRealmLbl.text = CuuThienLore.FormatRealm(h.realmMajor, h.realmMinor);
-            int stepIdx = (int)h.realmMajor * 4 + (int)h.realmMinor;
-            float qiFrac = h.requiredQi > 0 ? Mathf.Clamp01((float)h.currentQi / h.requiredQi) : 0f;
+            _lotusRealmLbl.text = CuuThienLore.FormatRealm(h.RealmMajor, h.RealmMinor);
+            int stepIdx = (int)h.RealmMajor * 4 + (int)h.RealmMinor;
+            float qiFrac = h.RequiredQi > 0 ? Mathf.Clamp01((float)h.CurrentQi / h.RequiredQi) : 0f;
             _lotusProgress = _isCreationFlow ? 0.35f + (int)role * 0.10f : Mathf.Clamp01((stepIdx + qiFrac) / 16f + 0.12f);
             _lotusSubLbl.text = _isCreationFlow
-                ? $"Khởi đầu Mùa 1 • Sinh Lực {h.maxHp}"
-                : $"Linh Khí: {h.currentQi}/{h.requiredQi} • Bạc: {h.silverGold:N0}";
+                ? $"Khởi đầu Mùa 1 • Sinh Lực {h.MaxHp}"
+                : $"Linh Khí: {h.CurrentQi}/{h.RequiredQi} • Bạc: {h.SilverGold:N0}";
             _lotusCanvas?.MarkDirtyRepaint();
 
             // 6-Axis Radar & 5 Horizontal Bars
-            _currentRadarValues = CuuThienLore.GetRoleRadarStats(role, origin, h.realmMajor, h.realmMinor);
+            _currentRadarValues = CuuThienLore.GetRoleRadarStats(role, origin, h.RealmMajor, h.RealmMinor);
             _radarCanvas?.MarkDirtyRepaint();
 
             int[] barMap = { 0, 1, 2, 4, 5 }; // CÔNG, THỦ, THÂN, BẠO, KHỐNG
@@ -1014,7 +1027,9 @@ namespace CuuThien.UI
             _questBodyLbl.style.whiteSpace = WhiteSpace.Normal;
             _questBodyLbl.style.marginTop = 5;
 
-            var camTip = MakeLabel("WASD đi • Chuột phải/Q-E xoay 360° • [C] Hồ Sơ 3D • [Tab] Đổi Phái", 10, CuuThienPalette.UiTextMuted);
+            var camTip = MakeLabel(_is2DMode
+                ? "WASD / Mũi tên đi • Chuột trái đánh • [1][2][3] Kỹ năng • [Space] Nhảy • [Shift] Lướt • [C] Hồ Sơ • [Tab] Đổi Phái"
+                : "WASD đi • Chuột phải/Q-E xoay 360° • [C] Hồ Sơ 3D • [Tab] Đổi Phái", 10, CuuThienPalette.UiTextMuted);
             camTip.style.marginTop = 8;
             camTip.style.whiteSpace = WhiteSpace.Normal;
 
@@ -1061,17 +1076,17 @@ namespace CuuThien.UI
             _hudBottomBar.style.paddingLeft = _hudBottomBar.style.paddingRight = 10;
             _hudBottomBar.style.paddingTop = _hudBottomBar.style.paddingBottom = 7;
 
-            _hudBottomBar.Add(MakeBtn("[LMB] Combo 3 Nhịp", () => _world.Hero.TryBasicAttack()));
-            _skill1Btn = MakeBtn("[1] Vạn Kiếm", () => _world.Hero.TryCastSkill(0));
-            _skill2Btn = MakeBtn("[2] Huyết Ảnh Bộ", () => _world.Hero.TryCastSkill(1));
-            _skill3Btn = MakeBtn("[3] Cửu Thiên Trận", () => _world.Hero.TryCastSkill(2));
+            _hudBottomBar.Add(MakeBtn("[LMB] Combo 3 Nhịp", () => _world.HeroEntity.TryBasicAttack()));
+            _skill1Btn = MakeBtn("[1] Vạn Kiếm", () => _world.HeroEntity.TryCastSkill(0));
+            _skill2Btn = MakeBtn("[2] Huyết Ảnh Bộ", () => _world.HeroEntity.TryCastSkill(1));
+            _skill3Btn = MakeBtn("[3] Cửu Thiên Trận", () => _world.HeroEntity.TryCastSkill(2));
             _hudBottomBar.Add(_skill1Btn);
             _hudBottomBar.Add(_skill2Btn);
             _hudBottomBar.Add(_skill3Btn);
-            _hudBottomBar.Add(MakeBtn("[Tab] Đổi Phái", () => _world.Hero.CycleCombatRole()));
-            _breakthroughBtn = MakeBtn("[B] Độ Kiếp", () => _world.Hero.TryBreakthrough());
+            _hudBottomBar.Add(MakeBtn("[Tab] Đổi Phái", () => _world.HeroEntity.CycleCombatRole()));
+            _breakthroughBtn = MakeBtn("[B] Độ Kiếp", () => _world.HeroEntity.TryBreakthrough());
             _hudBottomBar.Add(_breakthroughBtn);
-            _hudBottomBar.Add(MakeBtn("[C] Hồ Sơ 3D", () => OpenShowcase(creationMode: false)));
+            _hudBottomBar.Add(MakeBtn(_is2DMode ? "[C] Hồ Sơ 2D" : "[C] Hồ Sơ 3D", () => OpenShowcase(creationMode: false)));
             var relBtn = MakeBtn("[N] Quan Hệ NPC", () =>
             {
                 _relationOverlay.style.display = DisplayStyle.Flex;
@@ -1192,20 +1207,20 @@ namespace CuuThien.UI
 
         private void RefreshHud()
         {
-            if (_world == null || _world.Hero == null || _heroLbl == null) return;
-            var h = _world.Hero;
-            SetPortrait(_hudPortraitImg, ExternalModelLoader3D.GetHeroModelId(h.combatRole, h.isFemale));
-            _heroLbl.text = $"{h.heroName} ({CuuThienLore.RoleName(h.combatRole)} • {CuuThienLore.OriginName(h.origin)})";
-            _realmLbl.text = $"Cảnh Giới: {CuuThienLore.FormatRealm(h.realmMajor, h.realmMinor)}";
-            _currencyLbl.text = $"Bạc: {h.silverGold:N0}  |  Danh vọng Chính Đạo: {h.sectReputation}";
+            if (_world == null || _world.HeroEntity == null || _heroLbl == null) return;
+            var h = _world.HeroEntity;
+            SetPortrait(_hudPortraitImg, ExternalModelLoader3D.GetHeroModelId(h.CombatRole, h.IsFemale));
+            _heroLbl.text = $"{h.HeroName} ({CuuThienLore.RoleName(h.CombatRole)} • {CuuThienLore.OriginName(h.Origin)})";
+            _realmLbl.text = $"Cảnh Giới: {CuuThienLore.FormatRealm(h.RealmMajor, h.RealmMinor)}";
+            _currencyLbl.text = $"Bạc: {h.SilverGold:N0}  |  Danh vọng Chính Đạo: {h.SectReputation}";
 
-            SetBar(_hpFill, _hpTxt, h.currentHp, h.maxHp, "Sinh Lực");
-            SetBar(_mpFill, _mpTxt, Mathf.FloorToInt(h.currentMp), Mathf.FloorToInt(h.maxMp), "Linh Lực");
-            SetBar(_qiFill, _qiTxt, h.currentQi, h.requiredQi, h.CanBreakthrough ? "SẴN SÀNG ĐỘ KIẾP [B]" : "Linh Khí");
+            SetBar(_hpFill, _hpTxt, h.CurrentHp, h.MaxHp, "Sinh Lực");
+            SetBar(_mpFill, _mpTxt, Mathf.FloorToInt(h.CurrentMp), Mathf.FloorToInt(h.MaxMp), "Linh Lực");
+            SetBar(_qiFill, _qiTxt, h.CurrentQi, h.RequiredQi, h.CanBreakthrough ? "SẴN SÀNG ĐỘ KIẾP [B]" : "Linh Khí");
 
             if (_skill1Btn != null)
             {
-                string s1 = Hero3DController.GetSkill1Name(h.combatRole);
+                string s1 = Hero3DController.GetSkill1Name(h.CombatRole);
                 _skill1Btn.text = h.SkillCooldowns[0] > 0.05f ? $"[1] {h.SkillCooldowns[0]:0.0}s" : $"[1] {s1}";
             }
             if (_skill2Btn != null)

@@ -23,6 +23,8 @@ namespace CuuThien.Editor
     public static class CuuThienBuildTool
     {
         private const string ScenePath = "Assets/_Project/Scenes/ThanhVanTran.unity";
+        private const string Scene2DPath = "Assets/_Project/Scenes/ThanhVanTran2D.unity";
+        private const string Map2DPath = "Assets/_Project/Art/Maps/Map_ThanhVanTran_2D.jpg";
         private const string PanelSettingsPath = "Assets/_Project/Settings/CuuThienPanelSettings.asset";
         private const string DefaultThemePath = "Assets/UI Toolkit/UnityThemes/UnityDefaultRuntimeTheme.tss";
         private const string VolumeProfilePath = "Assets/_Project/Settings/DarkXianxiaVolume.asset";
@@ -211,6 +213,161 @@ namespace CuuThien.Editor
             AssetDatabase.SaveAssets();
 
             Debug.Log($"[CuuThienBuildTool] Saved 3D Vertical Slice scene: {ScenePath}");
+        }
+
+        [MenuItem("CuuThien/2D WebGL/Setup Thanh Van Tran 2D Scene")]
+        public static void SetupThanhVanTran2DScene()
+        {
+            EnsureInputBothEnabled();
+            Directory.CreateDirectory("Assets/_Project/Settings");
+            Directory.CreateDirectory("Assets/_Project/Scenes");
+
+            // 1. Configure Painted 2D Map Sprite (exact 24 world units wide)
+            var mapImporter = AssetImporter.GetAtPath(Map2DPath) as TextureImporter;
+            if (mapImporter != null)
+            {
+                var texTmp = AssetDatabase.LoadAssetAtPath<Texture2D>(Map2DPath);
+                float ppu = texTmp != null ? Mathf.Max(1f, texTmp.width / 24f) : 42.6667f;
+                mapImporter.textureType = TextureImporterType.Sprite;
+                mapImporter.spriteImportMode = SpriteImportMode.Single;
+                mapImporter.spritePixelsPerUnit = ppu;
+                mapImporter.maxTextureSize = 2048;
+                mapImporter.alphaIsTransparency = false;
+                mapImporter.mipmapEnabled = false;
+                mapImporter.filterMode = FilterMode.Bilinear;
+                mapImporter.SaveAndReimport();
+            }
+
+            // 2. PanelSettings with UnityDefaultRuntimeTheme.tss
+            PanelSettings ps = AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelSettingsPath);
+            if (ps == null)
+            {
+                ps = ScriptableObject.CreateInstance<PanelSettings>();
+                AssetDatabase.CreateAsset(ps, PanelSettingsPath);
+            }
+            ps.scaleMode = PanelScaleMode.ScaleWithScreenSize;
+            ps.referenceResolution = new Vector2Int(1280, 720);
+            ps.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
+            ps.match = 0.5f;
+            string[] themeGuids = AssetDatabase.FindAssets("UnityDefaultRuntimeTheme t:ThemeStyleSheet");
+            if (themeGuids.Length > 0)
+                ps.themeStyleSheet = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>(AssetDatabase.GUIDToAssetPath(themeGuids[0]));
+            EditorUtility.SetDirty(ps);
+
+            // 3. VolumeProfile + Sprite base material
+            VolumeProfile vp = AssetDatabase.LoadAssetAtPath<VolumeProfile>(VolumeProfilePath);
+            if (vp == null)
+            {
+                vp = ScriptableObject.CreateInstance<VolumeProfile>();
+                AssetDatabase.CreateAsset(vp, VolumeProfilePath);
+            }
+            vp.components.Clear();
+            var tone = vp.Add<Tonemapping>(true); tone.mode.overrideState = true; tone.mode.value = TonemappingMode.ACES;
+            var bloom = vp.Add<Bloom>(true); bloom.threshold.overrideState = true; bloom.threshold.value = 1.05f; bloom.intensity.overrideState = true; bloom.intensity.value = 0.35f;
+            var vig = vp.Add<Vignette>(true); vig.intensity.overrideState = true; vig.intensity.value = 0.20f;
+            EditorUtility.SetDirty(vp);
+
+            Material baseParticle = AssetDatabase.LoadAssetAtPath<Material>(BaseParticleMatPath);
+            if (baseParticle == null)
+            {
+                baseParticle = new Material(Shader.Find("Sprites/Default"));
+                AssetDatabase.CreateAsset(baseParticle, BaseParticleMatPath);
+            }
+
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+
+            // 4. Create fresh 2D Scene FIRST, then reload serialized assets
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            ps = AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelSettingsPath);
+            vp = AssetDatabase.LoadAssetAtPath<VolumeProfile>(VolumeProfilePath);
+            baseParticle = AssetDatabase.LoadAssetAtPath<Material>(BaseParticleMatPath);
+            Sprite mapSpr = AssetDatabase.LoadAssetAtPath<Sprite>(Map2DPath);
+
+            RenderSettings.ambientMode = AmbientMode.Flat;
+            RenderSettings.ambientLight = Color.white;
+            RenderSettings.fog = false;
+            RenderSettings.skybox = null;
+
+            var camGo = new GameObject("Main Camera");
+            camGo.tag = "MainCamera";
+            camGo.transform.position = new Vector3(0f, -14.6f, -10f);
+            var cam = camGo.AddComponent<Camera>();
+            cam.orthographic = true;
+            cam.orthographicSize = 3.15f;
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0.03f, 0.045f, 0.08f, 1f);
+            camGo.AddComponent<AudioListener>();
+            var uac = camGo.AddComponent<UniversalAdditionalCameraData>();
+            uac.renderPostProcessing = true;
+
+            var volGo = new GameObject("Global Volume");
+            var vol = volGo.AddComponent<Volume>();
+            vol.isGlobal = true;
+            vol.sharedProfile = vp;
+
+            var worldGo = new GameObject("ThanhVanTran2DWorld");
+            var world2D = worldGo.AddComponent<ThanhVanTran2DWorld>();
+            var wSo = new SerializedObject(world2D);
+            if (mapSpr != null) wSo.FindProperty("mapSprite").objectReferenceValue = mapSpr;
+            wSo.FindProperty("baseSpriteMaterial").objectReferenceValue = baseParticle;
+            wSo.ApplyModifiedPropertiesWithoutUndo();
+
+            var uiGo = new GameObject("CuuThienHUD");
+            var uiDoc = uiGo.AddComponent<UIDocument>();
+            var uiDocSo = new SerializedObject(uiDoc);
+            uiDocSo.FindProperty("m_PanelSettings").objectReferenceValue = ps;
+            uiDocSo.ApplyModifiedPropertiesWithoutUndo();
+
+            var runtimeUi = uiGo.AddComponent<CuuThienRuntimeUI>();
+            var vnFont = AssetDatabase.LoadAssetAtPath<Font>(VnFontPath);
+            var uSo = new SerializedObject(runtimeUi);
+            uSo.FindProperty("fallbackPanelSettings").objectReferenceValue = ps;
+            if (vnFont != null) uSo.FindProperty("vietnameseFont").objectReferenceValue = vnFont;
+            uSo.ApplyModifiedPropertiesWithoutUndo();
+
+            EditorSceneManager.SaveScene(scene, Scene2DPath);
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(Scene2DPath, true) };
+            AssetDatabase.SaveAssets();
+
+            Debug.Log($"[CuuThienBuildTool] Saved 2D Painted World Scene: {Scene2DPath} (map={mapSpr != null})");
+        }
+
+        [MenuItem("CuuThien/2D WebGL/Setup 2D Scene & Build WebGL")]
+        public static void Setup2DAndBuildWebGL()
+        {
+            SetupThanhVanTran2DScene();
+            BuildWebGL2D();
+        }
+
+        public static void BuildWebGL2D()
+        {
+            PlayerSettings.productName = "Cuu Thien Nghich Menh 2D";
+            PlayerSettings.companyName = "CuuThienStudio";
+            PlayerSettings.runInBackground = true;
+            PlayerSettings.stripEngineCode = true;
+            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
+            PlayerSettings.WebGL.decompressionFallback = false;
+            PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.ExplicitlyThrownExceptionsOnly;
+            PlayerSettings.WebGL.nameFilesAsHashes = false;
+
+            if (!EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.WebGL, BuildTarget.WebGL))
+                throw new Exception("Failed to switch build target to WebGL.");
+
+            Directory.CreateDirectory(WebGlOutputDir);
+            var options = new BuildPlayerOptions
+            {
+                scenes = new[] { Scene2DPath },
+                locationPathName = WebGlOutputDir,
+                target = BuildTarget.WebGL,
+                options = BuildOptions.None
+            };
+
+            BuildReport report = BuildPipeline.BuildPlayer(options);
+            BuildSummary summary = report.summary;
+            Debug.Log($"[CuuThienBuildTool] 2D WebGL Build: {summary.result} | Size: {summary.totalSize / (1024f * 1024f):0.00} MB | Errors: {summary.totalErrors}");
+            if (summary.result != BuildResult.Succeeded)
+                throw new Exception($"2D WebGL Build failed with {summary.totalErrors} errors.");
         }
 
         public static void SetupAndBuildWindowsPC()

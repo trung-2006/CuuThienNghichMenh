@@ -46,5 +46,5 @@ http.createServer((req, res) => {
   res.writeHead(200, headers);
   fs.createReadStream(fullPath).pipe(res);
 }).listen(PORT, () => {
-  console.log(`\n⚔️  CỬU THIÊN NGHỊCH MỆNH (UNITY 6.7 URP 3D WEBGL) đang chạy tại: http://localhost:${PORT}\n`);
+  console.log(`\n⚔️  CỬU THIÊN NGHỊCH MỆNH 2D (UNITY 6.7 WEBGL) đang chạy tại: http://localhost:${PORT}\n`);
 });

@@ -1,0 +1,554 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using CuuThien.Core;
+using CuuThien.Player;
+using CuuThien.VFX;
+
+namespace CuuThien.World
+{
+    /// <summary>
+    /// 2D Painted World Controller for "Thanh Vân Trấn – Huyết Ấn Thanh Vân" (WebGL 2D):
+    /// - Uses the hand-painted 2D Dark Xianxia map (Map_ThanhVanTran_2D) with zero 3D plastic cubes
+    /// - Spawns painted Tô Vân Ninh, Lạc Vô Trần, 3 glowing Huyết Ấn clues, Yêu Thú Trúc Lâm,
+    ///   Tu Sĩ Huyết Ấn, and Thủ Lĩnh Huyền Thiên Boss with Y-sorted crisp SpriteRenderers
+    /// - Clamps player movement smoothly onto the stone plaza, archway gate, arched bridge, bamboo road, and Boss altar
+    /// </summary>
+    public class ThanhVanTran2DWorld : MonoBehaviour, ICuuThienWorld
+    {
+        public static ThanhVanTran2DWorld Instance { get; private set; }
+
+        [SerializeField] private Sprite mapSprite;
+        [SerializeField] private Material baseSpriteMaterial;
+
+        public Hero2DController Hero { get; private set; }
+        public ICuuThienHero HeroEntity => Hero;
+        public HuyetAnStep QuestStep { get; private set; } = HuyetAnStep.TalkToVanNinh;
+        public int CluesFound { get; private set; }
+        public bool BossDefeated { get; private set; }
+        public MoralChoiceType FinalChoice { get; private set; } = MoralChoiceType.None;
+        public NpcRelationshipProfile ToVanNinhRelation { get; private set; }
+        public string NearestInteractLabel => NearestInteractable != null ? NearestInteractable.label : string.Empty;
+        public WorldInteractable3D NearestInteractable { get; private set; }
+
+        public event Action<string, string, bool> OnOpenDialogue;
+        public event Action<string, Color> OnWorldNotice;
+        public event Action OnQuestUpdated;
+
+        private readonly List<WorldInteractable3D> _interactables = new();
+        private readonly List<SpriteRenderer> _lanternHalos = new();
+        private readonly Vector2 _townSpawnPos = new(0f, -15.6f);
+
+        // Walkable regions mapped precisely onto Map_ThanhVanTran_2D (24w x 42.66h)
+        private static readonly Rect[] WalkableZones =
+        {
+            new(-6.2f, -18.2f, 12.4f,  9.2f), // Town Stone Courtyard (Bagua center)
+            new(-2.3f,  -9.5f,  4.6f,  3.8f), // Pagoda Gate Opening
+            new(-2.8f,  -6.2f,  5.6f,  4.4f), // South Cobblestone Path
+            new(-1.45f, -2.5f,  2.9f,  5.0f), // Arched Stone Bridge over Suối Linh
+            new(-3.8f,   2.1f,  7.6f,  8.8f), // Misty Bamboo Forest Road
+            new(-5.4f,  10.3f, 10.8f,  6.3f)  // Đàn Pháp Linh Mạch Boss Altar
+        };
+
+        private void Awake()
+        {
+            Instance = this;
+            if (baseSpriteMaterial != null) SkillVfxManager2D.SharedParticleBaseMat = baseSpriteMaterial;
+            if (SkillVfxManager2D.Instance == null)
+                gameObject.AddComponent<SkillVfxManager2D>();
+
+            ToVanNinhRelation = new NpcRelationshipProfile
+            {
+                NpcName = "Tô Vân Ninh",
+                Title = "Nữ Kiếm Tu Lạnh Lùng (Từng bị Thiên Đình xóa ký ức)",
+                ThienCam = 15, TinTuong = 10, KinhTrong = 15, OanHan = 0, NhanQua = 25,
+                KyNiem = new List<string> { "Gặp nhau giữa tro tàn Thanh Vân Trấn dưới ánh trăng lạnh." }
+            };
+
+            BuildPaintedWorldMap();
+            SpawnLanternAndRiverAmbience();
+            SpawnNpcsAndClues2D();
+            SpawnHero2D();
+            SpawnEnemiesAndBoss2D();
+        }
+
+        private void BuildPaintedWorldMap()
+        {
+            var mapGo = new GameObject("Map_ThanhVanTran_2D");
+            var sr = mapGo.AddComponent<SpriteRenderer>();
+            if (mapSprite == null)
+            {
+                var tex = Resources.Load<Texture2D>("Maps/Map_ThanhVanTran_2D");
+                if (tex != null)
+                {
+                    float ppu = tex.width / 24f;
+                    mapSprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), ppu);
+                }
+            }
+            sr.sprite = mapSprite;
+            if (baseSpriteMaterial != null) sr.sharedMaterial = baseSpriteMaterial;
+            sr.sortingOrder = -5000;
+            mapGo.transform.position = Vector3.zero;
+        }
+
+        private void SpawnLanternAndRiverAmbience()
+        {
+            var root = new GameObject("_Ambience2D").transform;
+            Vector2[] lanternSpots =
+            {
+                new(-6.6f, -15.5f), new(6.6f, -15.5f),
+                new(-5.6f, -12.6f), new(5.6f, -12.6f),
+                new(-5.4f, -10.5f), new(5.4f, -10.5f),
+                new(-0.8f,  -2.9f), new(5.4f,  -0.8f),
+                new(-4.8f,   2.2f)
+            };
+            Sprite glow = SkillVfxManager2D.GetGlowCircleSprite();
+            foreach (var p in lanternSpots)
+            {
+                var go = new GameObject("LanternGlow");
+                go.transform.SetParent(root, false);
+                go.transform.position = new Vector3(p.x, p.y, 0f);
+                go.transform.localScale = Vector3.one * 4.2f;
+                var sr = go.AddComponent<SpriteRenderer>();
+                sr.sprite = glow;
+                if (baseSpriteMaterial != null) sr.sharedMaterial = baseSpriteMaterial;
+                sr.sortingOrder = 4800;
+                sr.color = new Color(CuuThienPalette.AccentGold.r, CuuThienPalette.AccentGold.g, CuuThienPalette.AccentGold.b, 0.20f);
+                _lanternHalos.Add(sr);
+            }
+        }
+
+        private void SpawnNpcsAndClues2D()
+        {
+            var root = new GameObject("_NPCs_And_Clues_2D").transform;
+
+            SpawnNpc2D(root, "Tô Vân Ninh", new Vector2(-2.2f, -10.9f), "NPC_ToVanNinh", InteractableKind.NpcToVanNinh, CuuThienPalette.AccentCyan);
+            SpawnNpc2D(root, "Lạc Vô Trần", new Vector2(2.7f, -11.3f), "NPC_LacVoTran", InteractableKind.NpcLacVoTran, CuuThienPalette.AccentGold);
+
+            SpawnClue2D(root, 1, new Vector2(-5.4f, -13.6f), "Huyết Ấn #1 — Khắc trên cột gỗ cháy sém: mang kiếm ý chuẩn mực của tu sĩ Chính Đạo, không phải Ma tộc!");
+            SpawnClue2D(root, 2, new Vector2(2.2f, -3.5f),    "Huyết Ấn #2 — Mảnh ngọc bài vỡ bên Cầu Suối Linh: dấu hiệu phong ấn dẫn thẳng tới Đàn Pháp phía Bắc.");
+            SpawnClue2D(root, 3, new Vector2(-2.7f, 7.6f),   "Huyết Ấn #3 — Bùa trận hút linh khí giấu trong rừng trúc: Tông môn Chính Đạo đã tàn sát trấn để đoạt linh mạch!");
+        }
+
+        private void SpawnNpc2D(Transform parent, string npcName, Vector2 pos, string spriteId, InteractableKind kind, Color auraColor)
+        {
+            var go = new GameObject("NPC_" + npcName);
+            go.transform.SetParent(parent, false);
+            go.transform.position = new Vector3(pos.x, pos.y, 0f);
+
+            var sh = new GameObject("Shadow").AddComponent<SpriteRenderer>();
+            sh.transform.SetParent(go.transform, false);
+            sh.transform.localScale = new Vector3(1.1f, 0.42f, 1f);
+            sh.sprite = SkillVfxManager2D.GetGlowCircleSprite();
+            sh.color = new Color(0f, 0f, 0f, 0.58f);
+            sh.sortingOrder = Mathf.RoundToInt(-pos.y * 100f) - 5;
+
+            var vis = new GameObject("Sprite").AddComponent<SpriteRenderer>();
+            vis.transform.SetParent(go.transform, false);
+            vis.sprite = BillboardCharacter3D.LoadSprite(spriteId + "_front", kind == InteractableKind.NpcToVanNinh ? 1.82f : 1.92f);
+            if (baseSpriteMaterial != null) vis.sharedMaterial = baseSpriteMaterial;
+            vis.sortingOrder = Mathf.RoundToInt(-pos.y * 100f);
+
+            // Overhead quest beacon orb
+            var beacon = new GameObject("QuestBeacon").AddComponent<SpriteRenderer>();
+            beacon.transform.SetParent(go.transform, false);
+            beacon.transform.localPosition = new Vector3(0f, 2.15f, 0f);
+            beacon.transform.localScale = Vector3.one * 0.48f;
+            beacon.sprite = SkillVfxManager2D.GetGlowCircleSprite();
+            beacon.color = auraColor;
+            beacon.sortingOrder = 4900;
+
+            var inter = go.AddComponent<WorldInteractable3D>();
+            inter.kind = kind;
+            inter.label = $"[F] Đối thoại với {npcName}";
+            _interactables.Add(inter);
+        }
+
+        private void SpawnClue2D(Transform parent, int index, Vector2 pos, string text)
+        {
+            var go = new GameObject($"HuyetAnClue_{index}");
+            go.transform.SetParent(parent, false);
+            go.transform.position = new Vector3(pos.x, pos.y, 0f);
+
+            var outer = new GameObject("BloodAura").AddComponent<SpriteRenderer>();
+            outer.transform.SetParent(go.transform, false);
+            outer.transform.localScale = new Vector3(1.35f, 0.9f, 1f);
+            outer.sprite = SkillVfxManager2D.GetGlowCircleSprite();
+            outer.color = new Color(CuuThienPalette.AccentCrimson.r, CuuThienPalette.AccentCrimson.g, CuuThienPalette.AccentCrimson.b, 0.72f);
+            outer.sortingOrder = Mathf.RoundToInt(-pos.y * 100f);
+
+            var core = new GameObject("Core").AddComponent<SpriteRenderer>();
+            core.transform.SetParent(go.transform, false);
+            core.transform.localPosition = new Vector3(0f, 0.35f, 0f);
+            core.transform.localScale = Vector3.one * 0.65f;
+            core.sprite = SkillVfxManager2D.GetGlowCircleSprite();
+            core.color = CuuThienPalette.AccentGold;
+            core.sortingOrder = outer.sortingOrder + 2;
+
+            var inter = go.AddComponent<WorldInteractable3D>();
+            inter.kind = InteractableKind.HuyetAnClue;
+            inter.clueIndex = index;
+            inter.clueText = text;
+            inter.label = $"[F] Điều tra Huyết Ấn #{index}";
+            _interactables.Add(inter);
+        }
+
+        private void SpawnHero2D()
+        {
+            var go = new GameObject("HeroCultivator2D");
+            go.transform.position = new Vector3(_townSpawnPos.x, _townSpawnPos.y, 0f);
+            Hero = go.AddComponent<Hero2DController>();
+            Hero.ClampWalkableFunc = ClampToWalkable;
+            Hero.SetShowcaseMode(true);
+            Hero.OnNotice += (m, c) => OnWorldNotice?.Invoke(m, c);
+        }
+
+        private void SpawnEnemiesAndBoss2D()
+        {
+            var root = new GameObject("_Enemies_2D").transform;
+            Vector2[] mobPositions =
+            {
+                new(-1.8f, -5.6f), new(2.1f, -5.0f),
+                new(-2.4f,  4.8f), new(2.5f,  6.2f),
+                new(-1.8f,  9.2f), new(2.2f,  9.5f)
+            };
+            for (int i = 0; i < mobPositions.Length; i++)
+            {
+                bool isBeast = i % 2 == 1;
+                SpawnEnemyUnit2D(root, isBeast ? "Yêu Thú Trúc Lâm" : "Tu Sĩ Huyết Ấn", mobPositions[i], isBoss: false, isBeast: isBeast);
+            }
+
+            SpawnEnemyUnit2D(root, "Thủ Lĩnh Huyền Thiên [BOSS]", new Vector2(0f, 14.3f), isBoss: true, isBeast: false);
+        }
+
+        private void SpawnEnemyUnit2D(Transform parent, string name, Vector2 pos, bool isBoss, bool isBeast)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.position = new Vector3(pos.x, pos.y, 0f);
+
+            string spriteId = isBoss ? "Boss_ThuLinhHuyenThien" : (isBeast ? "Mob_MaThuTrucLam" : "Mob_TuSiHuyetAn");
+            float h = isBoss ? 2.65f : (isBeast ? 1.38f : 1.88f);
+
+            var sh = new GameObject("Shadow").AddComponent<SpriteRenderer>();
+            sh.transform.SetParent(go.transform, false);
+            sh.transform.localScale = new Vector3(isBoss ? 1.8f : 1.15f, isBoss ? 0.65f : 0.45f, 1f);
+            sh.sprite = SkillVfxManager2D.GetGlowCircleSprite();
+            sh.color = new Color(0f, 0f, 0f, 0.58f);
+
+            var vis = new GameObject("Sprite").AddComponent<SpriteRenderer>();
+            vis.transform.SetParent(go.transform, false);
+            vis.sprite = BillboardCharacter3D.LoadSprite(spriteId + "_front", h);
+            if (baseSpriteMaterial != null) vis.sharedMaterial = baseSpriteMaterial;
+
+            // 2D overhead HP bar
+            var hpTrack = new GameObject("HpBar").transform;
+            hpTrack.SetParent(go.transform, false);
+            hpTrack.localPosition = new Vector3(0f, h + 0.25f, 0f);
+            var hpFillGo = new GameObject("Fill");
+            hpFillGo.transform.SetParent(hpTrack, false);
+            var hpSr = hpFillGo.AddComponent<SpriteRenderer>();
+            hpSr.sprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 4f);
+            hpSr.color = isBoss ? CuuThienPalette.AccentCrimson : CuuThienPalette.AccentGold;
+            hpSr.sortingOrder = 4950;
+            float barW = isBoss ? 2.2f : 1.25f;
+            hpFillGo.transform.localScale = new Vector3(barW, 0.14f, 1f);
+
+            var ai = go.AddComponent<Enemy2DAI>();
+            ai.enemyName = name;
+            ai.isBoss = isBoss;
+            ai.maxHp = isBoss ? 680 : 180;
+            ai.attackDamage = isBoss ? 34 : 16;
+            ai.qiReward = isBoss ? 180 : 48;
+            ai.goldReward = isBoss ? 350 : 45;
+            ai.Init2D(vis, sh, hpFillGo.transform, barW);
+
+            ai.OnDefeated += defeated =>
+            {
+                Hero.AddCultivationRewards(defeated.qiReward, defeated.goldReward);
+                OnWorldNotice?.Invoke($"Hạ gục {defeated.enemyName}: +{defeated.qiReward} Linh Khí, +{defeated.goldReward} Bạc!", CuuThienPalette.AccentGold);
+                if (defeated.isBoss && !BossDefeated)
+                {
+                    BossDefeated = true;
+                    if (QuestStep <= HuyetAnStep.DefeatSectBoss)
+                        QuestStep = HuyetAnStep.MakeMoralChoice;
+                    ToVanNinhRelation.KinhTrong += 15;
+                    ToVanNinhRelation.KyNiem.Add("Cùng phá hủy đàn pháp hút linh mạch tại Thanh Vân Trấn.");
+                    OnWorldNotice?.Invoke("ĐÃ HẠ THỦ LĨNH TÔNG MÔN! Quay về Quảng trường gặp Tô Vân Ninh để quyết định chân tướng!", CuuThienPalette.AccentCrimson);
+                    OnQuestUpdated?.Invoke();
+                }
+                else
+                {
+                    StartCoroutine(RespawnEnemyAfter(go, ai, 12f));
+                }
+            };
+        }
+
+        private static IEnumerator RespawnEnemyAfter(GameObject go, Enemy2DAI ai, float delay)
+        {
+            go.SetActive(false);
+            yield return new WaitForSeconds(delay);
+            ai.ResetForRespawn();
+            go.SetActive(true);
+        }
+
+        public static Vector2 ClampToWalkable(Vector2 p)
+        {
+            Vector2 best = p;
+            float bestDistSq = float.MaxValue;
+            foreach (var r in WalkableZones)
+            {
+                float cx = Mathf.Clamp(p.x, r.xMin, r.xMax);
+                float cy = Mathf.Clamp(p.y, r.yMin, r.yMax);
+                float d2 = (p.x - cx) * (p.x - cx) + (p.y - cy) * (p.y - cy);
+                if (d2 < bestDistSq)
+                {
+                    bestDistSq = d2;
+                    best = new Vector2(cx, cy);
+                    if (d2 <= 0.0001f) return best;
+                }
+            }
+            return best;
+        }
+
+        private void Update()
+        {
+            for (int i = 0; i < _lanternHalos.Count; i++)
+            {
+                if (_lanternHalos[i] == null) continue;
+                float pulse = 0.16f + Mathf.Sin(Time.time * 2.4f + i * 1.1f) * 0.045f;
+                var c = _lanternHalos[i].color;
+                _lanternHalos[i].color = new Color(c.r, c.g, c.b, pulse);
+            }
+
+            if (Hero == null) return;
+            FindNearestInteractable();
+            if (!Hero.inputBlockedByUi && Input.GetKeyDown(KeyCode.F) && NearestInteractable != null)
+                TriggerInteraction(NearestInteractable);
+        }
+
+        private void FindNearestInteractable()
+        {
+            NearestInteractable = null;
+            float best = 2.6f;
+            Vector2 hp = Hero.transform.position;
+            foreach (var it in _interactables)
+            {
+                if (it == null || it.used) continue;
+                float d = Vector2.Distance(hp, it.transform.position);
+                if (d < best) { best = d; NearestInteractable = it; }
+            }
+        }
+
+        public void TriggerInteraction(WorldInteractable3D inter)
+        {
+            if (inter.kind == InteractableKind.HuyetAnClue)
+            {
+                inter.used = true;
+                inter.gameObject.SetActive(false);
+                CluesFound++;
+                Hero.AddCultivationRewards(35, 30);
+                if (QuestStep == HuyetAnStep.TalkToVanNinh) QuestStep = HuyetAnStep.InvestigateClues;
+                if (CluesFound >= 3 && QuestStep < HuyetAnStep.DefeatSectBoss)
+                    QuestStep = BossDefeated ? HuyetAnStep.MakeMoralChoice : HuyetAnStep.DefeatSectBoss;
+
+                OnOpenDialogue?.Invoke($"Manh Mối Huyết Ấn ({CluesFound}/3)", inter.clueText, false);
+                OnQuestUpdated?.Invoke();
+                return;
+            }
+
+            if (inter.kind == InteractableKind.NpcLacVoTran)
+            {
+                OnOpenDialogue?.Invoke(
+                    "Lạc Vô Trần — Kiếm Tu Cổ Đại",
+                    "\"Thiên Đạo muốn chúng sinh tin rằng mọi đau khổ đều do tự do lựa chọn. Nhưng kẻ vừa đồ sát Thanh Vân Trấn đêm qua lại khoác áo Chính Đạo... Hãy dùng mắt mình mà phán xét, đừng tin lời Thiên Đình.\"",
+                    false);
+                return;
+            }
+
+            if (QuestStep == HuyetAnStep.TalkToVanNinh)
+            {
+                QuestStep = HuyetAnStep.InvestigateClues;
+                OnOpenDialogue?.Invoke(
+                    "Tô Vân Ninh — Nữ Kiếm Tu",
+                    "\"Thanh Vân Trấn bị diệt trong một đêm, dân thường đều nói do Ma tộc gây ra. Ta không tin. Hãy giúp ta điều tra 3 Huyết Ấn phát sáng đỏ quanh trấn và dọc Cầu Suối Linh, rồi tiến lên Đàn Pháp Linh Mạch phía Bắc tìm ra kẻ đứng sau.\"",
+                    false);
+                OnQuestUpdated?.Invoke();
+            }
+            else if (QuestStep == HuyetAnStep.InvestigateClues)
+            {
+                OnOpenDialogue?.Invoke("Tô Vân Ninh", $"\"Ngươi đã tìm thấy {CluesFound}/3 Huyết Ấn. Đừng bỏ sót dấu vết nào quanh cột gỗ cháy, cầu đá và rừng trúc phía Bắc.\"", false);
+            }
+            else if (QuestStep == HuyetAnStep.DefeatSectBoss)
+            {
+                OnOpenDialogue?.Invoke("Tô Vân Ninh", "\"Chứng cứ đã rõ ràng: chính tu sĩ Tông Môn Chính Đạo đang hút cạn Linh Mạch dưới Đàn Pháp phía Bắc! Hãy tiêu diệt Thủ Lĩnh của chúng rồi quay lại đây.\"", false);
+            }
+            else if (QuestStep == HuyetAnStep.MakeMoralChoice)
+            {
+                OnOpenDialogue?.Invoke("Tô Vân Ninh — Quyết Định Chân Tướng Huyết Ấn", "\"Thủ Lĩnh đã đền tội, nhưng cả Tông Môn lớn đứng sau hắn sẽ không để yên. Ngươi muốn xử lý bí mật này thế nào?\"", true);
+            }
+            else
+            {
+                OnOpenDialogue?.Invoke("Tô Vân Ninh", $"\"Nhân quả Thanh Vân Trấn đã định ({FinalChoice}). Đường lên Cửu Thiên còn dài — ta sẽ nhớ quyết định hôm nay của ngươi.\"", false);
+            }
+        }
+
+        public void ApplyMoralChoice(MoralChoiceType choice)
+        {
+            FinalChoice = choice;
+            QuestStep = HuyetAnStep.Completed;
+
+            switch (choice)
+            {
+                case MoralChoiceType.ExposeTruth:
+                    ToVanNinhRelation.ThienCam += 30; ToVanNinhRelation.TinTuong += 25; ToVanNinhRelation.NhanQua += 30;
+                    ToVanNinhRelation.KyNiem.Add("Ngươi công khai chân tướng giải oan cho Thanh Vân Trấn.");
+                    Hero.AddCultivationRewards(150, 200);
+                    Hero.SectReputation -= 40;
+                    OnWorldNotice?.Invoke("KẾT CỤC: Công khai chân tướng! Thanh Vân Trấn được giải oan (+30 Thiện cảm Tô Vân Ninh).", CuuThienPalette.AccentCyan);
+                    break;
+                case MoralChoiceType.AllyWithSect:
+                    ToVanNinhRelation.ThienCam -= 35; ToVanNinhRelation.OanHan += 45; ToVanNinhRelation.NhanQua += 20;
+                    ToVanNinhRelation.KyNiem.Add("Ngươi chọn bắt tay với Tông môn, che lấp máu Thanh Vân Trấn.");
+                    Hero.AddCultivationRewards(220, 800);
+                    Hero.SectReputation += 60;
+                    OnWorldNotice?.Invoke("KẾT CỤC: Bắt tay Tông môn! Nhận +800 Bạc & +220 Linh Khí (+45 Oán hận Tô Vân Ninh).", CuuThienPalette.AccentCrimson);
+                    break;
+                case MoralChoiceType.ResolveQuietly:
+                    ToVanNinhRelation.TinTuong += 20; ToVanNinhRelation.KinhTrong += 20; ToVanNinhRelation.NhanQua += 15;
+                    ToVanNinhRelation.KyNiem.Add("Ngươi âm thầm cứu người sống sót và giấu chân tướng để tránh họa diệt môn.");
+                    Hero.AddCultivationRewards(180, 420);
+                    Hero.SectReputation += 10;
+                    OnWorldNotice?.Invoke("KẾT CỤC: Âm thầm giải quyết! Bảo toàn người sống sót (+20 Tin tưởng & Kính trọng).", CuuThienPalette.AccentGold);
+                    break;
+            }
+            OnQuestUpdated?.Invoke();
+        }
+
+        public void RespawnHero() => Hero?.RespawnAtTown(_townSpawnPos);
+    }
+
+    public class Enemy2DAI : MonoBehaviour
+    {
+        public string enemyName = "Tu Sĩ Huyết Ấn";
+        public bool isBoss;
+        public int maxHp = 180;
+        public int currentHp = 180;
+        public int attackDamage = 16;
+        public int qiReward = 48;
+        public int goldReward = 45;
+        public bool IsAlive => currentHp > 0;
+
+        public event Action<Enemy2DAI> OnDefeated;
+
+        private Vector2 _homePos;
+        private SpriteRenderer _sr, _shadowSr;
+        private Transform _hpBar;
+        private float _hpBarMaxW;
+        private float _atkTimer, _flashTimer, _phase;
+
+        public void Init2D(SpriteRenderer sr, SpriteRenderer shadow, Transform hpBar, float barMaxW)
+        {
+            _homePos = transform.position;
+            _sr = sr;
+            _shadowSr = shadow;
+            _hpBar = hpBar;
+            _hpBarMaxW = barMaxW;
+            currentHp = maxHp;
+        }
+
+        public void ResetForRespawn()
+        {
+            transform.position = _homePos;
+            currentHp = maxHp;
+            if (_sr != null) _sr.color = Color.white;
+        }
+
+        private void Update()
+        {
+            if (!IsAlive || ThanhVanTran2DWorld.Instance == null || ThanhVanTran2DWorld.Instance.Hero == null) return;
+            var hero = ThanhVanTran2DWorld.Instance.Hero;
+
+            if (_hpBar != null)
+            {
+                float pct = maxHp > 0 ? Mathf.Clamp01((float)currentHp / maxHp) : 0f;
+                _hpBar.localScale = new Vector3(_hpBarMaxW * pct, 0.14f, 1f);
+            }
+
+            if (_flashTimer > 0f)
+            {
+                _flashTimer -= Time.deltaTime;
+                if (_sr != null) _sr.color = _flashTimer > 0f ? CuuThienPalette.AccentCrimson : Color.white;
+            }
+            if (_atkTimer > 0f) _atkTimer -= Time.deltaTime;
+
+            Vector2 myPos = transform.position;
+            Vector2 heroPos = hero.transform.position;
+            float dist = Vector2.Distance(myPos, heroPos);
+            float aggroRange = isBoss ? 6.5f : 5.2f;
+            float atkRange = isBoss ? 1.8f : 1.35f;
+            bool moving = false;
+
+            if (hero.IsAlive && !hero.inputBlockedByUi && dist < aggroRange)
+            {
+                Vector2 dir = (heroPos - myPos).normalized;
+                if (_sr != null && Mathf.Abs(dir.x) > 0.1f)
+                    _sr.flipX = enemyName.Contains("Yêu Thú") ? dir.x > 0f : dir.x < 0f;
+
+                if (dist > atkRange)
+                {
+                    myPos += dir * ((isBoss ? 2.8f : 2.3f) * Time.deltaTime);
+                    myPos = ThanhVanTran2DWorld.ClampToWalkable(myPos);
+                    transform.position = new Vector3(myPos.x, myPos.y, 0f);
+                    moving = true;
+                }
+                else if (_atkTimer <= 0f)
+                {
+                    _atkTimer = isBoss ? 1.45f : 1.35f;
+                    hero.TakeDamage(attackDamage);
+                }
+            }
+            else if (Vector2.Distance(myPos, _homePos) > 0.3f)
+            {
+                Vector2 back = (_homePos - myPos).normalized;
+                if (_sr != null && Mathf.Abs(back.x) > 0.1f)
+                    _sr.flipX = enemyName.Contains("Yêu Thú") ? back.x > 0f : back.x < 0f;
+                myPos += back * (2.0f * Time.deltaTime);
+                transform.position = new Vector3(myPos.x, myPos.y, 0f);
+                moving = true;
+            }
+
+            if (_sr != null)
+            {
+                _sr.sortingOrder = Mathf.RoundToInt(-transform.position.y * 100f);
+                if (_shadowSr != null) _shadowSr.sortingOrder = _sr.sortingOrder - 5;
+                _phase += Time.deltaTime * (moving ? 12f : 3f);
+                _sr.transform.localPosition = new Vector3(0f, moving ? Mathf.Abs(Mathf.Sin(_phase)) * 0.08f : 0f, 0f);
+            }
+        }
+
+        public void TakeDamage(int amount, Hero2DController attacker)
+        {
+            if (!IsAlive) return;
+            currentHp = Mathf.Max(0, currentHp - amount);
+            _flashTimer = 0.15f;
+            if (_sr != null) _sr.color = CuuThienPalette.AccentCrimson;
+
+            SkillVfxManager2D.Instance?.EmitSparks(transform.position + Vector3.up * 0.8f, CuuThienPalette.AccentGold, isBoss ? 18 : 12);
+            if (!isBoss && attacker != null)
+            {
+                Vector2 push = ((Vector2)transform.position - (Vector2)attacker.transform.position).normalized;
+                Vector2 np = ThanhVanTran2DWorld.ClampToWalkable((Vector2)transform.position + push * 0.35f);
+                transform.position = new Vector3(np.x, np.y, 0f);
+            }
+
+            if (currentHp <= 0)
+            {
+                SkillVfxManager2D.Instance?.SpawnShockwaveRing(transform.position, CuuThienPalette.AccentCrimson, isBoss ? 4.2f : 2.1f, 0.38f);
+                SkillVfxManager2D.Instance?.EmitSparks(transform.position + Vector3.up * 0.6f, CuuThienPalette.AccentCrimson, isBoss ? 36 : 20);
+                OnDefeated?.Invoke(this);
+            }
+        }
+    }
+}

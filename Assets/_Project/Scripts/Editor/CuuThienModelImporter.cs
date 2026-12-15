@@ -18,9 +18,9 @@ namespace CuuThien.Editor
             ti.textureType = TextureImporterType.Default;
             ti.alphaSource = TextureImporterAlphaSource.FromInput;
             ti.alphaIsTransparency = true;
-            ti.mipmapEnabled = true;
+            ti.mipmapEnabled = false;
             ti.wrapMode = TextureWrapMode.Clamp;
-            ti.filterMode = FilterMode.Trilinear;
+            ti.filterMode = FilterMode.Bilinear;
             ti.npotScale = TextureImporterNPOTScale.None;
             ti.maxTextureSize = 2048;
             ti.textureCompression = TextureImporterCompression.CompressedHQ;

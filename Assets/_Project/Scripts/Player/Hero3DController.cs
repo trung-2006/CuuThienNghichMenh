@@ -13,7 +13,7 @@ namespace CuuThien.Player
     /// - Role-specific Skill [1], Afterimage Dash Skill [2], Grand 8-Sword Sky Formation [3], and 3D Lôi Kiếp [B]
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
-    public class Hero3DController : MonoBehaviour
+    public class Hero3DController : MonoBehaviour, ICuuThienHero
     {
         [Header("Character Identity & Progression")]
         public string heroName = "Nghịch Mệnh Giả";
@@ -51,6 +51,27 @@ namespace CuuThien.Player
         public float camDistance = 6.2f;
         public float camPitch = 20f;
         public float camYaw = 15f;
+
+        // ICuuThienHero adapter
+        public string HeroName => heroName;
+        public bool IsFemale => isFemale;
+        public OriginType Origin => origin;
+        public CombatRole CombatRole => combatRole;
+        public int AppearancePreset { get => appearancePreset; set => appearancePreset = Mathf.Abs(value) % 4; }
+        public RealmMajor RealmMajor => realmMajor;
+        public RealmMinor RealmMinor => realmMinor;
+        public int MaxHp => maxHp;
+        public int CurrentHp => currentHp;
+        public float MaxMp => maxMp;
+        public float CurrentMp => currentMp;
+        public int CurrentQi => currentQi;
+        public int RequiredQi => requiredQi;
+        public int SilverGold { get => silverGold; set => silverGold = value; }
+        public int SectReputation { get => sectReputation; set => sectReputation = value; }
+        public bool InputBlockedByUi { get => inputBlockedByUi; set => inputBlockedByUi = value; }
+        public bool AutoRotateShowcase { get => autoRotateShowcase; set => autoRotateShowcase = value; }
+        public float ShowcaseYaw { get => showcaseYaw; set => showcaseYaw = value; }
+        public float ShowcaseZoom { get => showcaseDistance; set => showcaseDistance = Mathf.Clamp(value, 2.75f, 5.4f); }
 
         public float[] SkillCooldowns { get; } = new float[3];
         public float[] SkillMaxCooldowns { get; } = { 3.0f, 4.5f, 8.0f };

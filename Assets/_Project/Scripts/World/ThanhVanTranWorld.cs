@@ -25,7 +25,7 @@ namespace CuuThien.World
     /// turquoise spirit stream, night bamboo wilds, 3 Huyết Ấn clues, NPCs Tô Vân Ninh & Lạc Vô Trần,
     /// patrolling rogue cultivators, and the Sect Leader Boss at the Linh Mạch Altar.
     /// </summary>
-    public class ThanhVanTranWorld : MonoBehaviour
+    public class ThanhVanTranWorld : MonoBehaviour, ICuuThienWorld
     {
         public static ThanhVanTranWorld Instance { get; private set; }
 
@@ -34,11 +34,13 @@ namespace CuuThien.World
         [SerializeField] private Material baseParticleMaterial;
 
         public Hero3DController Hero { get; private set; }
+        public ICuuThienHero HeroEntity => Hero;
         public HuyetAnStep QuestStep { get; private set; } = HuyetAnStep.TalkToVanNinh;
         public int CluesFound { get; private set; }
         public bool BossDefeated { get; private set; }
         public MoralChoiceType FinalChoice { get; private set; } = MoralChoiceType.None;
         public NpcRelationshipProfile ToVanNinhRelation { get; private set; }
+        public string NearestInteractLabel => NearestInteractable != null ? NearestInteractable.label : string.Empty;
         public WorldInteractable3D NearestInteractable { get; private set; }
 
         public event Action<string, string, bool> OnOpenDialogue; // (speaker, body, showMoralChoices)
