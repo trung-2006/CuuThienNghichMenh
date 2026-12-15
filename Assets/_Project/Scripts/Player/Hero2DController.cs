@@ -158,7 +158,7 @@ namespace CuuThien.Player
         public void RebuildCharacterVisuals()
         {
             string id = ExternalModelLoader3D.GetHeroModelId(combatRole, isFemale);
-            float h = isFemale ? 1.85f : 1.98f;
+            float h = isFemale ? 2.25f : 2.38f;
             _frontSprite = BillboardCharacter3D.LoadSprite(id + "_front", h);
             _backSprite = BillboardCharacter3D.LoadSprite(id + "_back", h);
 

@@ -146,14 +146,14 @@ namespace CuuThien.World
 
             var vis = new GameObject("Sprite").AddComponent<SpriteRenderer>();
             vis.transform.SetParent(go.transform, false);
-            vis.sprite = BillboardCharacter3D.LoadSprite(spriteId + "_front", kind == InteractableKind.NpcToVanNinh ? 1.82f : 1.92f);
+            vis.sprite = BillboardCharacter3D.LoadSprite(spriteId + "_front", kind == InteractableKind.NpcToVanNinh ? 2.22f : 2.35f);
             if (baseSpriteMaterial != null) vis.sharedMaterial = baseSpriteMaterial;
             vis.sortingOrder = Mathf.RoundToInt(-pos.y * 100f);
 
             // Overhead quest beacon orb
             var beacon = new GameObject("QuestBeacon").AddComponent<SpriteRenderer>();
             beacon.transform.SetParent(go.transform, false);
-            beacon.transform.localPosition = new Vector3(0f, 2.15f, 0f);
+            beacon.transform.localPosition = new Vector3(0f, 2.55f, 0f);
             beacon.transform.localScale = Vector3.one * 0.48f;
             beacon.sprite = SkillVfxManager2D.GetGlowCircleSprite();
             beacon.color = auraColor;
@@ -229,7 +229,7 @@ namespace CuuThien.World
             go.transform.position = new Vector3(pos.x, pos.y, 0f);
 
             string spriteId = isBoss ? "Boss_ThuLinhHuyenThien" : (isBeast ? "Mob_MaThuTrucLam" : "Mob_TuSiHuyetAn");
-            float h = isBoss ? 2.65f : (isBeast ? 1.38f : 1.88f);
+            float h = isBoss ? 3.10f : (isBeast ? 1.65f : 2.25f);
 
             var sh = new GameObject("Shadow").AddComponent<SpriteRenderer>();
             sh.transform.SetParent(go.transform, false);

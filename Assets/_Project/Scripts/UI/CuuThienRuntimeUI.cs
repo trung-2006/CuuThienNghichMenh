@@ -418,6 +418,10 @@ namespace CuuThien.UI
                     paddingLeft = 10, paddingRight = 10, paddingTop = 6, paddingBottom = 6
                 }
             };
+            // Keep Character Creation bottom toolbar cleanly centered between Left (356px) and Right (376px) panels with zero overlap
+            bar.style.flexWrap = Wrap.Wrap;
+            bar.style.justifyContent = Justify.Center;
+            bar.style.maxWidth = 460;
             ApplyBorder(bar, 1.5f, GoldBorder, 8);
 
             bar.Add(MakeBtn("◄ Xoay Trái", () => { if (_world?.HeroEntity != null) _world.HeroEntity.ShowcaseYaw -= 45f; }));
@@ -1043,7 +1047,7 @@ namespace CuuThien.UI
         {
             _toastLbl = MakeLabel("", 13, CuuThienPalette.AccentGold, FontStyle.Bold);
             _toastLbl.style.position = Position.Absolute;
-            _toastLbl.style.top = 148;
+            _toastLbl.style.top = 182;
             _toastLbl.style.right = 14;
             _toastLbl.style.maxWidth = 350;
             _toastLbl.style.whiteSpace = WhiteSpace.Normal;
