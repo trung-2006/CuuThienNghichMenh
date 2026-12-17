@@ -19,8 +19,8 @@
   // ==================== STATE ====================
   let started = false;
   let world = WORLD.generate(1);
-  let camX = WORLD.CENTER * WORLD.TILE + 16;
-  let camY = WORLD.CENTER * WORLD.TILE + 16;
+  let camX = world.biomeCenters[0].x;
+  let camY = world.biomeCenters[0].y;
   let animT = 0;
   let fpsCount = 0, fpsTimer = 0, fpsVal = 60;
   let shakeT = 0, shakeMag = 0;
@@ -33,6 +33,9 @@
   let marketListings = [];
   let leaderboardData = [];
   let serverOnlineCount = 1;
+  let serverWorldBoss = { name: "Cổ Long Hỗn Nguyên [WORLD BOSS]", realm: "Độ Kiếp Đỉnh Phong", hp: 45000, maxHp: 45000, alive: true, top: [] };
+  let aoeWarnings = []; // Boss red telegraph circles to dodge with Shift!
+  let chatBubbles = []; // Overhead speech bubbles!
 
   // Live DPS Meter State
   const dpsState = {
@@ -73,11 +76,20 @@
     talismanCd: 0,
     hp: 460, maxHp: 460,
     mp: 190, maxMp: 190,
-    x: WORLD.CENTER * WORLD.TILE + 16,
-    y: WORLD.CENTER * WORLD.TILE + 64,
+    x: world.biomeCenters[0].x,
+    y: world.biomeCenters[0].y + 42,
     dir: "down",
     moving: false,
     meditating: false,
+    riding: false,
+    mountId: "sword",
+    ownedMounts: ["sword"],
+    petId: "fox",
+    ownedPets: ["fox"],
+    petX: world.biomeCenters[0].x - 36,
+    petY: world.biomeCenters[0].y + 12,
+    petCd: 1.0,
+    towerBest: 0,
     autoCombat: false,
     atkAnim: 0,
     flashT: 0,
@@ -135,6 +147,8 @@
     const role = getRole();
     const guild = getGuild();
     const breath = getBreath();
+    const mount = DATA.MOUNTS.find((m) => m.id === hero.mountId) || DATA.MOUNTS[0];
+    const pet = DATA.PETS.find((p) => p.id === hero.petId) || DATA.PETS[0];
     const lvScale = 1 + Math.max(0, hero.level - 100) * 0.03 + hero.realmIdx * 0.22;
 
     let eqAtk = 0, eqHp = 0, eqDef = 0;
@@ -148,9 +162,9 @@
 
     let maxHp = Math.round((role.hp + breath.hp + hero.vit * 18 + eqHp) * (1 + hero.realmIdx * 0.18));
     let maxMp = Math.round(role.mp + hero.int * 10 + hero.realmIdx * 24);
-    let atk = Math.round((role.atk + breath.atk + hero.str * 3.4 + hero.bonusAtk + eqAtk) * (1 + hero.realmIdx * 0.14));
+    let atk = Math.round((role.atk + breath.atk + mount.atkBonus + hero.str * 3.4 + hero.bonusAtk + eqAtk) * (1 + hero.realmIdx * 0.14 + (pet.id === "dragon" ? 0.18 : 0)));
     let def = Math.round((role.def + hero.vit * 1.4 + eqDef) * (1 + hero.realmIdx * 0.10));
-    let crit = Math.min(0.75, 0.12 + hero.int * 0.005 + (guild?.crit || 0));
+    let crit = Math.min(0.80, 0.12 + hero.int * 0.005 + (guild?.crit || 0) + (pet.id === "fox" ? 0.10 : 0));
 
     if (guild) {
       atk = Math.round(atk * (1 + (guild.atkPct || 0)));
@@ -160,7 +174,8 @@
     hero.maxHp = maxHp; hero.maxMp = maxMp;
     if (hero.hp > maxHp) hero.hp = maxHp;
     if (hero.mp > maxMp) hero.mp = maxMp;
-    return { atk, def, maxHp, maxMp, crit, spd: role.spd + Math.min(55, hero.realmIdx * 4), power, lvScale };
+    const baseSpd = role.spd + Math.min(55, hero.realmIdx * 4) + (hero.riding ? mount.spdBonus : 0);
+    return { atk, def, maxHp, maxMp, crit, spd: baseSpd, power, lvScale };
   }
 
   function hasWings() { return hero.realmIdx >= 1 || hero.level >= 115; }
@@ -206,9 +221,11 @@
         str: hero.str, vit: hero.vit, int: hero.int, bonusAtk: hero.bonusAtk,
         skillLevels: hero.skillLevels, skillRunes: hero.skillRunes,
         onboardStep: hero.onboardStep, questIdx: hero.questIdx, questCount: hero.questCount,
+        mountId: hero.mountId, ownedMounts: hero.ownedMounts, petId: hero.petId, ownedPets: hero.ownedPets, towerBest: hero.towerBest,
         equip: hero.equip, bag: hero.bag,
       };
       localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+      if (NET.connected) NET.send({ type: "saveProfile", profile: payload });
     } catch { /* ignore */ }
   }
 
@@ -224,31 +241,30 @@
 
   // ==================== POPULATE IMPERIAL CITY & OPEN WORLD ====================
   function spawnWorldEntities() {
-    const cx = WORLD.CENTER * WORLD.TILE + 16;
-    const cy = WORLD.CENTER * WORLD.TILE + 16;
+    const cx = world.biomeCenters[0].x;
+    const cy = world.biomeCenters[0].y;
 
-    // 4 Imperial City NPCs
+    // 4 Imperial City NPCs using real painted transparent PNG sprites!
     npcs = [
-      { id: "tanmoc", name: "Chấp Sự Tần Mộc", title: "Dẫn Lộ Nhập Môn", roleId: "KiemTu", isFemale: false, x: cx - 108, y: cy - 104, robe: "#24476e", trim: "#ffd45e" },
-      { id: "thienco", name: "Thiên Cơ Lão Nhân", title: "Cập Nhật Thế Giới", roleId: "PhapTu", isFemale: false, x: cx + 115, y: cy - 104, robe: "#3e276b", trim: "#5ee8ff" },
-      { id: "vanbao", name: "Chủ Tiệm Vạn Bảo Các", title: "Đan Dược & Bảo Vật", roleId: "LinhTu", isFemale: true, x: cx - 220, y: cy + 125, robe: "#1e5c4a", trim: "#ffd45e" },
-      { id: "vodai", name: "Võ Đài Sứ Giả", title: "Bang Hội & PK", roleId: "DaoTu", isFemale: false, x: cx + 225, y: cy + 120, robe: "#591d24", trim: "#ff7a4d" },
+      { id: "tanmoc", name: "Chấp Sự Lạc Vô Trần", title: "Dẫn Lộ Nhập Môn", roleId: "KiemTu", isFemale: false, customSprite: "/assets/sprites/NPC_LacVoTran_front.png", x: cx - 140, y: cy - 110, trim: "#ffd45e" },
+      { id: "thienco", name: "Thiên Cơ Lão Nhân", title: "Cập Nhật Thế Giới", roleId: "PhapTu", isFemale: false, x: cx + 145, y: cy - 110, trim: "#5ee8ff" },
+      { id: "vanbao", name: "Tô Vân Ninh", title: "Chủ Vạn Bảo Các", roleId: "LinhTu", isFemale: true, customSprite: "/assets/sprites/NPC_ToVanNinh_front.png", x: cx - 230, y: cy + 75, trim: "#ffd45e" },
+      { id: "vodai", name: "Võ Đài Sứ Giả", title: "Bang Hội & PK", roleId: "DaoTu", isFemale: false, x: cx + 235, y: cy + 75, trim: "#ff7a4d" },
     ];
 
-    // 2 Interactive Training Dummies (Mộc Nhân) — Signature Thanh Vân Ký feature!
+    // 2 Interactive Training Dummies (Mộc Nhân) right on the Imperial Courtyard!
     dummies = [
-      { id: "dum_1", name: "Mộc Nhân - Thái Cực", x: cx + 96, y: cy + 56, flashT: 0, paralyze: 0, maxHp: 999999, hp: 999999 },
-      { id: "dum_2", name: "Mộc Nhân - Luyện Chiêu", x: cx - 106, y: cy + 56, flashT: 0, paralyze: 0, maxHp: 999999, hp: 999999 },
+      { id: "dum_1", name: "Mộc Nhân - Thái Cực", x: cx + 115, y: cy + 36, flashT: 0, paralyze: 0, maxHp: 999999, hp: 999999 },
+      { id: "dum_2", name: "Mộc Nhân - Luyện Chiêu", x: cx - 115, y: cy + 36, flashT: 0, paralyze: 0, maxHp: 999999, hp: 999999 },
     ];
 
-    // 6 Lively AI Fellow Cultivators in Thanh Vân Hoàng Thành spaced cleanly around the courtyard!
+    // 5 Lively AI Fellow Cultivators in Thanh Vân Hoàng Thành spaced cleanly around the courtyard!
     const peerDefs = [
-      { name: "Tô Thanh Loan", roleId: "KiemTu", isFemale: true, guild: "Thanh Vân", guildColor: "#57e0f5", realm: "Kim Đan Sơ Kỳ", x: cx - 188, y: cy - 38, med: true, wings: true },
-      { name: "Viêm Đế [Ma]", roleId: "DaoTu", isFemale: false, guild: "Huyết Sát", guildColor: "#ff5560", realm: "Hóa Thần", x: cx + 196, y: cy - 42, med: false, wings: true },
-      { name: "Mạc Vô Tình", roleId: "PhapTu", isFemale: false, guild: "Huyền Thiên", guildColor: "#ffd45e", realm: "Trúc Cơ Đỉnh", x: cx - 185, y: cy + 52, med: false, wings: false },
-      { name: "Đông Hải Long Nữ", roleId: "LinhTu", isFemale: true, guild: "Cửu U", guildColor: "#c975ff", realm: "Nguyên Anh", x: cx + 195, y: cy + 44, med: true, wings: true },
-      { name: "Lý Trường Phong", roleId: "TheTu", isFemale: false, guild: "Thanh Vân", guildColor: "#57e0f5", realm: "Luyện Khí T9", x: cx - 86, y: cy + 142, med: false, wings: false },
-      { name: "Bạch Tiểu Thuần", roleId: "KiemTu", isFemale: false, guild: "Tán Tu", guildColor: "#52e89d", realm: "Trúc Cơ Sơ Kỳ", x: cx + 88, y: cy + 142, med: false, wings: false },
+      { name: "Tô Thanh Loan", roleId: "KiemTu", isFemale: true, guild: "Thanh Vân", guildColor: "#57e0f5", realm: "Kim Đan Sơ Kỳ", x: cx - 210, y: cy - 30, med: true, wings: true },
+      { name: "Viêm Đế [Ma]", roleId: "DaoTu", isFemale: false, guild: "Huyết Sát", guildColor: "#ff5560", realm: "Hóa Thần", x: cx + 215, y: cy - 22, med: false, wings: true },
+      { name: "Mạc Vô Tình", roleId: "PhapTu", isFemale: false, guild: "Huyền Thiên", guildColor: "#ffd45e", realm: "Trúc Cơ Đỉnh", x: cx - 95, y: cy + 148, med: false, wings: false },
+      { name: "Đông Hải Long Nữ", roleId: "LinhTu", isFemale: true, guild: "Cửu U", guildColor: "#c975ff", realm: "Nguyên Anh", x: cx + 102, y: cy + 148, med: true, wings: true },
+      { name: "Lý Trường Phong", roleId: "TheTu", isFemale: false, guild: "Thanh Vân", guildColor: "#57e0f5", realm: "Luyện Khí T9", x: cx, y: cy - 172, med: false, wings: false },
     ];
     aiPeers = peerDefs.map((p, idx) => ({
       ...p, homeX: p.x, homeY: p.y, tx: p.x, ty: p.y, dir: idx % 2 ? "left" : "right",
@@ -415,21 +431,26 @@
       return;
     }
 
-    // Monster / Boss / PK AI
+    // Monster / Boss / World Boss / Tower Boss
     const m = targetObj.ent;
     if (m.dead) return;
     if (addParalyze > 0) m.paralyze = Math.min(8, (m.paralyze || 0) + addParalyze);
     dmg = Math.round(dmg * (1 + (m.paralyze || 0) * 0.05));
     m.hp -= dmg;
     m.flashT = 0.18;
-    addFloat(m.x + (Math.random() - 0.5) * 18, m.y - 44, isCrit ? `BẠO ${dmg}!` : `-${dmg}`, isCrit ? "#ffdf5e" : "#ffffff", isCrit);
+    if (m.isServerWorldBoss && NET.connected) NET.send({ type: "worldBossHit", dmg });
+    addFloat(m.x + (Math.random() - 0.5) * 18, m.y - 54, isCrit ? `BẠO ${dmg}!` : `-${dmg}`, isCrit ? "#ffdf5e" : "#ffffff", isCrit);
     recordDps(m.name, skillName, dmg);
     bumpCombo();
     AUDIO.hit();
 
     if (m.hp <= 0) {
       m.dead = true;
-      m.respawnT = m.isPkRival ? 9999 : (m.isBoss ? 32 : 12);
+      m.respawnT = (m.isPkRival || m.towerFloor || m.isServerWorldBoss) ? 9999 : (m.isBoss ? 32 : 12);
+      if (m.towerFloor && m.towerFloor > hero.towerBest) {
+        hero.towerBest = m.towerFloor;
+        showToast(`🏆 VƯỢT THÀNH CÔNG THÁP THÍ LUYỆN TẦNG ${m.towerFloor}/10!`);
+      }
       onMonsterKilled(m);
     }
   }
@@ -807,6 +828,43 @@
     camX += (hero.x - camX) * Math.min(1, dt * 8);
     camY += (hero.y - camY) * Math.min(1, dt * 8);
 
+    // Spirit Pet Follow & Auto-Attack!
+    const petTargetX = hero.x + (hero.dir === "left" ? 42 : -42);
+    const petTargetY = hero.y - 26;
+    hero.petX += (petTargetX - hero.petX) * Math.min(1, dt * 5.5);
+    hero.petY += (petTargetY - hero.petY) * Math.min(1, dt * 5.5);
+    hero.petCd -= dt;
+    if (!hero.dead && !hero.meditating && hero.petCd <= 0) {
+      const petObj = DATA.PETS.find((p) => p.id === hero.petId) || DATA.PETS[0];
+      const ptgt = findNearestTarget(240);
+      if (ptgt) {
+        hero.petCd = petObj.interval;
+        const ang = Math.atan2(ptgt.ent.y - hero.petY, ptgt.ent.x - hero.petX);
+        projectiles.push({
+          x: hero.petX, y: hero.petY - 8, vx: Math.cos(ang) * 380, vy: Math.sin(ang) * 380,
+          color: petObj.color, dmg: st.atk * petObj.atkPct, skillName: petObj.name,
+          paraAdd: petObj.id === "dragon" ? 1 : 0, life: 0.7, hitSet: new Set(),
+        });
+        if (petObj.id === "phoenix") hero.hp = Math.min(st.maxHp, hero.hp + Math.round(st.maxHp * 0.03));
+      }
+    }
+
+    // Update Boss Red AoE Telegraphs!
+    for (let i = aoeWarnings.length - 1; i >= 0; i--) {
+      const a = aoeWarnings[i];
+      a.t += dt;
+      if (a.t >= a.dur) {
+        vfxList.push({ type: "baguaBlast", x: a.x, y: a.y, r: a.r, color: "#ff4d5a", life: 0.55, maxLife: 0.55 });
+        AUDIO.thunder();
+        if (Math.hypot(hero.x - a.x, hero.y - a.y) <= a.r) damageHero(a.dmg, a.srcName);
+        aoeWarnings.splice(i, 1);
+      }
+    }
+    for (let i = chatBubbles.length - 1; i >= 0; i--) {
+      chatBubbles[i].life -= dt;
+      if (chatBubbles[i].life <= 0) chatBubbles.splice(i, 1);
+    }
+
     // Update Dummies
     for (const dum of dummies) { if (dum.flashT > 0) dum.flashT = Math.max(0, dum.flashT - dt); }
 
@@ -850,10 +908,16 @@
           m.moving = false;
           m.atkCd -= dt;
           if (m.atkCd <= 0) {
-            m.atkCd = m.isBoss ? 1.0 : 1.25;
+            m.atkCd = m.isBoss ? 1.15 : 1.25;
             m.atkAnim = 0.25;
             const dmg = Math.max(6, Math.round(m.atk - st.def * 0.45));
-            damageHero(dmg, m.name);
+            if (m.isBoss && Math.random() < 0.38) {
+              // Boss casts dodgeable Crimson AoE Telegraph Circle!
+              aoeWarnings.push({ x: hero.x, y: hero.y, r: 78, t: 0, dur: 1.15, dmg: Math.round(dmg * 1.65), srcName: m.name });
+              addFloat(m.x, m.y - 84, "⚠ CHIÊU LỚN — LƯỚT [SHIFT] NÉ!", "#ff6670", true);
+            } else {
+              damageHero(dmg, m.name);
+            }
           }
         }
       } else {
@@ -1042,15 +1106,28 @@
       });
     }
 
+    // Boss Red AoE Warning Telegraph Circles (under characters)
+    for (const a of aoeWarnings) {
+      const prog = Math.min(1, a.t / a.dur);
+      ctx.save();
+      ctx.fillStyle = "rgba(255, 42, 58, 0.20)";
+      ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(255, 64, 80, 0.36)";
+      ctx.beginPath(); ctx.arc(a.x, a.y, a.r * prog, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#ff5560"; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+
     // Imperial City NPCs
     for (const n of npcs) {
       if (!inView(n.x, n.y)) continue;
       drawables.push({
         y: n.y,
         fn: () => {
-          ART.drawChibiHero(ctx, n.x, n.y, 2.0, { roleId: n.roleId, isFemale: n.isFemale, robeOverride: n.robe, guildColor: n.trim, dir: "down", animT });
-          drawTag(n.x, n.y - 64, n.name, "#52e89d");
-          drawTag(n.x, n.y - 52, `[${n.title}]`, "#ffe494");
+          ART.drawChibiHero(ctx, n.x, n.y, 2.05, { roleId: n.roleId, isFemale: n.isFemale, customSprite: n.customSprite, guildColor: n.trim, dir: "down", animT });
+          drawTag(n.x, n.y - 98, n.name, "#52e89d");
+          drawTag(n.x, n.y - 86, `[${n.title}]`, "#ffe494");
         },
       });
     }
@@ -1065,8 +1142,8 @@
             roleId: p.roleId, isFemale: p.isFemale, guildColor: p.guildColor,
             dir: p.dir, moving: p.moving, meditating: p.med, hasWings: p.wings, animT: animT + p.phase,
           });
-          drawTag(p.x, p.y - 58, `${p.name}`, "#ffffff");
-          drawTag(p.x, p.y - 70, `<${p.guild}> ${p.realm}`, p.guildColor);
+          drawTag(p.x, p.y - 92, `${p.name}`, "#ffffff");
+          drawTag(p.x, p.y - 104, `<${p.guild}> ${p.realm}`, p.guildColor);
         },
       });
     }
@@ -1081,8 +1158,8 @@
             roleId: rp.roleId, isFemale: rp.isFemale, guildColor: rp.guildColor,
             dir: rp.dir, moving: rp.moving, meditating: rp.meditating, hasWings: rp.hasWings, animT,
           });
-          drawTag(rp.x, rp.y - 60, `${rp.pkMode ? "[PK] " : ""}${rp.name} (${DATA.formatLevel(rp.level || 100)})`, rp.pkMode ? "#ff6670" : "#5ee8ff");
-          drawMiniHpBar(rp.x, rp.y - 54, rp.hp / Math.max(1, rp.maxHp), rp.pkMode ? "#ff4d5a" : "#52e89d");
+          drawTag(rp.x, rp.y - 96, `${rp.pkMode ? "[PK] " : ""}${rp.name} (${DATA.formatLevel(rp.level || 100)})`, rp.pkMode ? "#ff6670" : "#5ee8ff");
+          drawMiniHpBar(rp.x, rp.y - 89, rp.hp / Math.max(1, rp.maxHp), rp.pkMode ? "#ff4d5a" : "#52e89d");
         },
       });
     }
@@ -1094,39 +1171,42 @@
         y: m.y,
         fn: () => {
           ART.drawMonster(ctx, m.x, m.y, 1.9, m, animT);
-          const off = m.isBoss ? 68 : 48;
+          const off = m.isBoss ? 132 : 88;
           drawTag(m.x, m.y - off - 6, `${m.name} (${DATA.formatLevel(m.level)})`, m.isBoss ? "#ffbe3b" : (m.isPkRival ? "#ff6670" : "#f0f5ff"));
           drawMiniHpBar(m.x, m.y - off, Math.max(0, m.hp) / m.maxHp, m.isBoss ? "#ff4d5a" : "#e64855");
         },
       });
     }
 
+    // Spirit Pet Companion
+    drawables.push({
+      y: hero.petY,
+      fn: () => { ART.drawSpiritPet(ctx, hero.petX, hero.petY, hero.petId, animT); },
+    });
+
     // Main Hero
     drawables.push({
       y: hero.y,
       fn: () => {
         const g = getGuild();
-        ART.drawChibiHero(ctx, hero.x, hero.y, 2.05, {
+        ART.drawChibiHero(ctx, hero.x, hero.y, 2.1, {
           roleId: hero.roleId, isFemale: hero.isFemale, guildColor: g?.color || getRole().trim,
           dir: hero.dir, moving: hero.moving, meditating: hero.meditating,
+          mountId: hero.riding ? hero.mountId : null,
           atkProg: hero.atkAnim > 0 ? 1 - hero.atkAnim / 0.3 : 0, flash: hero.flashT > 0,
           hasWings: hasWings(), animT,
         });
-        // Lục Kiếm Hộ Thân orbiting blades!
+        // Lục Kiếm Hộ Thân — 6 Real Glowing Immortal Swords Orbiting!
         if (hero.orbitTimer > 0) {
           for (let i = 0; i < 6; i++) {
             const a = animT * 4.5 + (i / 6) * Math.PI * 2;
-            const ox = hero.x + Math.cos(a) * 58, oy = hero.y - 20 + Math.sin(a) * 32;
-            ctx.save(); ctx.translate(ox, oy); ctx.rotate(a + Math.PI / 2);
-            ctx.fillStyle = "#5ee8ff"; ctx.fillRect(-2, -12, 4, 22);
-            ctx.fillStyle = "#ffffff"; ctx.fillRect(-1, -10, 2, 16);
-            ctx.fillStyle = "#ffd45e"; ctx.fillRect(-5, 6, 10, 3);
-            ctx.restore();
+            const ox = hero.x + Math.cos(a) * 68, oy = hero.y - 36 + Math.sin(a) * 34;
+            ART.drawSwordVfx(ctx, ox, oy, a + Math.PI / 2, 30);
           }
         }
         const gTag = g ? `<${g.tag}> ` : "";
-        drawTag(hero.x, hero.y - 62, `${hero.pkMode ? "[PK] " : ""}${gTag}${hero.name}`, hero.pkMode ? "#ff6670" : "#ffe89e");
-        drawMiniHpBar(hero.x, hero.y - 56, hero.hp / Math.max(1, hero.maxHp), "#52e89d");
+        drawTag(hero.x, hero.y - 102, `${hero.pkMode ? "[PK] " : ""}${gTag}${hero.name}`, hero.pkMode ? "#ff6670" : "#ffe89e");
+        drawMiniHpBar(hero.x, hero.y - 95, hero.hp / Math.max(1, hero.maxHp), "#52e89d");
       },
     });
 
@@ -1154,31 +1234,45 @@
         ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.arc(v.x, v.y, v.r - 4, v.ang - 0.85, v.ang + 0.85); ctx.stroke();
       } else if (v.type === "fallingBlade") {
-        const dropY = v.y - (1 - Math.min(1, p * 1.45)) * 135;
+        const dropY = v.y - (1 - Math.min(1, p * 1.45)) * 165;
         ctx.globalAlpha = p < 0.8 ? 1 : (1 - p) * 5;
-        ctx.fillStyle = "#0d1322"; ctx.fillRect(v.x - 4, dropY - 26, 8, 28);
-        ctx.fillStyle = v.color; ctx.fillRect(v.x - 2.5, dropY - 24, 5, 24);
-        ctx.fillStyle = "#ffffff"; ctx.fillRect(v.x - 1, dropY - 22, 2, 18);
-        if (p > 0.65) {
-          ctx.strokeStyle = v.color; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.ellipse(v.x, v.y, 16 * (p - 0.6), 7 * (p - 0.6), 0, 0, Math.PI * 2); ctx.stroke();
+        ART.drawSwordVfx(ctx, v.x, dropY, Math.PI, 42);
+        if (p > 0.62) {
+          ctx.globalCompositeOperation = "lighter";
+          ctx.strokeStyle = v.color; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.ellipse(v.x, v.y, 24 * (p - 0.58), 10 * (p - 0.58), 0, 0, Math.PI * 2); ctx.stroke();
         }
       } else if (v.type === "baguaBlast") {
-        ctx.translate(v.x, v.y); ctx.globalAlpha = 1 - p * 0.85;
+        ctx.translate(v.x, v.y); ctx.globalAlpha = 1 - p * 0.82;
+        ctx.globalCompositeOperation = "lighter";
         ctx.rotate(p * 3.5);
         ctx.strokeStyle = v.color; ctx.lineWidth = 4;
         ctx.beginPath(); ctx.arc(0, 0, v.r * (0.45 + p * 0.55), 0, Math.PI * 2); ctx.stroke();
-        ctx.strokeStyle = "#5ee8ff"; ctx.lineWidth = 2;
+        ctx.strokeStyle = "#5ee8ff"; ctx.lineWidth = 2.2;
         ctx.strokeRect(-v.r * 0.35, -v.r * 0.35, v.r * 0.7, v.r * 0.7);
       } else if (v.type === "bolt") {
-        ctx.globalAlpha = 1 - p; ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.moveTo(v.x, v.y - 160); ctx.lineTo(v.x - 14, v.y - 95); ctx.lineTo(v.x + 12, v.y - 45); ctx.lineTo(v.x, v.y); ctx.stroke();
-        ctx.strokeStyle = v.color; ctx.lineWidth = 8; ctx.globalAlpha = (1 - p) * 0.45; ctx.stroke();
+        ctx.globalAlpha = 1 - p; ctx.globalCompositeOperation = "lighter";
+        ctx.strokeStyle = v.color; ctx.lineWidth = 10;
+        ctx.beginPath(); ctx.moveTo(v.x, v.y - 185); ctx.lineTo(v.x - 16, v.y - 115); ctx.lineTo(v.x + 14, v.y - 58); ctx.lineTo(v.x, v.y); ctx.stroke();
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3.5; ctx.stroke();
       }
       ctx.restore();
     }
 
-    // 4. Floating Combat Numbers
+    // 4. Overhead Speech Bubbles
+    for (const b of chatBubbles) {
+      ctx.save();
+      ctx.font = "700 11px 'Segoe UI', sans-serif";
+      const tw = Math.min(200, ctx.measureText(b.text).width + 16);
+      ctx.fillStyle = "rgba(10, 17, 30, 0.88)";
+      ctx.strokeStyle = "#c8a055"; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.roundRect(b.x - tw / 2, b.y - 134, tw, 22, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#fff5d6"; ctx.textAlign = "center";
+      ctx.fillText(b.text.slice(0, 32), b.x, b.y - 119);
+      ctx.restore();
+    }
+
+    // 5. Floating Combat Numbers
     for (const f of floatTexts) {
       ctx.save();
       ctx.globalAlpha = Math.min(1, (f.life / f.maxLife) * 1.4);
@@ -1190,6 +1284,10 @@
     }
 
     ctx.restore();
+
+    // 6. Screen-Space Atmospheric Weather Overlay (Sakura Petals, Snow, Lava Embers, Starlight!)
+    const curBiome = world.getBiomeAt(hero.x, hero.y);
+    ART.drawWeatherOverlay(ctx, w, h, curBiome.id, animT);
   }
 
   function drawTag(x, y, txt, col) {
@@ -1241,6 +1339,19 @@
     const cdDash = $("cd_dash");
     if (cdDash) { if (hero.dashCd > 0.05) { cdDash.classList.remove("hidden"); cdDash.textContent = hero.dashCd.toFixed(1); } else cdDash.classList.add("hidden"); }
 
+    // Nearby Boss HP Bar at top-center!
+    const nearBoss = monsters.find((m) => !m.dead && m.isBoss && Math.hypot(m.x - hero.x, m.y - hero.y) < 520);
+    const bBar = $("bossHpOverlay");
+    if (nearBoss && bBar) {
+      bBar.classList.remove("hidden");
+      $("bossHpName").textContent = nearBoss.name;
+      $("bossHpRealm").textContent = `${DATA.formatLevel(nearBoss.level)} • ${nearBoss.isServerWorldBoss ? "WORLD BOSS ONLINE" : "THỦ LĨNH"}`;
+      $("bossHpFill").style.width = `${Math.max(0, Math.min(100, (nearBoss.hp / nearBoss.maxHp) * 100))}%`;
+      $("bossHpTxt").textContent = `${Math.max(0, Math.round(nearBoss.hp)).toLocaleString("vi-VN")} / ${nearBoss.maxHp.toLocaleString("vi-VN")}`;
+    } else if (bBar) {
+      bBar.classList.add("hidden");
+    }
+
     // Circular Compass Radar Mini-Map
     renderRadar();
   }
@@ -1251,13 +1362,14 @@
     const rctx = rc.getContext("2d");
     const rw = rc.width, rh = rc.height;
     rctx.clearRect(0, 0, rw, rh);
-    const tx = hero.x / WORLD.TILE, ty = hero.y / WORLD.TILE;
-    const span = 52;
-    rctx.drawImage(world.mapBuf, tx - span / 2, ty - span / 2, span, span, 0, 0, rw, rh);
+    const bw = world.mapBuf.width, bh = world.mapBuf.height;
+    const mx = (hero.x / WORLD.PX_SIZE) * bw, my = (hero.y / WORLD.PX_SIZE) * bh;
+    const span = 128;
+    rctx.drawImage(world.mapBuf, mx - span / 2, my - span / 2, span, span, 0, 0, rw, rh);
 
-    const plot = (wx, wy, col, r = 2.5) => {
-      const rx = ((wx / WORLD.TILE - (tx - span / 2)) / span) * rw;
-      const ry = ((wy / WORLD.TILE - (ty - span / 2)) / span) * rh;
+    const plot = (wx, wy, col, r = 2.6) => {
+      const rx = (((wx / WORLD.PX_SIZE) * bw - (mx - span / 2)) / span) * rw;
+      const ry = (((wy / WORLD.PX_SIZE) * bh - (my - span / 2)) / span) * rh;
       if (rx < 0 || ry < 0 || rx > rw || ry > rh) return;
       rctx.fillStyle = col; rctx.beginPath(); rctx.arc(rx, ry, r, 0, Math.PI * 2); rctx.fill();
     };
@@ -1265,15 +1377,12 @@
     monsters.forEach((m) => { if (!m.dead) plot(m.x, m.y, m.isBoss ? "#ff4d5a" : "#ff8d7a", m.isBoss ? 3.5 : 1.8); });
     aiPeers.forEach((p) => plot(p.x, p.y, "#5ee8ff", 2.2));
     remotePlayers.forEach((rp) => plot(rp.x, rp.y, "#5ee8ff", 2.8));
-    plot(hero.x, hero.y, "#52e89d", 3.6);
+    plot(hero.x, hero.y, "#52e89d", 3.8);
   }
 
   function renderHudAvatar() {
-    const ac = $("hudAvatarCanvas");
-    if (!ac) return;
-    const actx = ac.getContext("2d");
-    actx.clearRect(0, 0, ac.width, ac.height);
-    ART.drawChibiHero(actx, 26, 56, 2.1, { roleId: hero.roleId, isFemale: hero.isFemale, guildColor: getGuild()?.color, dir: "down", animT: 0 });
+    const img = $("hudAvatarImg");
+    if (img) img.src = ART.getPortraitUrl(hero.roleId, hero.isFemale);
   }
 
   function buildHotbar() {
@@ -1308,10 +1417,19 @@
     addSlot("hb_e", "E", "mpPot", "#4db4ff", "Tụ Linh Đan [E]", () => useQuickPotion("hoilinh"), "qty_hoilinh");
     sep();
     addSlot("hb_h", "H", "auto", "#ffd45e", "Tự Động Chiến Đấu [H]", () => { hero.autoCombat = !hero.autoCombat; if (hero.autoCombat) hero.meditating = false; updateHotbarToggles(); showToast(hero.autoCombat ? "⚔ Bật Tự Động Chiến Đấu [H]" : "Tắt Tự Động Chiến Đấu"); });
+    addSlot("hb_v", "V", "mount", "#5ee8ff", "Ngự Kiếm Phi Hành [V]", toggleMount);
     addSlot("hb_k", "K", "lotus", "#cfa2ff", "Công Pháp & Linh Văn [K]", () => openModal("skills"));
     addSlot("hb_b", "B", "bag", "#ffd45e", "Nhân Vật & Hành Trang [C/B]", () => openModal("bag"));
 
     refreshHotbarCounts();
+    updateHotbarToggles();
+  }
+
+  function toggleMount() {
+    if (hero.dead) return;
+    hero.riding = !hero.riding;
+    if (hero.riding) { hero.meditating = false; showToast("⚔ Đã triệu hồi Phi Kiếm — Ngự Kiếm Phi Hành (+Tốc Độ)!"); AUDIO.skill(2); }
+    else showToast("Đã thu hồi Tọa Kỵ Phi Kiếm.");
     updateHotbarToggles();
   }
 
@@ -1325,6 +1443,7 @@
   function updateHotbarToggles() {
     $("hb_x")?.classList.toggle("active-toggle", hero.meditating);
     $("hb_h")?.classList.toggle("active-toggle", hero.autoCombat);
+    $("hb_v")?.classList.toggle("active-toggle", hero.riding);
   }
 
   function updateOnboardingUI() {
@@ -1349,6 +1468,7 @@
     const mapId = {
       bag: "modalBag", skills: "modalSkills", cult: "modalCult", map: "modalMap",
       guild: "modalGuild", rank: "modalRank", shop: "modalShop", market: "modalMarket",
+      dungeon: "modalDungeon", petmount: "modalPetMount",
       npc: "modalNpc", dead: "modalDead",
     };
     const el = $(mapId[name]);
@@ -1362,6 +1482,8 @@
     else if (name === "rank") { NET.send({ type: "getRankings" }); renderRankModal(); }
     else if (name === "shop") renderShopModal();
     else if (name === "market") renderMarketModal();
+    else if (name === "dungeon") renderDungeonModal();
+    else if (name === "petmount") renderPetMountModal();
     AUDIO.click();
   }
 
@@ -1377,7 +1499,7 @@
     const cv = $("charModalCanvas");
     const cctx = cv.getContext("2d");
     cctx.clearRect(0, 0, cv.width, cv.height);
-    ART.drawChibiHero(cctx, 60, 114, 3.3, { roleId: hero.roleId, isFemale: hero.isFemale, guildColor: getGuild()?.color, hasWings: hasWings(), dir: "down", animT });
+    ART.drawChibiHero(cctx, 60, 118, 2.45, { roleId: hero.roleId, isFemale: hero.isFemale, guildColor: getGuild()?.color, hasWings: hasWings(), dir: "down", animT });
     $("charModalRealm").textContent = `${DATA.REALMS[hero.realmIdx]} • ${DATA.formatLevel(hero.level)}`;
 
     // 6 Equipment Slots
@@ -1573,7 +1695,7 @@
     const cv = $("cultCanvas");
     const cctx = cv.getContext("2d");
     cctx.clearRect(0, 0, cv.width, cv.height);
-    ART.drawChibiHero(cctx, 85, 136, 3.6, { roleId: hero.roleId, isFemale: hero.isFemale, meditating: true, hasWings: hasWings(), animT });
+    ART.drawChibiHero(cctx, 85, 148, 2.9, { roleId: hero.roleId, isFemale: hero.isFemale, meditating: true, hasWings: hasWings(), animT });
     $("cultRealmBig").textContent = DATA.REALMS[hero.realmIdx];
     $("cultQiText").textContent = `${Math.floor(hero.qi)} / ${hero.qiMax} Chu Thiên Cảm Khí`;
 
@@ -1629,10 +1751,99 @@
   function applyWorldSeed(newSeed, byName = "Thiên Cơ") {
     world = WORLD.generate(newSeed);
     spawnWorldEntities();
-    teleportHero(WORLD.CENTER * WORLD.TILE + 16, WORLD.CENTER * WORLD.TILE + 64);
+    teleportHero(world.biomeCenters[0].x, world.biomeCenters[0].y + 42);
     showToast(`☀ Thế giới đã cập nhật sang Bản Đồ Seed #${newSeed} (bởi ${byName})!`);
     addChat("Hệ thống", "", `☀ Bản đồ Thế Giới Mở vừa được Thiên Cơ tái tạo sang Seed #${newSeed}!`, "#ffd45e");
     if (activeModal === "map") renderMapModal();
+  }
+
+  // 8. DUNGEON TOWER (10 FLOORS) & SERVER WORLD BOSS [F]
+  function renderDungeonModal() {
+    $("towerBestTxt").textContent = hero.towerBest || 0;
+    const wb = serverWorldBoss;
+    $("wbStatusTxt").textContent = wb.alive
+      ? `HP Server: ${wb.hp.toLocaleString("vi-VN")} / ${wb.maxHp.toLocaleString("vi-VN")} • Toàn bộ người chơi Online cùng công kích!`
+      : `World Boss vừa bị hạ gục! Đang tái sinh sau ${wb.respawnSec || 30}s...`;
+    $("wbTopDmg").textContent = (wb.top && wb.top.length)
+      ? "Top Sát Thương: " + wb.top.map((x, i) => `#${i + 1} ${x.name} (${x.dmg.toLocaleString("vi-VN")})`).join(" • ")
+      : "Chưa có đạo hữu nào gây sát thương lên Cổ Long.";
+
+    const tg = $("towerGrid");
+    tg.innerHTML = "";
+    DATA.TOWER_FLOORS.forEach((f) => {
+      const cleared = f.floor <= (hero.towerBest || 0);
+      const card = document.createElement("div");
+      card.className = "tower-card" + (cleared ? " cleared" : "");
+      card.innerHTML = `
+        <div>
+          <b class="gold-txt">Tầng ${f.floor}: ${f.name}</b>
+          <div class="dim-txt">${DATA.formatLevel(f.lv)} • HP ${f.hp.toLocaleString("vi-VN")} • Thưởng +${f.gold}◈ &amp; Đồ ${DATA.RARITIES[f.rar].name}</div>
+        </div>
+        <button type="button" class="tvk-btn mini ${cleared ? "cyan" : "gold"}">${cleared ? "Đánh lại" : "Khiêu chiến"}</button>
+      `;
+      card.querySelector("button").onclick = () => {
+        closeModal();
+        const bm = DATA.BIOMES[Math.min(5, Math.ceil(f.floor / 2))];
+        const arena = world.biomeCenters[bm.id];
+        teleportHero(arena.x, arena.y + 88, `Tháp Thí Luyện Tầng ${f.floor}`);
+        const boss = makeMonster(bm, arena.x, arena.y - 44, true);
+        boss.name = `[Tầng ${f.floor}] ${f.name}`;
+        boss.level = f.lv; boss.hp = f.hp; boss.maxHp = f.hp; boss.atk = f.atk;
+        boss.gold = f.gold; boss.exp = f.exp; boss.maxR = f.rar; boss.towerFloor = f.floor;
+        monsters.push(boss);
+        showToast(`⚔ Đã tiến vào Tháp Thí Luyện Tầng ${f.floor} — Né vòng đỏ bằng [Shift]!`);
+      };
+      tg.appendChild(card);
+    });
+  }
+
+  // 9. SPIRIT PET & FLYING SWORD MOUNT [P]
+  function renderPetMountModal() {
+    const pg = $("petListGrid");
+    pg.innerHTML = "";
+    DATA.PETS.forEach((p) => {
+      const owned = (hero.ownedPets || ["fox"]).includes(p.id);
+      const active = hero.petId === p.id;
+      const card = document.createElement("div");
+      card.className = "pet-card" + (active ? " active" : "");
+      card.innerHTML = `
+        <div style="font-weight:800;color:${p.color};font-size:13px;">${p.name}</div>
+        <div class="dim-txt" style="margin:6px 0;min-height:36px;">${p.desc}</div>
+        <button type="button" class="tvk-btn mini ${active ? "gold" : (owned ? "cyan" : "")}">${active ? "Đang Xuất Chiến" : (owned ? "Triệu Hồi" : `Mở khóa (${p.cost}◈)`)}</button>
+      `;
+      card.querySelector("button").onclick = () => {
+        if (!owned) {
+          if (hero.gold < p.cost) { showToast("Không đủ Linh Thạch!"); return; }
+          hero.gold -= p.cost; hero.ownedPets.push(p.id); AUDIO.levelUp();
+        }
+        hero.petId = p.id; renderPetMountModal(); saveGame();
+        showToast(`❖ Tiên Sủng [${p.name}] đã xuất chiến!`);
+      };
+      pg.appendChild(card);
+    });
+
+    const mg = $("mountListGrid");
+    mg.innerHTML = "";
+    DATA.MOUNTS.forEach((m) => {
+      const owned = (hero.ownedMounts || ["sword"]).includes(m.id);
+      const active = hero.mountId === m.id;
+      const card = document.createElement("div");
+      card.className = "pet-card" + (active ? " active" : "");
+      card.innerHTML = `
+        <div style="font-weight:800;color:${m.color};font-size:13px;">${m.name}</div>
+        <div class="dim-txt" style="margin:6px 0;min-height:36px;">${m.desc}</div>
+        <button type="button" class="tvk-btn mini ${active ? "gold" : (owned ? "cyan" : "")}">${active ? "Đang Trang Bị [V]" : (owned ? "Chọn Cưỡi" : `Mở khóa (${m.cost}◈)`)}</button>
+      `;
+      card.querySelector("button").onclick = () => {
+        if (!owned) {
+          if (hero.gold < m.cost) { showToast("Không đủ Linh Thạch!"); return; }
+          hero.gold -= m.cost; hero.ownedMounts.push(m.id); AUDIO.levelUp();
+        }
+        hero.mountId = m.id; hero.riding = true; updateHotbarToggles(); renderPetMountModal(); saveGame();
+        showToast(`⚔ Đã cưỡi [${m.name}]!`);
+      };
+      mg.appendChild(card);
+    });
   }
 
   // 5. GUILD, RANK, SHOP, MARKET MODALS
@@ -1781,7 +1992,28 @@
       leaderboardData = msg.leaderboard || [];
       remotePlayers.clear();
       (msg.players || []).forEach((p) => remotePlayers.set(p.id, p));
+      if (msg.worldBoss) serverWorldBoss = msg.worldBoss;
       if (msg.worldSeed && msg.worldSeed !== world.seed) applyWorldSeed(msg.worldSeed, "Server");
+    });
+    NET.on("worldBossSync", (msg) => {
+      if (msg.boss) {
+        serverWorldBoss = msg.boss;
+        const wbMob = monsters.find((m) => m.isServerWorldBoss && !m.dead);
+        if (wbMob) { wbMob.hp = msg.boss.hp; wbMob.maxHp = msg.boss.maxHp; }
+        if (activeModal === "dungeon") renderDungeonModal();
+      }
+    });
+    NET.on("worldBossDefeated", (msg) => {
+      if (msg.boss) serverWorldBoss = msg.boss;
+      const wbMob = monsters.find((m) => m.isServerWorldBoss && !m.dead);
+      if (wbMob) { wbMob.hp = 0; wbMob.dead = true; }
+      const eq = DATA.makeEquip(DATA.EQUIP_SLOTS[Math.floor(Math.random() * 6)].key, 5, Math.max(hero.level, 350), hero.roleId, hero.isFemale, getGuild());
+      if (hero.bag.length < 40) hero.bag.push(eq);
+      hero.gold += 800;
+      AUDIO.levelUp();
+      showToast(`🏆 World Boss Cổ Long bị hạ! Nhận [${eq.name}] + 800◈!`);
+      if (activeModal === "dungeon") renderDungeonModal();
+      saveGame();
     });
     NET.on("playerJoin", (msg) => {
       serverOnlineCount = msg.onlineCount || (remotePlayers.size + 1);
@@ -1802,7 +2034,10 @@
       damageHero(msg.dmg || 40, `[PK] ${msg.fromName}`);
       showToast(`⚔ Đạo hữu ${msg.fromName} vừa tấn công PK bạn (-${msg.dmg} HP)!`);
     });
-    NET.on("chat", (msg) => addChat(msg.ch || "Thế giới", msg.who || "", msg.msg || "", msg.color || "#5ee8ff"));
+    NET.on("chat", (msg) => {
+      addChat(msg.ch || "Thế giới", msg.who || "", msg.msg || "", msg.color || "#5ee8ff");
+      if (msg.who === hero.name) chatBubbles.push({ x: hero.x, y: hero.y, text: msg.msg, life: 4.5 });
+    });
     NET.on("worldSeedUpdate", (msg) => applyWorldSeed(msg.worldSeed, msg.by));
     NET.on("marketSync", (msg) => { marketListings = msg.market || []; if (activeModal === "market") renderMarketModal(); });
     NET.on("marketBought", (msg) => {
@@ -1852,8 +2087,8 @@
     if (!cv || started) return;
     const pctx = cv.getContext("2d");
     pctx.clearRect(0, 0, cv.width, cv.height);
-    ART.drawTeleportCircle(pctx, 80, 126, animT);
-    ART.drawChibiHero(pctx, 80, 134, 3.8, { roleId: hero.roleId, isFemale: hero.isFemale, dir: "down", moving: true, hasWings: true, animT });
+    ART.drawTeleportCircle(pctx, 80, 132, animT);
+    ART.drawChibiHero(pctx, 80, 146, 2.95, { roleId: hero.roleId, isFemale: hero.isFemale, dir: "down", moving: true, hasWings: true, animT });
   }
 
   function enterWorld(isGuest = false) {
@@ -2005,11 +2240,26 @@
       AUDIO.thunder();
     };
 
+    $("btnChallengeWorldBoss").onclick = () => {
+      closeModal();
+      const cel = world.biomeCenters[5];
+      teleportHero(cel.x, cel.y + 92, "Thượng Giới Cửu Thiên — World Boss");
+      let wb = monsters.find((m) => m.isServerWorldBoss && !m.dead);
+      if (!wb) {
+        wb = makeMonster(DATA.BIOMES[5], cel.x, cel.y - 52, true);
+        wb.name = serverWorldBoss.name;
+        wb.hp = serverWorldBoss.hp || 45000;
+        wb.maxHp = serverWorldBoss.maxHp || 45000;
+        wb.isServerWorldBoss = true;
+        monsters.push(wb);
+      }
+      showToast("⚡ Đang khiêu chiến Cổ Long Hỗn Nguyên [WORLD BOSS TOÀN SERVER]!");
+    };
     $("btnRefreshRank").onclick = () => { NET.send({ type: "getRankings" }); renderRankModal(); };
     $("btnOpenBagToSell").onclick = () => openModal("bag");
     $("btnRespawn").onclick = () => {
       hero.dead = false; const st = calcStats(); hero.hp = st.maxHp; hero.mp = st.maxMp;
-      teleportHero(WORLD.CENTER * WORLD.TILE + 16, WORLD.CENTER * WORLD.TILE + 64, "Thanh Vân Hoàng Thành");
+      teleportHero(world.biomeCenters[0].x, world.biomeCenters[0].y + 42, "Thanh Vân Hoàng Thành");
       closeModal();
     };
 
@@ -2025,6 +2275,9 @@
       }
       if (Math.hypot(world.cityProps.teleport.x - wx, world.cityProps.teleport.y - wy) < 76) {
         openModal("map"); return;
+      }
+      if (world.cityProps.dungeonPortal && Math.hypot(world.cityProps.dungeonPortal.x - wx, world.cityProps.dungeonPortal.y - 20 - wy) < 52) {
+        openModal("dungeon"); return;
       }
       for (const dum of dummies) {
         if (Math.hypot(dum.x - wx, dum.y - 24 - wy) < 42) {
@@ -2052,10 +2305,13 @@
       if (e.code === "KeyM") { activeModal === "map" ? closeModal() : openModal("map"); return; }
       if (e.code === "KeyG") { activeModal === "market" ? closeModal() : openModal("market"); return; }
       if (e.code === "KeyY") { activeModal === "rank" ? closeModal() : openModal("rank"); return; }
+      if (e.code === "KeyF") { activeModal === "dungeon" ? closeModal() : openModal("dungeon"); return; }
+      if (e.code === "KeyP") { activeModal === "petmount" ? closeModal() : openModal("petmount"); return; }
       if (activeModal) return;
 
       if (e.code === "Space") { e.preventDefault(); castBasicAttack(); }
       else if (e.code === "ShiftLeft" || e.code === "ShiftRight") useDash();
+      else if (e.code === "KeyV") toggleMount();
       else if (e.code >= "Digit1" && e.code <= "Digit6") castSkill(Number(e.code.slice(5)) - 1);
       else if (e.code === "KeyZ") useTalisman();
       else if (e.code === "KeyX") toggleMeditation();
@@ -2078,6 +2334,19 @@
       update(dt);
       render();
       updateHud();
+      if (activeModal === "bag") {
+        const cv = $("charModalCanvas");
+        if (cv) {
+          const cctx = cv.getContext("2d"); cctx.clearRect(0, 0, cv.width, cv.height);
+          ART.drawChibiHero(cctx, 60, 118, 2.45, { roleId: hero.roleId, isFemale: hero.isFemale, guildColor: getGuild()?.color, hasWings: hasWings(), dir: "down", animT });
+        }
+      } else if (activeModal === "cult") {
+        const cv = $("cultCanvas");
+        if (cv) {
+          const cctx = cv.getContext("2d"); cctx.clearRect(0, 0, cv.width, cv.height);
+          ART.drawChibiHero(cctx, 85, 148, 2.9, { roleId: hero.roleId, isFemale: hero.isFemale, meditating: true, hasWings: hasWings(), animT });
+        }
+      }
     } else {
       animT += dt;
       render();
@@ -2097,12 +2366,14 @@
     hero.realmIdx = Math.max(hero.realmIdx, 1);
     enterWorld(false);
     if (qp.get("demo_combat") === "1") {
-      // Position hero beside Mộc Nhân and unleash vivid Thanh Vân Ký skill combo + DPS meter!
-      hero.x = dummies[0].x - 54;
+      // Position hero beside Mộc Nhân, riding Flying Sword / unleashing vivid skill combo + DPS meter!
+      hero.x = dummies[0].x - 74;
       hero.y = dummies[0].y + 12;
-      camX = hero.x; camY = hero.y - 18;
-      setTimeout(() => { castSkill(3); castSkill(0); }, 260);
-      setTimeout(() => { castSkill(4); castSkill(5); }, 680);
+      hero.riding = true;
+      updateHotbarToggles();
+      camX = hero.x; camY = hero.y - 26;
+      setTimeout(() => { castSkill(3); castSkill(0); }, 320);
+      setTimeout(() => { castSkill(4); castSkill(5); }, 780);
     }
     const wantModal = qp.get("modal");
     if (wantModal) setTimeout(() => openModal(wantModal), 320);

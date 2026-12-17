@@ -2,7 +2,7 @@
   "worldSeed": 1,
   "players": {
     "KiemKhach_Test1": {
-      "id": "p_mxrn2tz2_asfq",
+      "id": "p_mxro1v5k_5la3",
       "name": "KiemKhach_Test1",
       "roleId": "KiemTu",
       "isFemale": false,
@@ -22,10 +22,10 @@
       "hasWings": false,
       "hp": 460,
       "maxHp": 460,
-      "updatedAt": 1797516777320
+      "updatedAt": 1797518411784
     },
     "TienTu_Test2": {
-      "id": "p_mxrn2u02_ss0m",
+      "id": "p_mxro1v5w_13x1",
       "name": "TienTu_Test2",
       "roleId": "KiemTu",
       "isFemale": false,
@@ -45,10 +45,10 @@
       "hasWings": false,
       "hp": 460,
       "maxHp": 460,
-      "updatedAt": 1797516777317
+      "updatedAt": 1797518411782
     },
     "Khách Đạo Hữu": {
-      "id": "p_mxrn54eo_cf72",
+      "id": "p_mxro0gaj_cq5d",
       "name": "Khách Đạo Hữu",
       "roleId": "KiemTu",
       "isFemale": false,
@@ -57,18 +57,18 @@
       "guildColor": "#57e0f5",
       "level": 100,
       "realm": "Luyện Khí Tầng 1",
-      "power": 5874,
+      "power": 6056,
       "pkMode": false,
       "pkKills": 0,
-      "x": 2576,
-      "y": 2624,
+      "x": 896,
+      "y": 1440,
       "dir": "down",
       "moving": false,
       "meditating": false,
       "hasWings": true,
       "hp": 1247,
       "maxHp": 1247,
-      "updatedAt": 1797516884768
+      "updatedAt": 1797518347015
     }
   },
   "market": [

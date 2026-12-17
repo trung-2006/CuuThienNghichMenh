@@ -1,354 +1,304 @@
 // ============================================================================
-// HD-2D PIXEL ART RENDERER — THANH VÂN KÝ INSPIRED 32x32 CHIBI & IMPERIAL CITY
-// Crisp 1px ink outlines, shaded robes, Bagua Teleport Circle, Dragon Pillars,
-// Mộc Nhân training dummies, Pagodas, Red Lanterns, Wings & Meditation Auras!
+// THANH VÂN KÝ ONLINE — HAND-PAINTED 2D XIANXIA SPRITE & CINEMATIC VFX ENGINE
+// Replaces blocky rectangles with real transparent painted Hero/Monster/Boss/NPC
+// PNGs, painted UI skill icons, additive sword-rain/lightning bloom & weather!
 // ============================================================================
 
 window.TVK_ART = (() => {
   const DATA = window.TVK_DATA;
 
-  function p(ctx, x, y, w, h, col) {
-    ctx.fillStyle = col;
-    ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+  // ==================== ASSET LOADER & CACHE ====================
+  const imgCache = new Map();
+  const pendingCallbacks = [];
+
+  function loadImg(url) {
+    if (imgCache.has(url)) return imgCache.get(url);
+    const img = new Image();
+    img._ready = false;
+    img.onload = () => {
+      img._ready = true;
+      for (const cb of pendingCallbacks) { try { cb(url); } catch {} }
+    };
+    img.src = url;
+    imgCache.set(url, img);
+    return img;
   }
 
-  // Draw shaded HD-2D Chibi Pixel Cultivator (1px ink outline + 4-frame walk + Meditation + Wings!)
+  function onAssetLoad(cb) { pendingCallbacks.push(cb); }
+
+  // Preload all real painted sprites, icons, portraits & world maps
+  const ROLES_LIST = ["KiemTu", "DaoTu", "PhapTu", "TheTu", "LinhTu"];
+  ROLES_LIST.forEach((r) => {
+    ["Nam", "Nu"].forEach((g) => {
+      loadImg(`/assets/sprites/Hero_${r}_${g}_front.png`);
+      loadImg(`/assets/sprites/Hero_${r}_${g}_back.png`);
+      loadImg(`/assets/portraits/Hero_${r}_${g}.png`);
+    });
+  });
+  [
+    "/assets/sprites/Boss_ThuLinhHuyenThien_front.png",
+    "/assets/sprites/Mob_MaThuTrucLam_front.png",
+    "/assets/sprites/Mob_TuSiHuyetAn_front.png",
+    "/assets/sprites/NPC_LacVoTran_front.png",
+    "/assets/sprites/NPC_ToVanNinh_front.png",
+    "/assets/portraits/WorldBoss_CoLongHonNguyen.png",
+    "/assets/portraits/Boss_CoThanBiCanh.png",
+    "/assets/portraits/Boss_TanHonMaDe.png",
+    "/assets/portraits/NPC_ThienCoTu.png",
+    "/assets/ui/icon_attack.png",
+    "/assets/ui/icon_skill1.png",
+    "/assets/ui/icon_skill2.png",
+    "/assets/ui/icon_skill3.png",
+    "/assets/ui/icon_thankiem.png",
+    "/assets/ui/icon_dokiep.png",
+    "/assets/ui/icon_manhlen.png",
+    "/assets/ui/icon_nhanthuong.png",
+    "/assets/ui/icon_phucloi.png",
+    "/assets/ui/icon_shop.png",
+    "/assets/ui/icon_treomay.png",
+    "/assets/ui/icon_tuido.png",
+    "/assets/maps/Map_ThanhVanTran_2D.jpg",
+    "/assets/maps/Map_BambooFrost_2D.jpg",
+    "/assets/maps/Map_CrimsonVolcano_2D.jpg",
+    "/assets/maps/Map_CelestialSanctum_2D.jpg",
+  ].forEach(loadImg);
+
+  function getPortraitUrl(roleId, isFemale) {
+    return `/assets/portraits/Hero_${roleId}_${isFemale ? "Nu" : "Nam"}.png`;
+  }
+
+  // ==================== HAND-PAINTED HERO RENDERER ====================
   function drawChibiHero(ctx, cx, footY, scale, opts) {
     const role = DATA.ROLES.find((r) => r.id === opts.roleId) || DATA.ROLES[0];
-    const robe = opts.robeOverride || role.robe;
-    const robeDark = opts.robeDarkOverride || role.robeDark;
-    const trim = opts.guildColor || role.trim;
-    const hair = opts.isFemale ? (role.id === "LinhTu" ? "#a6e0d0" : "#1b1d2e") : "#161926";
-    const hairHi = opts.isFemale ? (role.id === "LinhTu" ? "#d6fff2" : "#3a4060") : "#323854";
-    const ink = "#0e111a";
-    const skin = "#fce0c5";
-    const skinSh = "#e0b38d";
+    const gStr = opts.isFemale ? "Nu" : "Nam";
+    const facingBack = opts.dir === "up";
+    const spriteUrl = opts.customSprite || `/assets/sprites/Hero_${role.id}_${gStr}_${facingBack ? "back" : "front"}.png`;
+    const img = loadImg(spriteUrl);
 
-    const s = scale;
-    const dir = opts.dir || "down";
     const moving = Boolean(opts.moving) && !opts.meditating;
     const med = Boolean(opts.meditating);
-    const frame = moving ? (Math.floor(opts.animT * 9) % 4) : 0;
-    const bob = med ? Math.sin(opts.animT * 3.5) * 2.2 - 3.5 : (moving ? ((frame === 1 || frame === 3) ? -1.4 : 0) : Math.sin(opts.animT * 2.8) * 0.4);
+    const riding = Boolean(opts.mountId) && !med;
     const atkP = opts.atkProg || 0;
+    const t = opts.animT || 0;
+
+    // Height proportional to original scale (~78px at scale=2.0)
+    const drawH = Math.round(44 * scale);
 
     ctx.save();
     ctx.translate(Math.round(cx), Math.round(footY));
 
-    // Meditation Glowing Bagua Qi Circle beneath floating hero!
+    // 1. Soft Ambient Ground Shadow & Guild/Meditation Bagua Halo
     if (med) {
-      ctx.save();
-      ctx.scale(1, 0.45);
-      ctx.rotate(opts.animT * 1.4);
-      ctx.strokeStyle = "rgba(94, 232, 255, 0.85)";
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(0, 0, 12 * s, 0, Math.PI * 2); ctx.stroke();
-      ctx.strokeStyle = "rgba(255, 212, 94, 0.75)";
-      ctx.setLineDash([4 * s, 3 * s]);
-      ctx.beginPath(); ctx.arc(0, 0, 9 * s, 0, Math.PI * 2); ctx.stroke();
-      ctx.restore();
+      drawMeditationHalo(ctx, 0, -4, 34 * (scale / 2), t, role.color);
     } else {
-      // Soft elliptical pixel ground shadow
-      ctx.fillStyle = "rgba(6, 10, 18, 0.48)";
-      ctx.beginPath(); ctx.ellipse(0, -1 * s, 6.5 * s, 2.4 * s, 0, 0, Math.PI * 2); ctx.fill();
+      const sh = ctx.createRadialGradient(0, -2, 2, 0, -2, 24 * (scale / 2));
+      sh.addColorStop(0, "rgba(0,0,0,0.58)");
+      sh.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = sh;
+      ctx.beginPath(); ctx.ellipse(0, -2, 24 * (scale / 2), 9 * (scale / 2), 0, 0, Math.PI * 2); ctx.fill();
+
       if (opts.guildColor) {
-        ctx.strokeStyle = opts.guildColor; ctx.globalAlpha = 0.65; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.ellipse(0, -1 * s, 8.2 * s, 3.2 * s, 0, 0, Math.PI * 2); ctx.stroke();
-        ctx.globalAlpha = 1;
+        ctx.save();
+        ctx.scale(1, 0.38);
+        ctx.strokeStyle = opts.guildColor;
+        ctx.globalAlpha = 0.72;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(0, -4, 24 * (scale / 2), 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
       }
     }
 
-    const flip = dir === "left";
-    if (flip) ctx.scale(-1, 1);
-    const oy = Math.round(bob * s);
+    // 2. Flying Immortal Sword / Golden Lotus Mount [V]
+    if (riding) {
+      drawFlyingMount(ctx, 0, -4, scale, opts.mountId, opts.dir, t);
+    }
 
-    // Optional Immortal Fiery / Celestial Wings (unlocked on Breakthrough or High Realm!)
+    // 3. Smooth Organic Idle Breathing / Running Stride / Attack Lunge / Hover
+    const bobY = med
+      ? -12 + Math.sin(t * 3.2) * 4.5
+      : (riding ? -16 + Math.sin(t * 4.5) * 3.5 : (moving ? -Math.abs(Math.sin(t * 11)) * 6.5 : Math.sin(t * 2.6) * 1.4));
+    const tilt = atkP > 0 ? Math.sin(atkP * Math.PI) * 0.16 : (moving ? Math.sin(t * 11) * 0.045 : 0);
+    const sx = moving ? 1 + Math.sin(t * 22) * 0.025 : (1 + Math.sin(t * 2.6) * 0.012);
+    const sy = moving ? 1 - Math.sin(t * 22) * 0.025 : (1 - Math.sin(t * 2.6) * 0.012);
+
+    ctx.translate(0, Math.round(bobY));
+    if (opts.dir === "left") ctx.scale(-1, 1);
+    ctx.rotate(tilt);
+    ctx.scale(sx, sy);
+
+    // Subtle Immortal Wing / Realm Aura behind character when realm >= 1
     if (opts.hasWings) {
-      const flap = Math.sin(opts.animT * 6) * 1.5 * s;
-      const wCol = opts.wingColor || "#ff5a36";
-      const wHi = "#ffd45e";
-      p(ctx, -13 * s, -15 * s + oy + flap, 7 * s, 6 * s, ink);
-      p(ctx, -12 * s, -14 * s + oy + flap, 6 * s, 4 * s, wCol);
-      p(ctx, -11 * s, -13 * s + oy + flap, 3 * s, 2 * s, wHi);
-      p(ctx, 6 * s, -15 * s + oy + flap, 7 * s, 6 * s, ink);
-      p(ctx, 6 * s, -14 * s + oy + flap, 6 * s, 4 * s, wCol);
-      p(ctx, 8 * s, -13 * s + oy + flap, 3 * s, 2 * s, wHi);
+      drawImmortalAura(ctx, 0, -drawH * 0.52, drawH * 0.48, role.color, t);
     }
 
-    // 1. Boots / Crossed Legs
-    if (med) {
-      p(ctx, -6 * s, -4 * s + oy, 12 * s, 3.5 * s, ink);
-      p(ctx, -5 * s, -3.5 * s + oy, 10 * s, 2.5 * s, robeDark);
-    } else {
-      const lOff = (frame === 1 ? -1.4 : frame === 3 ? 0.8 : 0) * s;
-      const rOff = (frame === 3 ? -1.4 : frame === 1 ? 0.8 : 0) * s;
-      p(ctx, -4.5 * s + lOff, -3.5 * s, 3.5 * s, 3.5 * s, ink);
-      p(ctx, -3.8 * s + lOff, -3 * s, 2.2 * s, 2.2 * s, "#2b3248");
-      p(ctx, 1 * s + rOff, -3.5 * s, 3.5 * s, 3.5 * s, ink);
-      p(ctx, 1.6 * s + rOff, -3 * s, 2.2 * s, 2.2 * s, "#2b3248");
-    }
+    // 4. Draw Real Hand-Painted Transparent Character Sprite!
+    if (img._ready && img.naturalWidth > 0) {
+      const aspect = img.naturalWidth / img.naturalHeight;
+      const drawW = Math.round(drawH * aspect);
+      ctx.drawImage(img, -drawW * 0.5, -drawH, drawW, drawH);
 
-    // 2. Layered Shaded Xianxia Robe with crisp 1px ink border
-    p(ctx, -6 * s, -13 * s + oy, 12 * s, 10 * s, ink);
-    p(ctx, -5 * s, -12 * s + oy, 10 * s, 8.2 * s, robe);
-    p(ctx, -5 * s, -6.5 * s + oy, 10 * s, 2.7 * s, robeDark); // lower skirt shade
-    p(ctx, -1.8 * s, -12 * s + oy, 3.6 * s, 8.2 * s, trim);   // front sash
-    p(ctx, -5 * s, -8.2 * s + oy, 10 * s, 1.4 * s, trim);     // belt
-    p(ctx, -1.2 * s, -8.4 * s + oy, 2.4 * s, 1.8 * s, "#ffd45e"); // gold jade buckle
-
-    // Sleeves
-    const armSw = moving ? (frame === 1 ? 1.2 : frame === 3 ? -1.2 : 0) * s : 0;
-    p(ctx, -7.5 * s, -12 * s + oy + armSw, 2.5 * s, 5.5 * s, ink);
-    p(ctx, -6.8 * s, -11.3 * s + oy + armSw, 1.8 * s, 4 * s, robe);
-    p(ctx, 5 * s, -12 * s + oy - armSw, 2.5 * s, 5.5 * s, ink);
-    p(ctx, 5 * s, -11.3 * s + oy - armSw, 1.8 * s, 4 * s, robe);
-
-    // 3. Cute HD-2D Chibi Head + Expressive Eyes + Shaded Hair
-    p(ctx, -5.5 * s, -22 * s + oy, 11 * s, 9.5 * s, ink);
-    p(ctx, -4.5 * s, -21 * s + oy, 9 * s, 7.6 * s, skin);
-    p(ctx, -4.5 * s, -14.8 * s + oy, 9 * s, 1.4 * s, skinSh); // chin shadow
-
-    if (dir === "up") {
-      p(ctx, -5 * s, -22 * s + oy, 10 * s, 9 * s, hair);
-      p(ctx, -4 * s, -21 * s + oy, 8 * s, 2 * s, hairHi);
-      if (opts.isFemale) p(ctx, -5.5 * s, -14 * s + oy, 11 * s, 4.5 * s, hair);
-    } else {
-      // Hair fringe & highlight
-      p(ctx, -5.5 * s, -23 * s + oy, 11 * s, 4.2 * s, ink);
-      p(ctx, -4.8 * s, -22.2 * s + oy, 9.6 * s, 3 * s, hair);
-      p(ctx, -3.5 * s, -21.6 * s + oy, 7 * s, 1.1 * s, hairHi);
-      // Side locks
-      const lockLen = opts.isFemale ? 8.5 : 4.2;
-      p(ctx, -5.2 * s, -19.5 * s + oy, 1.8 * s, lockLen * s, hair);
-      p(ctx, 3.4 * s, -19.5 * s + oy, 1.8 * s, lockLen * s, hair);
-      // Shaded Chibi Eyes (white specular dot!)
-      const ex = (dir === "right" || dir === "left") ? 0.9 : 0;
-      p(ctx, (-3 + ex) * s, -17.5 * s + oy, 1.9 * s, 2.3 * s, "#121524");
-      p(ctx, (-2.6 + ex) * s, -17.3 * s + oy, 0.8 * s, 0.8 * s, "#ffffff");
-      p(ctx, (1.1 + ex) * s, -17.5 * s + oy, 1.9 * s, 2.3 * s, "#121524");
-      p(ctx, (1.5 + ex) * s, -17.3 * s + oy, 0.8 * s, 0.8 * s, "#ffffff");
-      // Subtle blush on Female
-      if (opts.isFemale) {
-        p(ctx, (-3.8 + ex) * s, -15.3 * s + oy, 1.4 * s, 0.9 * s, "rgba(255,120,140,0.45)");
-        p(ctx, (2.4 + ex) * s, -15.3 * s + oy, 1.4 * s, 0.9 * s, "rgba(255,120,140,0.45)");
+      if (opts.flash) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = 0.55;
+        ctx.drawImage(img, -drawW * 0.5, -drawH, drawW, drawH);
+        ctx.restore();
       }
-    }
-
-    // Topknot + Daoist Gold Crown / Jade Hairpin
-    p(ctx, -2.5 * s, -25.2 * s + oy, 5 * s, 3 * s, ink);
-    p(ctx, -1.8 * s, -24.5 * s + oy, 3.6 * s, 2 * s, hair);
-    if (opts.isFemale) {
-      p(ctx, -4.6 * s, -23.5 * s + oy, 9.2 * s, 1 * s, "#ffd45e");
-      p(ctx, 4 * s, -23 * s + oy, 1.6 * s, 2.8 * s, "#52e89d");
     } else {
-      p(ctx, -2.2 * s, -24 * s + oy, 4.4 * s, 1.3 * s, "#ffd45e");
+      // Soft glowing silhouette while PNG finishes loading (first ~50ms)
+      ctx.fillStyle = role.color;
+      ctx.globalAlpha = 0.45;
+      ctx.beginPath(); ctx.ellipse(0, -drawH * 0.5, 16, drawH * 0.45, 0, 0, Math.PI * 2); ctx.fill();
     }
 
-    // 4. Shaded Glowing Pixel Weapon (hidden while meditating)
-    if (!med) {
-      ctx.save();
-      const sw = atkP > 0 ? (-1.35 + atkP * 3.1) : (moving ? Math.sin(opts.animT * 9) * 0.14 : -0.1);
-      ctx.translate(6.2 * s, -9.5 * s + oy);
-      ctx.rotate(sw);
-      const wc = opts.weaponColor || role.color;
-      if (role.id === "KiemTu") {
-        p(ctx, -1.3 * s, -12.5 * s, 2.6 * s, 12.5 * s, ink);
-        p(ctx, -0.7 * s, -11.8 * s, 1.4 * s, 11.2 * s, wc);
-        p(ctx, -0.2 * s, -11 * s, 0.6 * s, 9 * s, "#ffffff");
-        p(ctx, -2.8 * s, -1.2 * s, 5.6 * s, 1.6 * s, "#ffd45e");
-        p(ctx, -0.8 * s, 0.4 * s, 1.6 * s, 2.6 * s, "#6b3f1d");
-      } else if (role.id === "DaoTu") {
-        p(ctx, -1.5 * s, -12 * s, 4.2 * s, 11.5 * s, ink);
-        p(ctx, -0.8 * s, -11.2 * s, 2.8 * s, 10 * s, wc);
-        p(ctx, 1.2 * s, -10.5 * s, 1 * s, 8.5 * s, "#ffe5e5");
-        p(ctx, -2.4 * s, -1 * s, 5.2 * s, 1.6 * s, "#ffd45e");
-      } else if (role.id === "PhapTu") {
-        p(ctx, -1.2 * s, -12 * s, 2.4 * s, 15 * s, ink);
-        p(ctx, -0.6 * s, -11.2 * s, 1.2 * s, 13.6 * s, "#8a562c");
-        p(ctx, -3 * s, -15.5 * s, 6 * s, 4.8 * s, ink);
-        p(ctx, -2.2 * s, -14.8 * s, 4.4 * s, 3.4 * s, wc);
-        p(ctx, -1 * s, -13.8 * s, 2 * s, 1.6 * s, "#ffffff");
-      } else if (role.id === "TheTu") {
-        p(ctx, -2.5 * s, -3.5 * s, 5.2 * s, 5.2 * s, ink);
-        p(ctx, -1.8 * s, -2.8 * s, 3.8 * s, 3.8 * s, "#ffd45e");
-        p(ctx, -1 * s, -2 * s, 2.2 * s, 2.2 * s, wc);
-      } else {
-        p(ctx, -1.1 * s, -11.5 * s, 2.2 * s, 14 * s, ink);
-        p(ctx, -0.5 * s, -11 * s, 1 * s, 13 * s, "#634424");
-        p(ctx, -2.8 * s, -13 * s, 5.6 * s, 5.6 * s, ink);
-        p(ctx, -2 * s, -12.2 * s, 4 * s, 4 * s, "#52e89d");
-        p(ctx, -1 * s, -11.2 * s, 2 * s, 2 * s, "#ffffff");
-      }
-      ctx.restore();
-    }
-
-    if (opts.flash) {
-      ctx.globalCompositeOperation = "source-atop";
-      p(ctx, -15 * s, -28 * s, 30 * s, 34 * s, "rgba(255,80,80,0.58)");
-    }
     ctx.restore();
   }
 
-  // Draw Training Dummy (Mộc Nhân - Thái Cực / Luyện Chiêu) — exact Thanh Vân Ký touch!
+  function drawMeditationHalo(ctx, x, y, r, t, color) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.globalCompositeOperation = "lighter";
+    const g = ctx.createRadialGradient(0, 0, 4, 0, 0, r * 1.45);
+    g.addColorStop(0, "rgba(94, 232, 255, 0.52)");
+    g.addColorStop(0.6, "rgba(245, 200, 96, 0.22)");
+    g.addColorStop(1, "rgba(94, 232, 255, 0)");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.ellipse(0, 0, r * 1.45, r * 0.62, 0, 0, Math.PI * 2); ctx.fill();
+
+    ctx.scale(1, 0.42);
+    ctx.rotate(t * 1.25);
+    ctx.strokeStyle = color || "#5ee8ff";
+    ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = "#ffd45e";
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([7, 5]);
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawImmortalAura(ctx, x, y, r, color, t) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.globalCompositeOperation = "lighter";
+    const g = ctx.createRadialGradient(0, 0, 2, 0, 0, r);
+    g.addColorStop(0, "rgba(255, 224, 130, 0.28)");
+    g.addColorStop(0.55, "rgba(94, 232, 255, 0.14)");
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+
+    // Rotating sacred celestial halo behind head
+    ctx.rotate(t * 0.55);
+    ctx.strokeStyle = "rgba(255, 222, 132, 0.42)";
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath(); ctx.arc(0, -r * 0.22, r * 0.56, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+
+  // ==================== HAND-PAINTED MỘC NHÂN TRAINING DUMMY ====================
   function drawMocNhan(ctx, x, y, flashT) {
     ctx.save();
     ctx.translate(Math.round(x), Math.round(y));
-    const wobble = flashT > 0 ? Math.sin(flashT * 80) * 5 : 0;
-    // Stone base pedestal
-    p(ctx, -18, -6, 36, 12, "#1c2230");
-    p(ctx, -15, -4, 30, 8, "#6e7a8f");
-    p(ctx, -12, -2, 24, 4, "#8e9bb3");
-    // Wooden dummy body
-    ctx.translate(wobble, 0);
-    p(ctx, -4, -22, 8, 20, "#4a2c17");
-    p(ctx, -11, -46, 22, 26, "#1a110a");
-    p(ctx, -9, -44, 18, 22, "#a36836");
-    p(ctx, -7, -42, 14, 18, "#bf8048");
-    // Arms
-    p(ctx, -18, -38, 8, 6, "#8c5528");
-    p(ctx, 10, -38, 8, 6, "#8c5528");
-    // Head
-    p(ctx, -8, -60, 16, 15, "#1a110a");
-    p(ctx, -6, -58, 12, 11, "#c78b52");
-    p(ctx, -3, -53, 6, 3, "#6b3b18");
+    const wobble = flashT > 0 ? Math.sin(flashT * 75) * 0.12 : 0;
+
+    // Ground shadow
+    const sh = ctx.createRadialGradient(0, 0, 2, 0, 0, 28);
+    sh.addColorStop(0, "rgba(0,0,0,0.62)"); sh.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = sh; ctx.beginPath(); ctx.ellipse(0, 0, 28, 10, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Carved octagonal stone pedestal
+    const stoneG = ctx.createLinearGradient(-20, -10, 20, 6);
+    stoneG.addColorStop(0, "#7a8699"); stoneG.addColorStop(0.5, "#515b6e"); stoneG.addColorStop(1, "#2c3342");
+    ctx.fillStyle = stoneG;
+    ctx.beginPath(); ctx.ellipse(0, -2, 20, 8, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#b7c4d9"; ctx.lineWidth = 1.2; ctx.stroke();
+
+    ctx.rotate(wobble);
+
+    // Rich shaded wooden trunk & torso (painterly gradient, not flat rects)
+    const woodG = ctx.createLinearGradient(-12, -52, 12, -12);
+    woodG.addColorStop(0, "#d49b63"); woodG.addColorStop(0.55, "#9c6231"); woodG.addColorStop(1, "#593317");
+    ctx.fillStyle = "#4d2b13";
+    ctx.fillRect(-4, -22, 8, 20);
+
+    // Wooden training arms
+    ctx.strokeStyle = "#7a4922"; ctx.lineWidth = 6; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(-18, -36); ctx.lineTo(18, -38); ctx.stroke();
+    ctx.strokeStyle = "#c98f55"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(-17, -37); ctx.lineTo(17, -39); ctx.stroke();
+
+    // Torso cylinder
+    ctx.fillStyle = woodG;
+    ctx.beginPath(); ctx.roundRect(-11, -50, 22, 30, 6); ctx.fill();
+    ctx.strokeStyle = "#2b1609"; ctx.lineWidth = 1.5; ctx.stroke();
+
+    // Straw rope bindings around chest
+    ctx.strokeStyle = "#e8c487"; ctx.lineWidth = 2;
+    for (let ry = -42; ry <= -30; ry += 4) {
+      ctx.beginPath(); ctx.moveTo(-10, ry); ctx.lineTo(10, ry + 1.5); ctx.stroke();
+    }
+
+    // Carved round wooden head + Taiji mark
+    const headG = ctx.createRadialGradient(-3, -61, 2, 0, -58, 11);
+    headG.addColorStop(0, "#e6b47e"); headG.addColorStop(1, "#7d4920");
+    ctx.fillStyle = headG;
+    ctx.beginPath(); ctx.arc(0, -58, 10, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#2b1609"; ctx.lineWidth = 1.5; ctx.stroke();
+
+    // Golden hit flash bloom!
     if (flashT > 0) {
-      ctx.globalCompositeOperation = "source-atop";
-      p(ctx, -24, -64, 48, 74, "rgba(255,235,140,0.55)");
+      ctx.globalCompositeOperation = "lighter";
+      const fg = ctx.createRadialGradient(0, -38, 2, 0, -38, 32);
+      fg.addColorStop(0, "rgba(255, 232, 130, 0.72)");
+      fg.addColorStop(1, "rgba(255, 160, 40, 0)");
+      ctx.fillStyle = fg;
+      ctx.beginPath(); ctx.arc(0, -38, 32, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
   }
 
-  // Draw Ornate Glowing Purple-Gold Bagua Teleport Circle (Truyền Tống Trận [M]!)
+  // ==================== LUMINOUS BAGUA TELEPORT CIRCLE ====================
   function drawTeleportCircle(ctx, cx, cy, t) {
     ctx.save();
     ctx.translate(Math.round(cx), Math.round(cy));
-    const g = ctx.createRadialGradient(0, 0, 10, 0, 0, 112);
-    g.addColorStop(0, "rgba(182, 112, 255, 0.52)");
-    g.addColorStop(0.65, "rgba(118, 72, 212, 0.28)");
-    g.addColorStop(1, "rgba(118, 72, 212, 0)");
+    ctx.globalCompositeOperation = "lighter";
+    const g = ctx.createRadialGradient(0, 0, 12, 0, 0, 122);
+    g.addColorStop(0, "rgba(186, 124, 255, 0.42)");
+    g.addColorStop(0.55, "rgba(94, 224, 255, 0.22)");
+    g.addColorStop(1, "rgba(94, 224, 255, 0)");
     ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(0, 0, 112, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 0, 122, 0, Math.PI * 2); ctx.fill();
 
-    ctx.rotate(t * 0.35);
-    ctx.strokeStyle = "rgba(232, 178, 255, 0.85)";
-    ctx.lineWidth = 3;
+    ctx.scale(1, 0.56);
+    ctx.rotate(t * 0.38);
+    ctx.strokeStyle = "rgba(232, 184, 255, 0.85)";
+    ctx.lineWidth = 2.6;
     ctx.beginPath(); ctx.arc(0, 0, 96, 0, Math.PI * 2); ctx.stroke();
-    ctx.strokeStyle = "rgba(255, 212, 110, 0.72)";
+    ctx.strokeStyle = "rgba(255, 218, 122, 0.78)";
     ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(0, 0, 74, 0, Math.PI * 2); ctx.stroke();
 
-    // 8 Bagua trigrams around ring
     for (let i = 0; i < 8; i++) {
       ctx.save();
       ctx.rotate((i / 8) * Math.PI * 2);
-      ctx.fillStyle = "rgba(255, 224, 145, 0.85)";
+      ctx.fillStyle = "rgba(255, 230, 155, 0.9)";
       ctx.fillRect(-10, -88, 20, 3);
       ctx.fillRect(-10, -83, i % 2 === 0 ? 20 : 8, 3);
       if (i % 2 !== 0) ctx.fillRect(2, -83, 8, 3);
       ctx.restore();
     }
-    // Inner rotating rune square
     ctx.rotate(-t * 0.75);
-    ctx.strokeStyle = "rgba(130, 232, 255, 0.78)";
-    ctx.strokeRect(-32, -32, 64, 64);
+    ctx.strokeStyle = "rgba(120, 238, 255, 0.85)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-34, -34, 68, 68);
     ctx.rotate(Math.PI / 4);
-    ctx.strokeRect(-32, -32, 64, 64);
+    ctx.strokeRect(-34, -34, 68, 68);
     ctx.restore();
   }
 
-  // Draw Carved Jade Dragon Pillar (Long Trụ)
-  function drawDragonPillar(ctx, x, y) {
-    ctx.save();
-    ctx.translate(Math.round(x), Math.round(y));
-    p(ctx, -14, -4, 28, 10, "rgba(0,0,0,0.42)");
-    p(ctx, -13, -12, 26, 14, "#59657a");
-    p(ctx, -10, -10, 20, 10, "#8392ab");
-    p(ctx, -8, -68, 16, 58, "#182433");
-    p(ctx, -6, -66, 12, 54, "#8fd6e8"); // jade pillar shaft
-    p(ctx, -3, -64, 4, 50, "#d1f6ff");  // specular highlight
-    // Coiled golden pixel dragon bands
-    p(ctx, -10, -52, 20, 6, "#d99d2b"); p(ctx, -8, -50, 16, 3, "#ffe485");
-    p(ctx, -10, -34, 20, 6, "#d99d2b"); p(ctx, -8, -32, 16, 3, "#ffe485");
-    p(ctx, -10, -18, 20, 6, "#d99d2b");
-    p(ctx, -6, -74, 12, 8, "#5ee8ff"); // glowing spirit orb on top
-    ctx.restore();
-  }
-
-  // Draw Hanging Red Silk Lantern on Wooden Post
-  function drawHangingLantern(ctx, x, y, t) {
-    ctx.save();
-    ctx.translate(Math.round(x), Math.round(y));
-    const sway = Math.sin(t * 2.5 + x * 0.02) * 2;
-    const rad = 52 + Math.sin(t * 3 + y) * 5;
-    const g = ctx.createRadialGradient(12, -38, 2, 12, -38, rad);
-    g.addColorStop(0, "rgba(255, 118, 64, 0.36)");
-    g.addColorStop(1, "rgba(255, 118, 64, 0)");
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(12, -38, rad, 0, Math.PI * 2); ctx.fill();
-
-    p(ctx, -6, -3, 12, 6, "rgba(0,0,0,0.4)");
-    p(ctx, -3, -64, 6, 64, "#3b2217"); // dark wood post
-    p(ctx, -3, -64, 22, 5, "#543122"); // crossbeam
-    p(ctx, 12 + sway, -59, 2, 7, "#ffd45e"); // string
-    p(ctx, 4 + sway, -52, 16, 18, "#8c141c"); // crimson lantern
-    p(ctx, 6 + sway, -50, 12, 14, "#e6323c");
-    p(ctx, 9 + sway, -48, 6, 10, "#ffaa5c"); // warm glow core
-    p(ctx, 6 + sway, -53, 12, 2, "#ffd45e");
-    p(ctx, 6 + sway, -34, 12, 2, "#ffd45e");
-    p(ctx, 11 + sway, -32, 2, 7, "#ff4d5a"); // tassel
-    ctx.restore();
-  }
-
-  // Draw Carved Stone Courtyard Lantern (Đèn Đá Cổ)
-  function drawStoneLantern(ctx, x, y, t) {
-    ctx.save();
-    ctx.translate(Math.round(x), Math.round(y));
-    const g = ctx.createRadialGradient(0, -28, 2, 0, -28, 42);
-    g.addColorStop(0, "rgba(255, 224, 130, 0.38)");
-    g.addColorStop(1, "rgba(255, 224, 130, 0)");
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, -28, 42, 0, Math.PI * 2); ctx.fill();
-    p(ctx, -10, -4, 20, 7, "rgba(0,0,0,0.4)");
-    p(ctx, -9, -12, 18, 12, "#737e91");
-    p(ctx, -6, -36, 12, 26, "#8c98ad");
-    p(ctx, -4, -32, 8, 12, "#ffdf78"); // lit paper window
-    p(ctx, -11, -42, 22, 7, "#525d70"); // stone cap roof
-    p(ctx, -6, -46, 12, 5, "#7c889e");
-    ctx.restore();
-  }
-
-  // Draw Ornate Multi-Tiered Green-Tile Xianxia Pagoda (Vạn Bảo Các!)
-  function drawPagoda(ctx, x, y, label) {
-    ctx.save();
-    ctx.translate(Math.round(x), Math.round(y));
-    p(ctx, -64, -8, 128, 22, "rgba(0,0,0,0.45)");
-    // Base stone plinth
-    p(ctx, -56, -24, 112, 24, "#667185");
-    p(ctx, -50, -20, 100, 16, "#8c98ad");
-    // Ground floor crimson timber walls
-    p(ctx, -46, -64, 92, 42, "#592226");
-    p(ctx, -42, -60, 84, 36, "#782f34");
-    p(ctx, -12, -52, 24, 28, "#2b1214"); // grand doorway
-    p(ctx, -10, -50, 20, 26, "#ffbe59"); // warm lit interior
-    // Tier 1 curved teal-jade tiled roof
-    p(ctx, -62, -78, 124, 18, "#164d47");
-    p(ctx, -56, -84, 112, 10, "#267d72");
-    p(ctx, -60, -64, 120, 4, "#e6b84c"); // gold eaves trim
-    // Upper pavilion + Tier 2 roof
-    p(ctx, -34, -106, 68, 24, "#6e2a2f");
-    p(ctx, -10, -102, 20, 16, "#ffd470");
-    p(ctx, -48, -120, 96, 16, "#164d47");
-    p(ctx, -38, -128, 76, 10, "#2e9688");
-    p(ctx, -44, -106, 88, 3, "#e6b84c");
-    p(ctx, -5, -138, 10, 12, "#ffd45e"); // golden spire
-    // Name plaque
-    p(ctx, -38, -74, 76, 16, "#1c1209");
-    ctx.strokeStyle = "#f0be4d"; ctx.lineWidth = 1.5; ctx.strokeRect(-38, -74, 76, 16);
-    ctx.font = "800 10.5px 'Segoe UI', sans-serif"; ctx.textAlign = "center";
-    ctx.fillStyle = "#ffeb99"; ctx.fillText(label, 0, -62);
-    ctx.restore();
-  }
-
-  // Draw Shaded HD-2D Monsters & Bosses
+  // ==================== HAND-PAINTED MONSTERS & BOSSES ====================
   function drawMonster(ctx, cx, footY, scale, m, t) {
     if (m.isPkRival) {
       drawChibiHero(ctx, cx, footY, scale * (m.isBoss ? 1.15 : 1), {
@@ -358,134 +308,249 @@ window.TVK_ART = (() => {
       });
       return;
     }
-    const s = scale * (m.isBoss ? 1.65 : 1.0);
-    const hop = m.moving ? Math.abs(Math.sin(t * 9 + m.phase)) * 3 * s : Math.sin(t * 3 + m.phase) * 1 * s;
-    const ink = "#0e111a";
+
+    const isWorldBoss = m.kind === "void" && m.isBoss;
+    let url = "/assets/sprites/Mob_MaThuTrucLam_front.png";
+    if (isWorldBoss) url = "/assets/portraits/WorldBoss_CoLongHonNguyen.png";
+    else if (m.isBoss) url = "/assets/sprites/Boss_ThuLinhHuyenThien_front.png";
+    else if (m.kind === "ice" || m.kind === "fire" || m.kind === "void") url = "/assets/sprites/Mob_TuSiHuyetAn_front.png";
+
+    const img = loadImg(url);
+    const drawH = Math.round((m.isBoss ? 68 : 44) * scale);
+    const hop = m.moving ? Math.abs(Math.sin(t * 9 + m.phase)) * 6 : Math.sin(t * 2.8 + m.phase) * 2;
+
     ctx.save();
     ctx.translate(Math.round(cx), Math.round(footY));
 
-    ctx.fillStyle = "rgba(0,0,0,0.48)";
-    ctx.beginPath(); ctx.ellipse(0, -1 * s, 7.5 * s, 2.8 * s, 0, 0, Math.PI * 2); ctx.fill();
-    if (m.isBoss) {
-      ctx.strokeStyle = "rgba(255, 68, 82, 0.85)"; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.ellipse(0, -1 * s, 11 * s, 4.2 * s, 0, 0, Math.PI * 2); ctx.stroke();
-    }
-    if (m.flipX) ctx.scale(-1, 1);
-    const y = -Math.round(hop);
-    const k = m.kind || "slime";
+    // Soft ground shadow + Boss crimson magic ring
+    const sh = ctx.createRadialGradient(0, -2, 2, 0, -2, m.isBoss ? 44 : 26);
+    sh.addColorStop(0, "rgba(0,0,0,0.62)"); sh.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = sh; ctx.beginPath(); ctx.ellipse(0, -2, m.isBoss ? 44 : 26, m.isBoss ? 15 : 10, 0, 0, Math.PI * 2); ctx.fill();
 
-    if (k === "slime") {
-      p(ctx, -7 * s, -10 * s + y, 14 * s, 10 * s, ink);
-      p(ctx, -6 * s, -9 * s + y, 12 * s, 8 * s, "#3bd48a");
-      p(ctx, -4 * s, -8 * s + y, 8 * s, 3 * s, "#8cffc8");
-      p(ctx, -3 * s, -6 * s + y, 1.8 * s, 2 * s, ink);
-      p(ctx, 1.5 * s, -6 * s + y, 1.8 * s, 2 * s, ink);
-    } else if (k === "wolf" || k === "fox") {
-      const body = k === "fox" ? "#d9557a" : "#5d6d8a";
-      const hi = k === "fox" ? "#ffccd9" : "#9fb2d4";
-      p(ctx, -8 * s, -11 * s + y, 16 * s, 8 * s, ink);
-      p(ctx, -7 * s, -10 * s + y, 14 * s, 6 * s, body);
-      p(ctx, -5 * s, -6 * s + y, 10 * s, 2 * s, hi);
-      p(ctx, 4 * s, -14 * s + y, 7 * s, 7 * s, ink);
-      p(ctx, 5 * s, -13 * s + y, 5 * s, 5 * s, body);
-      p(ctx, 7.5 * s, -11.5 * s + y, 1.6 * s, 1.6 * s, "#ff4d5a");
-      const leg = m.moving ? Math.sin(t * 10 + m.phase) * 2 * s : 0;
-      p(ctx, -6 * s + leg, -3 * s + y, 2.5 * s, 3 * s, ink);
-      p(ctx, 3 * s - leg, -3 * s + y, 2.5 * s, 3 * s, ink);
-    } else if (k === "ice") {
-      p(ctx, -7 * s, -17 * s + y, 14 * s, 15 * s, ink);
-      p(ctx, -6 * s, -16 * s + y, 12 * s, 13 * s, "#52c7f0");
-      p(ctx, -4 * s, -19 * s + y, 8 * s, 5 * s, "#c7f5ff");
-      p(ctx, -3 * s, -13 * s + y, 2 * s, 2 * s, "#0b243b");
-      p(ctx, 1.5 * s, -13 * s + y, 2 * s, 2 * s, "#0b243b");
-    } else if (k === "fire") {
-      p(ctx, -7 * s, -16 * s + y, 14 * s, 14 * s, ink);
-      p(ctx, -6 * s, -15 * s + y, 12 * s, 12 * s, "#c42e23");
-      p(ctx, -4 * s, -19 * s + y, 8 * s, 5 * s, "#ff8c2b");
-      p(ctx, -3 * s, -12 * s + y, 2 * s, 2 * s, "#fff078");
-      p(ctx, 1.5 * s, -12 * s + y, 2 * s, 2 * s, "#fff078");
-    } else {
-      p(ctx, -8 * s, -19 * s + y, 16 * s, 17 * s, ink);
-      p(ctx, -7 * s, -18 * s + y, 14 * s, 15 * s, "#4b2478");
-      p(ctx, -10 * s, -16 * s + y, 3 * s, 10 * s, "#ffd45e");
-      p(ctx, 7 * s, -16 * s + y, 3 * s, 10 * s, "#ffd45e");
-      p(ctx, -3 * s, -15 * s + y, 2 * s, 2 * s, "#ff4d6d");
-      p(ctx, 1.5 * s, -15 * s + y, 2 * s, 2 * s, "#ff4d6d");
+    if (m.isBoss) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.scale(1, 0.42);
+      ctx.rotate(t * 0.9);
+      ctx.strokeStyle = isWorldBoss ? "#c487ff" : "#ff4d5a";
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, 44, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([8, 6]);
+      ctx.strokeStyle = "#ffd45e";
+      ctx.beginPath(); ctx.arc(0, 0, 32, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
     }
-    if (m.flashT > 0) {
-      ctx.globalCompositeOperation = "source-atop";
-      p(ctx, -14 * s, -24 * s, 28 * s, 28 * s, "rgba(255,255,255,0.62)");
+
+    ctx.translate(0, -Math.round(hop));
+    if (m.flipX) ctx.scale(-1, 1);
+
+    if (img._ready && img.naturalWidth > 0) {
+      if (isWorldBoss) {
+        // Render World Boss Cổ Long portrait in a luminous mystic circular medallion aura!
+        const rad = drawH * 0.46;
+        ctx.save();
+        ctx.beginPath(); ctx.arc(0, -rad - 4, rad, 0, Math.PI * 2); ctx.clip();
+        ctx.drawImage(img, -rad, -rad * 2 - 4, rad * 2, rad * 2);
+        ctx.restore();
+        ctx.strokeStyle = "#ffd45e"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(0, -rad - 4, rad, 0, Math.PI * 2); ctx.stroke();
+      } else {
+        const aspect = img.naturalWidth / img.naturalHeight;
+        const drawW = Math.round(drawH * aspect);
+        ctx.drawImage(img, -drawW * 0.5, -drawH, drawW, drawH);
+      }
+
+      if (m.flashT > 0) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = 0.65;
+        const aspect = img.naturalWidth / img.naturalHeight;
+        const drawW = Math.round(drawH * aspect);
+        if (!isWorldBoss) ctx.drawImage(img, -drawW * 0.5, -drawH, drawW, drawH);
+        ctx.restore();
+      }
     }
     ctx.restore();
   }
 
-  // Crisp 16x16 Skill & Gear Icons for Hotbar, Skills (K) & Inventory (C+B)
-  function drawIcon(canvas, name, accent = "#5ee8ff") {
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    const w = canvas.width, h = canvas.height, u = w / 16;
-    ctx.clearRect(0, 0, w, h);
+  // ==================== REAL PAINTED FLYING SWORD MOUNT [V] ====================
+  function drawFlyingMount(ctx, ox, oy, s, mountId, dir, t) {
+    const swordImg = loadImg("/assets/ui/icon_thankiem.png");
+    ctx.save();
+    ctx.translate(ox, oy + Math.sin(t * 4.5) * 3);
+    ctx.globalCompositeOperation = "lighter";
+    const col = mountId === "flame" ? "rgba(255, 85, 96, 0.45)" : (mountId === "lotus" ? "rgba(255, 212, 94, 0.48)" : "rgba(94, 232, 255, 0.45)");
+    const g = ctx.createRadialGradient(0, 0, 4, 0, 0, 38 * (s / 2));
+    g.addColorStop(0, col); g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 2, 42 * (s / 2), 14 * (s / 2), 0, 0, Math.PI * 2); ctx.fill();
+    ctx.globalCompositeOperation = "source-over";
 
-    if (name === "sword" || name === "basic") {
-      for (let i = 0; i < 9; i++) p(ctx, (12 - i) * u, (2 + i) * u, 2 * u, 2 * u, i < 3 ? "#ffffff" : accent);
-      p(ctx, 3 * u, 9 * u, 5 * u, 1.8 * u, "#ffd45e");
-      p(ctx, 2 * u, 12 * u, 2.4 * u, 2.4 * u, "#784924");
-    } else if (name === "rainSword") {
-      p(ctx, 3 * u, 2 * u, 2 * u, 9 * u, "#ffd45e"); p(ctx, 7 * u, 4 * u, 2 * u, 10 * u, accent); p(ctx, 11 * u, 1 * u, 2 * u, 9 * u, "#fff3b8");
-    } else if (name === "pierce") {
-      for (let i = 0; i < 10; i++) p(ctx, (2 + i) * u, (12 - i) * u, 3 * u, 2 * u, i > 5 ? "#ffffff" : accent);
-    } else if (name === "slashWave") {
-      ctx.strokeStyle = accent; ctx.lineWidth = 3 * u;
-      ctx.beginPath(); ctx.arc(8 * u, 8 * u, 5.5 * u, -2.2, 0.7); ctx.stroke();
-      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.4 * u;
-      ctx.beginPath(); ctx.arc(8 * u, 8 * u, 4.5 * u, -2.0, 0.5); ctx.stroke();
-    } else if (name === "orbit") {
-      ctx.strokeStyle = "#ffd45e"; ctx.lineWidth = 1.8 * u;
-      ctx.beginPath(); ctx.arc(8 * u, 8 * u, 5 * u, 0, Math.PI * 2); ctx.stroke();
-      for (let i = 0; i < 6; i++) {
-        const a = (i / 6) * Math.PI * 2;
-        p(ctx, (7.2 + Math.cos(a) * 5) * u, (7.2 + Math.sin(a) * 5) * u, 2 * u, 2 * u, accent);
+    if (mountId === "lotus") {
+      ctx.scale(1, 0.46);
+      ctx.rotate(t * 0.8);
+      for (let i = 0; i < 8; i++) {
+        ctx.rotate(Math.PI / 4);
+        ctx.fillStyle = i % 2 ? "#ffd45e" : "#ffefaa";
+        ctx.beginPath(); ctx.ellipse(18, 0, 14, 7, 0, 0, Math.PI * 2); ctx.fill();
       }
-    } else if (name === "thunder") {
-      p(ctx, 8 * u, 1 * u, 3 * u, 5 * u, "#ffffff");
-      p(ctx, 5 * u, 5 * u, 6 * u, 3 * u, "#c49bff");
-      p(ctx, 6 * u, 8 * u, 3 * u, 6 * u, "#5ee8ff");
-    } else if (name === "ultimate") {
-      p(ctx, 2 * u, 2 * u, 12 * u, 12 * u, "rgba(85,42,155,0.65)");
-      for (let i = 0; i < 5; i++) p(ctx, (2 + i * 2.5) * u, 2 * u, 1.8 * u, 11 * u, i % 2 === 0 ? "#ffd45e" : accent);
-    } else if (name === "talisman") {
-      p(ctx, 4 * u, 2 * u, 8 * u, 12 * u, "#ffd45e");
-      p(ctx, 6 * u, 4 * u, 4 * u, 2 * u, "#d92b38");
-      p(ctx, 7 * u, 6 * u, 2 * u, 6 * u, "#d92b38");
-    } else if (name === "meditate") {
-      ctx.strokeStyle = "#5ee8ff"; ctx.lineWidth = 1.6 * u;
-      ctx.beginPath(); ctx.arc(8 * u, 8 * u, 5.5 * u, 0, Math.PI * 2); ctx.stroke();
-      p(ctx, 6.5 * u, 4 * u, 3 * u, 3 * u, "#ffd45e");
-      p(ctx, 4.5 * u, 8 * u, 7 * u, 4 * u, "#52e89d");
-    } else if (name === "hpPot") {
-      p(ctx, 6 * u, 2 * u, 4 * u, 3 * u, "#d9b37c"); p(ctx, 4 * u, 5 * u, 8 * u, 9 * u, "#e63242"); p(ctx, 5 * u, 6 * u, 2 * u, 4 * u, "#ff9aa3");
-    } else if (name === "mpPot") {
-      p(ctx, 6 * u, 2 * u, 4 * u, 3 * u, "#d9b37c"); p(ctx, 4 * u, 5 * u, 8 * u, 9 * u, "#2e8bf5"); p(ctx, 5 * u, 6 * u, 2 * u, 4 * u, "#a8e6ff");
-    } else if (name === "armor") {
-      p(ctx, 4 * u, 3 * u, 8 * u, 10 * u, accent); p(ctx, 2 * u, 4 * u, 3 * u, 5 * u, accent); p(ctx, 11 * u, 4 * u, 3 * u, 5 * u, accent); p(ctx, 4 * u, 9 * u, 8 * u, 1.5 * u, "#ffd45e");
-    } else if (name === "helm") {
-      p(ctx, 4 * u, 5 * u, 8 * u, 7 * u, accent); p(ctx, 6 * u, 3 * u, 4 * u, 3 * u, "#ffd45e");
-    } else if (name === "pendant") {
-      p(ctx, 7 * u, 2 * u, 2 * u, 4 * u, "#ffd45e"); p(ctx, 4 * u, 5 * u, 8 * u, 8 * u, "#52e89d"); p(ctx, 6 * u, 7 * u, 4 * u, 4 * u, "#0e1524");
-    } else if (name === "relic") {
-      p(ctx, 4 * u, 4 * u, 8 * u, 8 * u, accent); p(ctx, 6 * u, 2 * u, 4 * u, 12 * u, accent); p(ctx, 6 * u, 6 * u, 4 * u, 4 * u, "#fff6c2");
-    } else if (name === "ring") {
-      p(ctx, 4 * u, 5 * u, 8 * u, 8 * u, "#ffd45e"); p(ctx, 6 * u, 7 * u, 4 * u, 4 * u, "#0e1524"); p(ctx, 6 * u, 3 * u, 4 * u, 3 * u, accent);
-    } else if (name === "lotus") {
-      p(ctx, 6 * u, 3 * u, 4 * u, 10 * u, "#ffd45e"); p(ctx, 3 * u, 6 * u, 10 * u, 6 * u, "#f0a52b"); p(ctx, 6 * u, 6 * u, 4 * u, 4 * u, "#fff8cf");
-    } else if (name === "auto") {
-      for (let i = 0; i < 10; i++) { p(ctx, (3 + i) * u, (3 + i) * u, 2 * u, 2 * u, "#ffd45e"); p(ctx, (12 - i) * u, (3 + i) * u, 2 * u, 2 * u, "#52e89d"); }
-    } else if (name === "bag") {
-      p(ctx, 4 * u, 5 * u, 8 * u, 9 * u, "#b82d38"); p(ctx, 5 * u, 3 * u, 6 * u, 3 * u, "#ffd45e"); p(ctx, 6 * u, 8 * u, 4 * u, 4 * u, "#52e89d");
-    } else if (name === "dash") {
-      p(ctx, 2 * u, 5 * u, 11 * u, 2 * u, "#5ee8ff"); p(ctx, 4 * u, 8 * u, 10 * u, 2 * u, "#b8f6ff"); p(ctx, 2 * u, 11 * u, 8 * u, 2 * u, "#5ee8ff");
+    } else if (swordImg._ready) {
+      if (dir === "left") ctx.scale(-1, 1);
+      ctx.rotate(Math.PI / 2);
+      ctx.drawImage(swordImg, -20, -48, 40, 96);
     }
+    ctx.restore();
   }
 
-  return { drawChibiHero, drawMocNhan, drawTeleportCircle, drawDragonPillar, drawHangingLantern, drawStoneLantern, drawPagoda, drawMonster, drawIcon };
+  // ==================== REAL SPIRIT PET COMPANION ====================
+  function drawSpiritPet(ctx, x, y, petId, t) {
+    const bob = Math.sin(t * 4.6) * 5;
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y + bob));
+    ctx.globalCompositeOperation = "lighter";
+    const col = petId === "dragon" ? "#5ee8ff" : (petId === "phoenix" ? "#ff8c3b" : "#ff94c2");
+    const g = ctx.createRadialGradient(0, -8, 2, 0, -8, 22);
+    g.addColorStop(0, col); g.addColorStop(0.5, "rgba(255,255,255,0.22)"); g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, -8, 22, 0, Math.PI * 2); ctx.fill();
+
+    // Orbiting spirit wisps
+    ctx.strokeStyle = col; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(0, -8, 12, t * 3, t * 3 + Math.PI * 1.3); ctx.stroke();
+    ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(0, -8, 6.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, -8, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  // ==================== REAL SWORD SPRITE FOR VFX (MƯA KIẾM / LỤC KIẾM) ====================
+  function drawSwordVfx(ctx, x, y, angle, size = 34) {
+    const img = loadImg("/assets/ui/icon_thankiem.png");
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.globalCompositeOperation = "lighter";
+    if (img._ready) {
+      ctx.drawImage(img, -size * 0.45, -size * 0.75, size * 0.9, size * 1.5);
+    } else {
+      ctx.fillStyle = "#5ee8ff"; ctx.fillRect(-2, -size * 0.5, 4, size);
+    }
+    ctx.restore();
+  }
+
+  // ==================== DUNGEON PORTAL & BIOME WEATHER ====================
+  function drawDungeonPortal(ctx, x, y, t) {
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    ctx.globalCompositeOperation = "lighter";
+    const g = ctx.createRadialGradient(0, -24, 4, 0, -24, 48);
+    g.addColorStop(0, "rgba(255, 220, 120, 0.85)");
+    g.addColorStop(0.5, "rgba(235, 58, 92, 0.58)");
+    g.addColorStop(1, "rgba(180, 30, 80, 0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, -24, 48, 0, Math.PI * 2); ctx.fill();
+
+    ctx.save();
+    ctx.translate(0, -24);
+    ctx.rotate(t * 2.2);
+    ctx.strokeStyle = "#ffd45e"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 1.45); ctx.stroke();
+    ctx.rotate(-t * 4.0);
+    ctx.strokeStyle = "#ff667a"; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 1.5); ctx.stroke();
+    ctx.restore();
+
+    ctx.globalCompositeOperation = "source-over";
+    ctx.font = "800 11.5px 'Segoe UI', sans-serif"; ctx.textAlign = "center";
+    ctx.fillStyle = "rgba(0,0,0,0.85)"; ctx.fillText("Cổng Bí Cảnh [F]", 1, -56);
+    ctx.fillStyle = "#ffdf80"; ctx.fillText("Cổng Bí Cảnh [F]", 0, -57);
+    ctx.restore();
+  }
+
+  function drawWeatherOverlay(ctx, w, h, biomeId, t) {
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    const count = 28;
+    for (let i = 0; i < count; i++) {
+      const seed = i * 97.3;
+      const sx = biomeId === 3 ? -24 : (biomeId === 4 ? 14 : -28);
+      const sy = biomeId === 4 ? -42 : (biomeId === 3 ? 38 : 22);
+      const px = ((seed * 37 + t * sx + Math.sin(t * 1.3 + i) * 32) % (w + 60) + (w + 60)) % (w + 60) - 30;
+      const py = ((seed * 53 + t * sy) % (h + 60) + (h + 60)) % (h + 60) - 30;
+      const rad = 2.2 + (i % 3) * 1.1;
+      if (biomeId <= 1) {
+        ctx.fillStyle = i % 3 === 0 ? "rgba(255, 224, 145, 0.65)" : "rgba(255, 178, 210, 0.7)";
+      } else if (biomeId === 2) {
+        ctx.fillStyle = "rgba(92, 238, 172, 0.58)";
+      } else if (biomeId === 3) {
+        ctx.fillStyle = "rgba(215, 245, 255, 0.78)";
+      } else if (biomeId === 4) {
+        ctx.fillStyle = i % 2 ? "rgba(255, 118, 42, 0.8)" : "rgba(255, 212, 94, 0.75)";
+      } else {
+        ctx.fillStyle = i % 2 ? "rgba(202, 140, 255, 0.78)" : "rgba(255, 232, 130, 0.82)";
+      }
+      ctx.beginPath(); ctx.arc(px, py, rad, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // ==================== REAL HAND-PAINTED UI ICONS ====================
+  const ICON_MAP = {
+    basic:     "/assets/ui/icon_attack.png",
+    sword:     "/assets/ui/icon_thankiem.png",
+    rainSword: "/assets/ui/icon_skill1.png",
+    pierce:    "/assets/ui/icon_thankiem.png",
+    slashWave: "/assets/ui/icon_skill2.png",
+    orbit:     "/assets/ui/icon_skill3.png",
+    thunder:   "/assets/ui/icon_dokiep.png",
+    ultimate:  "/assets/ui/icon_manhlen.png",
+    dash:      "/assets/ui/icon_skill2.png",
+    talisman:  "/assets/ui/icon_phucloi.png",
+    meditate:  "/assets/ui/icon_dokiep.png",
+    hpPot:     "/assets/ui/icon_nhanthuong.png",
+    mpPot:     "/assets/ui/icon_skill1.png",
+    auto:      "/assets/ui/icon_treomay.png",
+    bag:       "/assets/ui/icon_tuido.png",
+    lotus:     "/assets/ui/icon_dokiep.png",
+    mount:     "/assets/ui/icon_thankiem.png",
+    pet:       "/assets/ui/icon_phucloi.png",
+    dungeon:   "/assets/ui/icon_manhlen.png",
+    armor:     "/assets/ui/icon_manhlen.png",
+    helm:      "/assets/ui/icon_nhanthuong.png",
+    pendant:   "/assets/ui/icon_phucloi.png",
+    relic:     "/assets/ui/icon_dokiep.png",
+    ring:      "/assets/ui/icon_shop.png",
+  };
+
+  function drawIcon(canvas, name, accent = "#5ee8ff") {
+    if (!canvas) return;
+    const url = ICON_MAP[name] || "/assets/ui/icon_skill1.png";
+    const img = loadImg(url);
+    const paint = () => {
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      const bg = ctx.createRadialGradient(w * 0.5, h * 0.5, 2, w * 0.5, h * 0.5, w * 0.65);
+      bg.addColorStop(0, accent + "44");
+      bg.addColorStop(1, "rgba(8, 13, 24, 0.95)");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+      if (img._ready && img.naturalWidth > 0) {
+        const pad = 2;
+        ctx.drawImage(img, pad, pad, w - pad * 2, h - pad * 2);
+      }
+    };
+    paint();
+    if (!img._ready) img.addEventListener("load", paint, { once: true });
+  }
+
+  // Empty no-op stubs for old blocky props (painted maps already have gorgeous real architecture!)
+  function drawDragonPillar() {}
+  function drawHangingLantern() {}
+  function drawStoneLantern() {}
+  function drawPagoda() {}
+
+  return {
+    loadImg, onAssetLoad, getPortraitUrl,
+    drawChibiHero, drawMocNhan, drawTeleportCircle, drawDragonPillar, drawHangingLantern,
+    drawStoneLantern, drawPagoda, drawMonster, drawIcon,
+    drawFlyingMount, drawSpiritPet, drawDungeonPortal, drawWeatherOverlay, drawSwordVfx,
+  };
 })();

@@ -165,5 +165,30 @@ window.TVK_DATA = (() => {
     };
   }
 
-  return { LINH_VAN, ROLES, BREATHING_ARTS, REALMS, BIOMES, GUILDS, RARITIES, EQUIP_SLOTS, CONSUMABLES, formatLevel, makeEquip };
+  const PETS = [
+    { id: "fox",    name: "Cửu Vĩ Linh Hồ",   color: "#ff8fb8", cost: 0,   atkPct: 0.42, interval: 1.5, desc: "Bắn hồ hỏa truy kích kẻ địch (+10% Bạo Kích)." },
+    { id: "dragon", name: "Thanh Long Bảo Bảo", color: "#5ee8ff", cost: 420, atkPct: 0.65, interval: 1.3, desc: "Phun lôi châu gây 1 tầng [Tê Liệt] & +18% Công Kích." },
+    { id: "phoenix",name: "Chu Tước Hỏa Phượng",color: "#ff8c3b", cost: 880, atkPct: 0.92, interval: 1.15,desc: "Bắn thiên hỏa diện rộng & hồi 3% HP mỗi đòn." },
+  ];
+
+  const MOUNTS = [
+    { id: "sword",  name: "Thanh Vân Phi Kiếm", color: "#5ee8ff", cost: 0,   spdBonus: 125, atkBonus: 12, desc: "Ngự Kiếm Phi Hành [Phím V] • +125 Tốc Độ & +12 Công." },
+    { id: "lotus",  name: "Cửu Phẩm Kim Liên",  color: "#ffd45e", cost: 380, spdBonus: 155, atkBonus: 28, desc: "Đài sen phát sáng lướt gió • +155 Tốc Độ & +28 Công." },
+    { id: "flame",  name: "Xích Diễm Thần Kiếm",color: "#ff5560", cost: 760, spdBonus: 185, atkBonus: 55, desc: "Kiếm lửa chí tôn • +185 Tốc Độ & +55 Công Kích." },
+  ];
+
+  const TOWER_FLOORS = [
+    { floor: 1,  name: "Hắc Lang Yêu Tướng",      lv: 110, hp: 1400,  atk: 32,  gold: 220,  exp: 240,  rar: 2, mob: "wolf" },
+    { floor: 2,  name: "Bạch Cốt Đạo Nhân",       lv: 135, hp: 2200,  atk: 45,  gold: 300,  exp: 340,  rar: 2, mob: "fox" },
+    { floor: 3,  name: "Trúc Lâm Kiếm Ma",        lv: 165, hp: 3300,  atk: 58,  gold: 410,  exp: 460,  rar: 3, mob: "fox" },
+    { floor: 4,  name: "Hàn Băng Tuyết Vương",    lv: 195, hp: 4800,  atk: 74,  gold: 540,  exp: 600,  rar: 3, mob: "ice" },
+    { floor: 5,  name: "Huyết Sát Ma Tôn",        lv: 230, hp: 6800,  atk: 92,  gold: 700,  exp: 820,  rar: 4, mob: "fire" },
+    { floor: 6,  name: "Xích Diễm Hỏa Long",      lv: 270, hp: 9400,  atk: 115, gold: 890,  exp: 1050, rar: 4, mob: "fire" },
+    { floor: 7,  name: "Thiên Lôi Chiến Thần",    lv: 310, hp: 12800, atk: 140, gold: 1150, exp: 1350, rar: 4, mob: "void" },
+    { floor: 8,  name: "Hỗn Độn Cổ Đế",           lv: 350, hp: 17000, atk: 168, gold: 1450, exp: 1750, rar: 5, mob: "void" },
+    { floor: 9,  name: "Thái Cổ Kiếm Tiên",       lv: 420, hp: 23000, atk: 198, gold: 1850, exp: 2250, rar: 5, mob: "void" },
+    { floor: 10, name: "Cửu Thiên Ma Đế [TẦNG 10]",lv: 520, hp: 32000, atk: 240, gold: 2800, exp: 3400, rar: 5, mob: "void" },
+  ];
+
+  return { LINH_VAN, ROLES, BREATHING_ARTS, REALMS, BIOMES, GUILDS, RARITIES, EQUIP_SLOTS, CONSUMABLES, PETS, MOUNTS, TOWER_FLOORS, formatLevel, makeEquip };
 })();

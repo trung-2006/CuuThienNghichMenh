@@ -47,6 +47,44 @@ function defaultMarket() {
 
 const db = loadDb();
 let saveScheduled = false;
+
+// ==================== SHARED SERVER WORLD BOSS STATE ====================
+const worldBoss = {
+  id: "wb_colong",
+  name: "Cổ Long Hỗn Nguyên [WORLD BOSS]",
+  realm: "Độ Kiếp Đỉnh Phong • Đỉnh 300",
+  hp: 45000,
+  maxHp: 45000,
+  alive: true,
+  respawnAt: 0,
+  dmgByPlayer: {}, // name -> total damage
+};
+
+function resetWorldBoss() {
+  worldBoss.hp = worldBoss.maxHp;
+  worldBoss.alive = true;
+  worldBoss.respawnAt = 0;
+  worldBoss.dmgByPlayer = {};
+  broadcast({ type: "worldBossSync", boss: getBossSnapshot() });
+  broadcast({ type: "chat", ch: "Hệ thống", who: "", msg: "⚡ [WORLD BOSS] Cổ Long Hỗn Nguyên đã tái sinh tại Cửu Trọng Bí Cảnh! Bấm [F] để khiêu chiến!", color: "#ffbe3b" });
+}
+
+function getBossSnapshot() {
+  const top = Object.entries(worldBoss.dmgByPlayer)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+    .map(([name, dmg]) => ({ name, dmg }));
+  return {
+    id: worldBoss.id,
+    name: worldBoss.name,
+    realm: worldBoss.realm,
+    hp: worldBoss.hp,
+    maxHp: worldBoss.maxHp,
+    alive: worldBoss.alive,
+    respawnSec: worldBoss.alive ? 0 : Math.max(0, Math.ceil((worldBoss.respawnAt - Date.now()) / 1000)),
+    top,
+  };
+}
 function scheduleSave() {
   if (saveScheduled) return;
   saveScheduled = true;
@@ -145,6 +183,8 @@ function handleWsMessage(client, msg) {
       players: others,
       market: db.market,
       leaderboard: getLeaderboard(),
+      worldBoss: getBossSnapshot(),
+      savedProfile: db.players[client.player.name]?.profile || null,
     });
     broadcast({ type: "playerJoin", player: client.player, onlineCount: clients.size }, client.id);
     broadcast({ type: "chat", ch: "Hệ thống", who: "", msg: `Đạo hữu ${client.player.name} vừa bước vào Thanh Vân Hoàng Thành (Khu 1)!`, color: "#ffd45e" });
@@ -234,6 +274,39 @@ function handleWsMessage(client, msg) {
 
   if (msg.type === "getRankings") {
     wsSend(client.socket, { type: "rankings", leaderboard: getLeaderboard(), onlineCount: clients.size });
+    return;
+  }
+
+  if (msg.type === "saveProfile" && client.player && msg.profile) {
+    if (!db.players[client.player.name]) db.players[client.player.name] = { ...client.player };
+    db.players[client.player.name].profile = msg.profile;
+    db.players[client.player.name].updatedAt = Date.now();
+    scheduleSave();
+    return;
+  }
+
+  if (msg.type === "worldBossHit" && client.player) {
+    if (!worldBoss.alive) {
+      wsSend(client.socket, { type: "worldBossSync", boss: getBossSnapshot() });
+      return;
+    }
+    const dmg = Math.max(10, Math.min(25000, Math.round(Number(msg.dmg || 100))));
+    worldBoss.hp = Math.max(0, worldBoss.hp - dmg);
+    worldBoss.dmgByPlayer[client.player.name] = (worldBoss.dmgByPlayer[client.player.name] || 0) + dmg;
+    if (worldBoss.hp <= 0) {
+      worldBoss.alive = false;
+      worldBoss.respawnAt = Date.now() + 45000;
+      const snap = getBossSnapshot();
+      broadcast({ type: "worldBossDefeated", killer: client.player.name, boss: snap });
+      broadcast({
+        type: "chat", ch: "Hệ thống", who: "",
+        msg: `🏆 Đạo hữu ${client.player.name} vừa tung đòn kết liễu [Cổ Long Hỗn Nguyên]! Mọi đạo hữu tham chiến nhận Rương Thần Thoại!`,
+        color: "#ffbe3b",
+      });
+      setTimeout(resetWorldBoss, 45000);
+    } else {
+      broadcast({ type: "worldBossSync", boss: getBossSnapshot() });
+    }
   }
 }
 
@@ -342,7 +415,7 @@ const server = http.createServer((req, res) => {
   const cleanUrl = decodeURIComponent((req.url || "/").split("?")[0]);
   if (cleanUrl === "/api/status") {
     res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
-    res.end(JSON.stringify({ status: "online", worldSeed: db.worldSeed, onlinePlayers: clients.size, marketItems: db.market.length }));
+    res.end(JSON.stringify({ status: "online", worldSeed: db.worldSeed, onlinePlayers: clients.size, marketItems: db.market.length, worldBossHp: worldBoss.hp, worldBossAlive: worldBoss.alive }));
     return;
   }
   const fullPath = resolvePath(cleanUrl);

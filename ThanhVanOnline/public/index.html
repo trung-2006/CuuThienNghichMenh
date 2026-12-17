@@ -55,7 +55,7 @@
     <div class="hud-tl">
       <div class="hero-status tvk-panel">
         <div class="avatar-ring" id="btnOpenCharAvatar" title="Nhân Vật [C]">
-          <canvas id="hudAvatarCanvas" width="52" height="52"></canvas>
+          <img id="hudAvatarImg" src="/assets/portraits/Hero_KiemTu_Nam.png" alt="Avatar" />
           <span class="lv-pill" id="hudLevelPill">Lv.100</span>
         </div>
         <div class="hero-meta">
@@ -102,30 +102,43 @@
     <!-- TOP-CENTER-RIGHT UTILITY BAR -->
     <div class="hud-top-bar">
       <div class="util-bar tvk-panel">
-        <button type="button" class="util-btn" data-modal="map" title="Thiên Thời & Bản Đồ [M]">
-          <span class="u-ico">☀</span><span>Thiên Thời</span>
+        <button type="button" class="util-btn" data-modal="dungeon" title="Bí Cảnh Tháp Thí Luyện & World Boss [F]">
+          <span class="u-ico">⚔</span><span>Bí Cảnh [F]</span>
+        </button>
+        <button type="button" class="util-btn" data-modal="petmount" title="Tiên Sủng & Tọa Kỵ Phi Kiếm [P]">
+          <span class="u-ico">❖</span><span>Tiên Sủng [P]</span>
         </button>
         <button type="button" class="util-btn" data-modal="shop" title="Vạn Bảo Các">
           <span class="u-ico">◈</span><span>Bảo Các</span>
         </button>
         <button type="button" class="util-btn" data-modal="market" title="Hoán Bảo Đài [G]">
-          <span class="u-ico">⚖</span><span>Hoán Bảo [G]</span>
+          <span class="u-ico">⚖</span><span>Hoán Bảo</span>
         </button>
         <button type="button" class="util-btn" data-modal="guild" title="Bang Hội & PK">
           <span class="u-ico">⚑</span><span>Bang Hội</span>
         </button>
         <button type="button" class="util-btn" data-modal="rank" title="Bảng Xếp Hạng [Y]">
-          <span class="u-ico">♛</span><span>Xếp Hạng [Y]</span>
+          <span class="u-ico">♛</span><span>Xếp Hạng</span>
         </button>
         <button type="button" class="util-btn" data-modal="skills" title="Công Pháp & Linh Văn [K]">
-          <span class="u-ico">✦</span><span>Công Pháp [K]</span>
+          <span class="u-ico">✦</span><span>Công Pháp</span>
         </button>
         <button type="button" class="util-btn" data-modal="cult" title="Tu Luyện Cảm Khí">
           <span class="u-ico">☯</span><span>Tu Luyện</span>
         </button>
         <button type="button" class="util-btn" id="btnMuteAudio" title="Bật/Tắt Âm Thanh">
-          <span class="u-ico" id="muteIcon">♪</span><span>Âm</span>
+          <span class="u-ico" id="muteIcon">♪</span>
         </button>
+      </div>
+      <div id="bossHpOverlay" class="boss-hp-bar hidden">
+        <div class="boss-hp-title">
+          <span id="bossHpName">Cổ Long Hỗn Nguyên [WORLD BOSS]</span>
+          <span id="bossHpRealm" class="cyan-txt">Độ Kiếp Đỉnh Phong</span>
+        </div>
+        <div class="boss-hp-track">
+          <div id="bossHpFill" class="boss-hp-fill" style="width:100%"></div>
+          <span id="bossHpTxt" class="boss-hp-txt">45,000 / 45,000</span>
+        </div>
       </div>
       <div id="eventBanner" class="event-banner hidden"></div>
     </div>
@@ -396,6 +409,39 @@
         <button type="button" id="btnOpenBagToSell" class="tvk-btn mini gold">+ Mở Túi Đồ Để Đăng Bán</button>
       </div>
       <div id="marketGrid" class="market-grid"></div>
+    </div>
+
+    <!-- 8. DUNGEON TOWER (10 FLOORS) & SERVER WORLD BOSS [F] -->
+    <div id="modalDungeon" class="tvk-modal wide hidden">
+      <div class="modal-head">
+        <h2>⚔ Cửu Trọng Bí Cảnh — Tháp Thí Luyện 10 Tầng &amp; World Boss [F]</h2>
+        <button type="button" class="modal-close" data-close>✕</button>
+      </div>
+      <div class="wb-box">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <img class="wb-portrait" src="/assets/portraits/WorldBoss_CoLongHonNguyen.png" alt="World Boss" />
+          <div>
+            <div style="font-weight:900;font-size:14.5px;color:#ffdf80;">Cổ Long Hỗn Nguyên [WORLD BOSS TOÀN SERVER]</div>
+            <div id="wbStatusTxt" class="dim-txt">HP Server: 45,000 / 45,000 • Đồng bộ sát thương với toàn bộ Đạo Hữu Online!</div>
+            <div id="wbTopDmg" class="cyan-txt" style="font-size:11px;margin-top:3px;"></div>
+          </div>
+        </div>
+        <button type="button" id="btnChallengeWorldBoss" class="tvk-btn red large">⚡ Khiêu Chiến World Boss</button>
+      </div>
+      <div class="sub-title">Tháp Thí Luyện 10 Tầng (Tầng cao nhất đã vượt: <b id="towerBestTxt" class="gold-txt">0</b>/10)</div>
+      <div id="towerGrid" class="tower-grid"></div>
+    </div>
+
+    <!-- 9. SPIRIT PET & FLYING SWORD MOUNT [P] -->
+    <div id="modalPetMount" class="tvk-modal medium hidden">
+      <div class="modal-head">
+        <h2>❖ Tiên Sủng Đồng Hành &amp; Tọa Kỵ Phi Kiếm [P / V]</h2>
+        <button type="button" class="modal-close" data-close>✕</button>
+      </div>
+      <div class="sub-title">1. Tiên Sủng Đồng Hành (Tự động bắn linh lực phụ công kích)</div>
+      <div id="petListGrid" class="pet-grid"></div>
+      <div class="sub-title">2. Tọa Kỵ Ngự Kiếm Phi Hành (Nhấn phím [V] bất cứ lúc nào để cưỡi/xuống!)</div>
+      <div id="mountListGrid" class="pet-grid"></div>
     </div>
 
     <!-- NPC DIALOGUE MODAL -->
