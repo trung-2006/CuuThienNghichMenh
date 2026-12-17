@@ -36,6 +36,9 @@
   let serverWorldBoss = { name: "Cổ Long Hỗn Nguyên [WORLD BOSS]", realm: "Độ Kiếp Đỉnh Phong", hp: 45000, maxHp: 45000, alive: true, top: [] };
   let aoeWarnings = []; // Boss red telegraph circles to dodge with Shift!
   let chatBubbles = []; // Overhead speech bubbles!
+  let afterimages = []; // Smooth 2D ghost trail on Dash [Shift] & Flying Sword [V]!
+  let hitSparks = [];   // Impact sparks on sword hits!
+  let lastBiomeId = 0;
 
   // Live DPS Meter State
   const dpsState = {
@@ -411,6 +414,7 @@
       if (addParalyze > 0) dum.paralyze = Math.min(8, (dum.paralyze || 0) + addParalyze);
       dmg = Math.round(dmg * (1 + (dum.paralyze || 0) * 0.05));
       dum.flashT = 0.22;
+      spawnHitSparks(dum.x, dum.y - 34, isCrit ? "#ffdf5e" : getRole().color, isCrit ? 12 : 7);
       addFloat(dum.x + (Math.random() - 0.5) * 20, dum.y - 54, isCrit ? `BẠO ${dmg}!` : `-${dmg}`, isCrit ? "#ffdf5e" : "#ffffff", isCrit);
       if (addParalyze > 0) addFloat(dum.x, dum.y - 72, `Tê Liệt ×${dum.paralyze}`, "#cfa2ff", false);
       recordDps(dum.name, skillName, dmg);
@@ -438,6 +442,13 @@
     dmg = Math.round(dmg * (1 + (m.paralyze || 0) * 0.05));
     m.hp -= dmg;
     m.flashT = 0.18;
+    // Crisp 2D impact knockback & luminous sparks!
+    const kb = m.isBoss ? 5 : 16;
+    const kang = Math.atan2(m.y - hero.y, m.x - hero.x);
+    if (!world.isBlocked(m.x + Math.cos(kang) * kb, m.y + Math.sin(kang) * kb)) {
+      m.x += Math.cos(kang) * kb; m.y += Math.sin(kang) * kb;
+    }
+    spawnHitSparks(m.x, m.y - 36, isCrit ? "#ffdf5e" : getRole().color, isCrit ? 14 : 8);
     if (m.isServerWorldBoss && NET.connected) NET.send({ type: "worldBossHit", dmg });
     addFloat(m.x + (Math.random() - 0.5) * 18, m.y - 54, isCrit ? `BẠO ${dmg}!` : `-${dmg}`, isCrit ? "#ffdf5e" : "#ffffff", isCrit);
     recordDps(m.name, skillName, dmg);
@@ -631,15 +642,24 @@
     }
   }
 
+  function spawnHitSparks(x, y, color, count = 8) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const spd = 75 + Math.random() * 140;
+      hitSparks.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 20, color, size: 2.5 + Math.random() * 2.5, life: 0.34, maxLife: 0.34 });
+    }
+  }
+
   function useDash() {
     if (hero.dead || hero.dashCd > 0) return;
     hero.meditating = false;
     hero.dashCd = 2.0;
     const ang = dirToAngle(hero.dir);
     for (let step = 0; step < 5; step++) {
-      const nx = hero.x + Math.cos(ang) * 26, ny = hero.y + Math.sin(ang) * 26;
+      const nx = hero.x + Math.cos(ang) * 28, ny = hero.y + Math.sin(ang) * 28;
       if (!world.isBlocked(nx, ny)) {
-        vfxList.push({ type: "ring", x: hero.x, y: hero.y - 12, r: 6, maxR: 26, color: "#5ee8ff", life: 0.22, maxLife: 0.22 });
+        afterimages.push({ x: hero.x, y: hero.y, dir: hero.dir, roleId: hero.roleId, isFemale: hero.isFemale, life: 0.36 - step * 0.04, maxLife: 0.36 });
+        vfxList.push({ type: "ring", x: hero.x, y: hero.y - 16, r: 8, maxR: 30, color: "#5ee8ff", life: 0.24, maxLife: 0.24 });
         hero.x = nx; hero.y = ny;
       }
     }
@@ -827,6 +847,26 @@
     // Smooth camera
     camX += (hero.x - camX) * Math.min(1, dt * 8);
     camY += (hero.y - camY) * Math.min(1, dt * 8);
+
+    // Subtle flying sword afterimage trail while riding [V] & moving!
+    if (hero.riding && hero.moving && Math.floor(animT * 18) !== Math.floor((animT - dt) * 18)) {
+      afterimages.push({ x: hero.x, y: hero.y, dir: hero.dir, roleId: hero.roleId, isFemale: hero.isFemale, life: 0.24, maxLife: 0.24 });
+    }
+    for (let i = afterimages.length - 1; i >= 0; i--) {
+      afterimages[i].life -= dt;
+      if (afterimages[i].life <= 0) afterimages.splice(i, 1);
+    }
+    for (let i = hitSparks.length - 1; i >= 0; i--) {
+      const sp = hitSparks[i];
+      sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.vx *= 0.92; sp.vy *= 0.92; sp.life -= dt;
+      if (sp.life <= 0) hitSparks.splice(i, 1);
+    }
+    // Seamless Realm Zone Transition Toast!
+    const curBm = world.getBiomeAt(hero.x, hero.y);
+    if (curBm.id !== lastBiomeId) {
+      lastBiomeId = curBm.id;
+      showToast(`✦ Tiến vào khu vực: ${curBm.name} (${curBm.lvTag})`);
+    }
 
     // Spirit Pet Follow & Auto-Attack!
     const petTargetX = hero.x + (hero.dir === "left" ? 42 : -42);
@@ -1210,8 +1250,27 @@
       },
     });
 
+    // Smooth 2D Dash / Flying Sword Afterimages
+    for (const af of afterimages) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, (af.life / af.maxLife) * 0.42);
+      ctx.globalCompositeOperation = "lighter";
+      ART.drawChibiHero(ctx, af.x, af.y, 2.05, { roleId: af.roleId, isFemale: af.isFemale, dir: af.dir, animT });
+      ctx.restore();
+    }
+
     drawables.sort((a, b) => a.y - b.y);
     for (const d of drawables) d.fn();
+
+    // Luminous Hit Sparks
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    for (const sp of hitSparks) {
+      ctx.globalAlpha = Math.max(0, sp.life / sp.maxLife);
+      ctx.fillStyle = sp.color;
+      ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
 
     // 3. Projectiles & Skill VFX
     for (const pr of projectiles) {
@@ -2374,6 +2433,17 @@
       camX = hero.x; camY = hero.y - 26;
       setTimeout(() => { castSkill(3); castSkill(0); }, 320);
       setTimeout(() => { castSkill(4); castSkill(5); }, 780);
+    }
+    if (qp.get("demo_boss") === "1") {
+      // Teleport right into Celestial Sanctum World Boss battle with Boss HP Bar & Red AoE Telegraph!
+      const cel = world.biomeCenters[5];
+      hero.x = cel.x; hero.y = cel.y + 84; hero.riding = true;
+      camX = cel.x; camY = cel.y + 10;
+      const wb = makeMonster(DATA.BIOMES[5], cel.x, cel.y - 54, true);
+      wb.name = serverWorldBoss.name; wb.hp = 36800; wb.maxHp = 45000; wb.isServerWorldBoss = true;
+      monsters.push(wb);
+      aoeWarnings.push({ x: hero.x + 28, y: hero.y - 12, r: 84, t: 0.55, dur: 1.5, dmg: 180, srcName: wb.name });
+      setTimeout(() => { castSkill(3); castSkill(5); }, 360);
     }
     const wantModal = qp.get("modal");
     if (wantModal) setTimeout(() => openModal(wantModal), 320);
