@@ -1,8 +1,22 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace CuuThien.Core
 {
+    public struct WorldNameplateInfo
+    {
+        public Transform Target;
+        public string Title;
+        public string Name;
+        public Color TitleColor;
+        public Color NameColor;
+        public float HeightOffset;
+        public float HpRatio;
+        public bool ShowHpBar;
+        public bool IsBoss;
+    }
+
     public interface ICuuThienHero
     {
         string HeroName { get; }
@@ -18,14 +32,19 @@ namespace CuuThien.Core
         float CurrentMp { get; }
         int CurrentQi { get; }
         int RequiredQi { get; }
+        int BaseAttack { get; }
+        int MeridianLevel { get; }
         int SilverGold { get; set; }
         int SectReputation { get; set; }
         bool InputBlockedByUi { get; set; }
         bool IsAlive { get; }
         bool CanBreakthrough { get; }
+        bool HasSpiritSwordBuff { get; }
         float[] SkillCooldowns { get; }
 
         bool AutoBattle { get; set; }
+        bool IsAutoNavigating { get; }
+        string AutoNavLabel { get; }
         bool AutoRotateShowcase { get; set; }
         float ShowcaseYaw { get; set; }
         float ShowcaseZoom { get; set; }
@@ -43,6 +62,10 @@ namespace CuuThien.Core
         void TryCastSkill(int idx);
         void TryBreakthrough();
         void AddCultivationRewards(int qi, int gold);
+        void ApplyItemOrUpgrade(int addMaxHp, int addAtk, int healHp, float healMp, int addQi, bool incrementMeridian = false);
+        void ActivateSpiritSwordBuff();
+        void StartAutoNavigate(Vector2 targetPos, string label, bool autoInteractOnArrive = true);
+        void StopAutoNavigate();
     }
 
     public interface ICuuThienWorld
@@ -61,5 +84,8 @@ namespace CuuThien.Core
 
         void ApplyMoralChoice(MoralChoiceType choice);
         void RespawnHero();
+        bool TryGetActiveQuestTarget(out Vector2 worldPos, out string targetName, out bool interactOnArrive);
+        void TriggerNearestInteraction();
+        void CollectNameplates(List<WorldNameplateInfo> output);
     }
 }

@@ -656,6 +656,21 @@ namespace CuuThien.World
 
         public void RespawnHero() => Hero?.RespawnAtTown(_townSpawnPos);
 
+        public bool TryGetActiveQuestTarget(out Vector2 worldPos, out string targetName, out bool interactOnArrive)
+        {
+            worldPos = Vector2.zero;
+            targetName = string.Empty;
+            interactOnArrive = false;
+            return false;
+        }
+
+        public void TriggerNearestInteraction()
+        {
+            if (NearestInteractable != null) TriggerInteraction(NearestInteractable);
+        }
+
+        public void CollectNameplates(List<WorldNameplateInfo> output) { }
+
         private static Transform CreateBox(string name, Transform parent, Vector3 pos, Vector3 scale, Material mat, bool withCollider = true)
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);

@@ -66,6 +66,11 @@ namespace CuuThien.Player
         public float CurrentMp => currentMp;
         public int CurrentQi => currentQi;
         public int RequiredQi => requiredQi;
+        public int BaseAttack => baseAttack;
+        public int MeridianLevel { get; private set; }
+        public bool HasSpiritSwordBuff { get; private set; }
+        public bool IsAutoNavigating => false;
+        public string AutoNavLabel => string.Empty;
         public int SilverGold { get => silverGold; set => silverGold = value; }
         public int SectReputation { get => sectReputation; set => sectReputation = value; }
         public bool InputBlockedByUi { get => inputBlockedByUi; set => inputBlockedByUi = value; }
@@ -709,6 +714,28 @@ namespace CuuThien.Player
             _shakeTimer = Mathf.Max(_shakeTimer, dur);
             _shakeAmp = Mathf.Max(_shakeAmp, amp);
         }
+
+        public void ApplyItemOrUpgrade(int addMaxHp, int addAtk, int healHp, float healMp, int addQi, bool incrementMeridian = false)
+        {
+            if (addMaxHp > 0) { maxHp += addMaxHp; currentHp = Mathf.Min(maxHp, currentHp + addMaxHp); }
+            if (addAtk > 0) baseAttack += addAtk;
+            if (healHp > 0) currentHp = Mathf.Min(maxHp, currentHp + healHp);
+            if (healMp > 0f) currentMp = Mathf.Min(maxMp, currentMp + healMp);
+            if (addQi > 0) currentQi += addQi;
+            if (incrementMeridian) MeridianLevel++;
+            OnStatsUpdated?.Invoke();
+        }
+
+        public void ActivateSpiritSwordBuff()
+        {
+            if (HasSpiritSwordBuff) return;
+            HasSpiritSwordBuff = true;
+            baseAttack += 15;
+            OnStatsUpdated?.Invoke();
+        }
+
+        public void StartAutoNavigate(Vector2 targetPos, string label, bool autoInteractOnArrive = true) { }
+        public void StopAutoNavigate() { }
 
         private void PlaySfx(AudioClip clip, float pitch = 1f)
         {

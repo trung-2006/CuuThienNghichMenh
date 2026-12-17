@@ -4,18 +4,18 @@ namespace CuuThien.Player
 {
     /// <summary>
     /// Procedural Subdivided-Mesh 2D Animator ("Living Painting" Rig) for Cửu Thiên Nghịch Mệnh:
-    /// Replaces stiff tilting SpriteRenderers with a 10x18 deformable mesh quad driven by:
-    /// - Planted-feet Idle breathing + gentle cloth/hair breeze
-    /// - Alternating Left/Right lower-body stride cycle (boots visibly step forward/back & lift!)
-    /// - Dynamic sprint lean + trailing hair/ribbon/robe hem inertia
+    /// - 12x20 deformable mesh quad with planted-feet idle breathing & hair/robe breeze
+    /// - Distinct Walk vs Run (Sprint) gait curves: alternating left/right boot stride with
+    ///   realistic lift arc, ground-contact push-off, hip weight shift, counter-swinging shoulders/sleeves,
+    ///   athletic sprint lean, trailing robe & hair wind inertia, and turn-flip squash impulse
     /// - Snappy attack anticipation, forward strike lunge, and 360° whirlwind spin
-    /// - Crisp Y-sorted sortingOrder & damage flash tint
+    /// - Reusable for Hero, NPCs, Monsters, and Bosses
     /// </summary>
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
     public class SpriteDeformAnimator2D : MonoBehaviour
     {
-        private const int GridX = 10;
-        private const int GridY = 18;
+        private const int GridX = 12;
+        private const int GridY = 20;
 
         private MeshFilter _mf;
         private MeshRenderer _mr;
@@ -30,14 +30,22 @@ namespace CuuThien.Player
         private float _aspect = 0.6f;
 
         private bool _flipX;
+        private bool _prevFlipX;
         private Color _tint = Color.white;
         private float _phase;
+        private float _prevSin;
         private float _smoothMove;
         private float _smoothDirX;
+        private float _turnSquash;
+        private float _seedOffset;
+
+        public float LastStepLift { get; private set; }
+        public bool JustPlantedFoot { get; private set; }
 
         public void Initialize(Material baseSpriteMat, float worldHeight)
         {
             _worldHeight = worldHeight;
+            _seedOffset = Random.Range(0f, 12f);
             _mf = GetComponent<MeshFilter>();
             _mr = GetComponent<MeshRenderer>();
             _mpb = new MaterialPropertyBlock();
@@ -57,7 +65,6 @@ namespace CuuThien.Player
             if (_mr != null) _mr.enabled = enabled;
         }
 
-        /// <summary>Rebind the serialized sprite material if Awake ran before the world assigned one.</summary>
         public void EnsureRenderable(Material baseSpriteMat)
         {
             bool sameShader = HasShader && (baseSpriteMat == null || _mat.shader == baseSpriteMat.shader);
@@ -113,7 +120,15 @@ namespace CuuThien.Player
             RebuildBaseVertices();
         }
 
-        public void SetFlipX(bool flip) => _flipX = flip;
+        public void SetFlipX(bool flip)
+        {
+            if (_flipX != flip)
+            {
+                _prevFlipX = _flipX;
+                _flipX = flip;
+                _turnSquash = 1f;
+            }
+        }
 
         public void SetColor(Color col)
         {
@@ -134,25 +149,41 @@ namespace CuuThien.Player
             if (_mr != null) _mr.sortingOrder = order;
         }
 
-        /// <summary>Updates procedural stride, breathing, sprint lean, robe flutter, and combat motion.</summary>
+        /// <summary>
+        /// Updates procedural Walk / Run / Idle / Attack mesh deformation.
+        /// moveBlend: 0 = idle, ~0.6 = brisk walk, 1.0 = full run, 1.35 = sprint/dash.
+        /// </summary>
         public void TickAnimation(float dt, float moveBlend, Vector2 facing, float attackProgress, int attackStyle, float hopHeight)
         {
             if (_mesh == null || _baseVerts == null) return;
 
-            _smoothMove = Mathf.MoveTowards(_smoothMove, Mathf.Clamp01(moveBlend), dt * 8f);
-            float dirX = facing.sqrMagnitude > 0.01f ? facing.normalized.x : 0f;
-            _smoothDirX = Mathf.Lerp(_smoothDirX, dirX, dt * 10f);
+            float clampedMove = Mathf.Clamp(moveBlend, 0f, 1.4f);
+            _smoothMove = Mathf.MoveTowards(_smoothMove, clampedMove, dt * (clampedMove > _smoothMove ? 9.5f : 7.5f));
+            float walkAmt = Mathf.Clamp01(_smoothMove);
+            float runAmt = Mathf.Clamp01((_smoothMove - 0.55f) / 0.65f);
 
-            // Fast stride while moving; a slower cycle keeps idle breathing and robe sway running
-            float strideFreq = Mathf.Lerp(2.6f, 11.5f, _smoothMove);
+            float dirX = facing.sqrMagnitude > 0.01f ? facing.normalized.x : 0f;
+            _smoothDirX = Mathf.Lerp(_smoothDirX, dirX, dt * 11f);
+            _turnSquash = Mathf.MoveTowards(_turnSquash, 0f, dt * 7.5f);
+
+            // Walk cadence vs sprint cadence
+            float strideFreq = Mathf.Lerp(2.4f, 10.2f, walkAmt) + runAmt * 3.8f;
             _phase += dt * strideFreq;
 
-            float idleTime = Time.time * 2.4f;
-            float idleWeight = Mathf.Lerp(1f, 0.28f, _smoothMove);
-            float breath = Mathf.Sin(idleTime) * idleWeight;
             float stepSin = Mathf.Sin(_phase);
-            float stepAbs = Mathf.Abs(stepSin);
-            float stepBounce = (1f - stepAbs) * 0.16f * _smoothMove;
+            float stepCos = Mathf.Cos(_phase);
+            JustPlantedFoot = walkAmt > 0.25f && ((_prevSin > 0f && stepSin <= 0f) || (_prevSin < 0f && stepSin >= 0f));
+            _prevSin = stepSin;
+
+            float tNow = Time.time + _seedOffset;
+            float idleTime = tNow * 2.2f;
+            float idleWeight = Mathf.Lerp(1f, 0.18f, walkAmt);
+            float breath = Mathf.Sin(idleTime) * idleWeight;
+
+            // Double-frequency vertical stride bounce (peaks mid-stride, compresses cleanly on heel strike)
+            float strideLift = Mathf.Abs(stepSin);
+            float stepBounce = (strideLift * 0.15f + runAmt * strideLift * 0.09f) * walkAmt;
+            LastStepLift = Mathf.Clamp01(stepBounce * 3.5f + hopHeight);
 
             float atkPunch = attackProgress > 0f ? Mathf.Sin(Mathf.Clamp01(attackProgress) * Mathf.PI) : 0f;
             float facingSign = _flipX ? 1f : -1f;
@@ -164,19 +195,25 @@ namespace CuuThien.Player
                 float c = Mathf.Cos(attackProgress * Mathf.PI * 4f);
                 spinScaleX = Mathf.Sign(c) * Mathf.Max(0.14f, Mathf.Abs(c));
             }
+            // Subtle squash during rapid direction turn
+            float turnScaleX = 1f - Mathf.Sin(_turnSquash * Mathf.PI) * 0.16f;
 
             int idx = 0;
             float w = _worldHeight * _aspect;
 
             for (int y = 0; y <= GridY; y++)
             {
-                float ny = y / (float)GridY; // 0 = feet, 1 = crown/weapon tip
+                float ny = y / (float)GridY; // 0 = boots/feet, 1 = crown/hairpin
 
-                // Weight curves by body height
-                float lowerMask = Mathf.Clamp01(1f - ny / 0.38f);      // 1 at feet, 0 above knees/hips
-                float midClothMask = Mathf.Sin(Mathf.Clamp01(ny / 0.65f) * Mathf.PI) * 0.5f;
-                float upperMask = Mathf.SmoothStep(0.28f, 0.88f, ny);   // Torso, arms, shoulders, head
-                float topHairMask = Mathf.SmoothStep(0.65f, 1.0f, ny);  // Crown/hair trailing lag
+                // Anatomical height masks
+                float footMask = Mathf.Clamp01(1f - ny / 0.24f);                  // Ankles & boots
+                float lowerMask = Mathf.Clamp01(1f - ny / 0.42f);                 // Full legs & lower hem
+                float kneeMask = Mathf.Exp(-Mathf.Pow((ny - 0.22f) / 0.12f, 2f)); // Knee bend articulation
+                float hipMask = Mathf.Exp(-Mathf.Pow((ny - 0.44f) / 0.16f, 2f));  // Waist/hips
+                float sleeveMask = Mathf.Exp(-Mathf.Pow((ny - 0.56f) / 0.18f, 2f)); // Arms & flowing sleeves
+                float midClothMask = Mathf.Sin(Mathf.Clamp01(ny / 0.68f) * Mathf.PI) * 0.55f;
+                float upperMask = Mathf.SmoothStep(0.30f, 0.88f, ny);             // Torso, shoulders, head
+                float topHairMask = Mathf.SmoothStep(0.68f, 1.0f, ny);            // Flowing hair & ribbons
 
                 for (int x = 0; x <= GridX; x++)
                 {
@@ -187,45 +224,65 @@ namespace CuuThien.Player
                     float ox = _flipX ? -v.x : v.x;
                     float oy = v.y;
 
-                    // 1. Alternating Left/Right Leg Stride (boots visibly take alternating steps!)
-                    float sideWeight = Mathf.Clamp(cx * 2.4f, -1f, 1f);
-                    float strideCycle = Mathf.Sin(_phase + (sideWeight >= 0f ? 0f : Mathf.PI));
-                    float legLift = Mathf.Max(0f, strideCycle) * 0.28f * lowerMask * _smoothMove;
-                    float legStepX = Mathf.Cos(_phase + (sideWeight >= 0f ? 0f : Mathf.PI)) * 0.22f * lowerMask * _smoothMove;
+                    // 1. Alternating Left/Right Leg Stride (distinct walk vs athletic run)
+                    float sideWeight = Mathf.Clamp(cx * 2.5f, -1f, 1f);
+                    float legPhase = _phase + (sideWeight >= 0f ? 0f : Mathf.PI);
+                    float sinLeg = Mathf.Sin(legPhase);
+                    float cosLeg = Mathf.Cos(legPhase);
 
-                    // Hip weight shift — still visible while standing
-                    float hipSwayX = Mathf.Sin(idleTime * 0.65f) * 0.05f * idleWeight * (1f - Mathf.Abs(ny - 0.45f));
-                    hipSwayX += stepSin * 0.06f * _smoothMove * (1f - Mathf.Abs(ny - 0.45f));
+                    // Foot lifts clearly during forward swing, stays firmly planted during back push-off
+                    float liftCurve = Mathf.Pow(Mathf.Max(0f, sinLeg), 1.35f);
+                    float legLift = liftCurve * (0.24f + 0.14f * runAmt) * lowerMask * walkAmt;
+                    float legStepX = cosLeg * (0.20f + 0.14f * runAmt) * lowerMask * walkAmt;
+                    // Subtle knee bend forward on swing
+                    float kneePushX = Mathf.Max(0f, sinLeg) * 0.08f * _smoothDirX * kneeMask * walkAmt;
+                    // Slight boot toe-pitch on lift
+                    float toeLiftY = Mathf.Max(0f, cosLeg) * 0.04f * footMask * walkAmt;
 
-                    // 2. Dynamic Sprint Lean & Robe/Hair Wind Trailing
-                    float sprintLeanX = _smoothDirX * 0.22f * upperMask * _smoothMove;
-                    float robeLagX = -_smoothDirX * (0.18f * midClothMask + 0.14f * topHairMask) * _smoothMove;
-                    float windRipple = Mathf.Sin(Time.time * 4.5f - ny * 5.2f) * (0.04f * idleWeight + 0.07f * _smoothMove) * (midClothMask + topHairMask * 0.7f);
+                    // 2. Natural Hip Sway & Counter-Swinging Shoulders / Sleeves
+                    float hipSwayX = Mathf.Sin(idleTime * 0.65f) * 0.04f * idleWeight * hipMask;
+                    hipSwayX += stepSin * (0.055f + 0.03f * runAmt) * walkAmt * hipMask;
 
-                    // 3. Idle Breathing (feet stay planted, chest and shoulders rise)
-                    float chestBreathY = breath * 0.055f * upperMask;
-                    float chestBreathX = cx * breath * 0.06f * w * upperMask;
+                    // Counter-swing: outer sleeve/arm edges swing opposite to legs
+                    float outerArmMask = Mathf.Clamp01((Mathf.Abs(cx) - 0.14f) / 0.36f) * sleeveMask;
+                    float armSwingX = -stepCos * sideWeight * (0.12f + 0.08f * runAmt) * outerArmMask * walkAmt;
+                    float armSwingY = Mathf.Abs(stepSin) * 0.04f * outerArmMask * walkAmt;
 
-                    // 4. Attack Anticipation / Forward Lunge / Follow-through
+                    // 3. Athletic Sprint Lean & Flowing Robe/Hair Trailing Wind
+                    float leanStrength = 0.16f + 0.20f * runAmt;
+                    float sprintLeanX = _smoothDirX * leanStrength * upperMask * walkAmt;
+                    float crouchRunY = -runAmt * 0.08f * upperMask; // low athletic center of gravity when running fast
+                    float robeLagX = -_smoothDirX * ((0.18f + 0.14f * runAmt) * midClothMask + (0.16f + 0.14f * runAmt) * topHairMask) * walkAmt;
+                    float windFreq = 4.2f + runAmt * 4.5f;
+                    float windRipple = Mathf.Sin(tNow * windFreq - ny * 5.8f + cx * 2.1f)
+                                     * (0.038f * idleWeight + (0.065f + 0.045f * runAmt) * walkAmt)
+                                     * (midClothMask + topHairMask * 0.85f);
+
+                    // 4. Planted-Feet Idle Breathing
+                    float chestBreathY = breath * 0.052f * upperMask;
+                    float chestBreathX = cx * breath * 0.055f * w * upperMask;
+
+                    // 5. Attack Anticipation / Explosive Lunge / Follow-through
                     float lungeX = 0f;
                     float lungeY = 0f;
                     if (attackProgress > 0f && attackStyle != 3)
                     {
-                        float dirSign = dirX != 0f ? Mathf.Sign(dirX) : facingSign;
-                        float curve = attackProgress < 0.25f
-                            ? -Mathf.Sin((attackProgress / 0.25f) * Mathf.PI * 0.5f) * 0.16f // fast pull-back
-                            : Mathf.Sin(((attackProgress - 0.25f) / 0.75f) * Mathf.PI) * 0.34f; // explosive slash forward
+                        float dirSign = Mathf.Abs(dirX) > 0.05f ? Mathf.Sign(dirX) : facingSign;
+                        float curve = attackProgress < 0.24f
+                            ? -Mathf.Sin((attackProgress / 0.24f) * Mathf.PI * 0.5f) * 0.19f
+                            : Mathf.Sin(((attackProgress - 0.24f) / 0.76f) * Mathf.PI) * 0.38f;
                         lungeX = dirSign * curve * upperMask;
-                        lungeY = atkPunch * 0.07f * upperMask;
+                        lungeY = atkPunch * 0.08f * upperMask;
                     }
 
-                    // 5. Squash & Stretch from step cadence or jump hop
-                    float stretchY = 1f + (hopHeight > 0.05f ? 0.07f : 0f) - atkPunch * 0.04f;
-                    float squashX = 1f / stretchY;
+                    // 6. Squash & Stretch synced to cadence, jumps, and impacts
+                    float strideStretch = 1f + (strideLift - 0.5f) * 0.045f * walkAmt;
+                    float stretchY = strideStretch + (hopHeight > 0.05f ? 0.08f : 0f) - atkPunch * 0.04f;
+                    float squashX = (1f / stretchY) * turnScaleX;
 
                     _deformedVerts[idx] = new Vector3(
-                        (ox * spinScaleX * squashX) + legStepX + hipSwayX + sprintLeanX + robeLagX + windRipple + chestBreathX + lungeX,
-                        (oy * stretchY) + stepBounce * Mathf.Lerp(0.3f, 1.0f, ny) + legLift + chestBreathY + lungeY + hopHeight,
+                        (ox * spinScaleX * squashX) + legStepX + kneePushX + hipSwayX + armSwingX + sprintLeanX + robeLagX + windRipple + chestBreathX + lungeX,
+                        (oy * stretchY) + stepBounce * Mathf.Lerp(0.28f, 1.0f, ny) + legLift + toeLiftY + armSwingY + crouchRunY + chestBreathY + lungeY + hopHeight,
                         0f
                     );
                     idx++;

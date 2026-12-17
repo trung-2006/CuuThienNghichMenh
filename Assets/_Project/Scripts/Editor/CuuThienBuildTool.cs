@@ -238,6 +238,26 @@ namespace CuuThien.Editor
                 mapImporter.SaveAndReimport();
             }
 
+            // 1b. Ensure all crisp painted UI icons & 2D sprites import with clean RGBA transparency & zero mip blur
+            AssetDatabase.Refresh();
+            foreach (string folder in new[] { "Assets/Resources/UI", "Assets/Resources/CharacterSprites" })
+            {
+                if (!Directory.Exists(folder)) continue;
+                foreach (string file in Directory.GetFiles(folder, "*.png"))
+                {
+                    string assetPath = file.Replace('\\', '/');
+                    var ti = AssetImporter.GetAtPath(assetPath) as TextureImporter;
+                    if (ti == null) continue;
+                    bool changed = false;
+                    if (ti.textureType != TextureImporterType.Default) { ti.textureType = TextureImporterType.Default; changed = true; }
+                    if (!ti.alphaIsTransparency) { ti.alphaIsTransparency = true; changed = true; }
+                    if (ti.mipmapEnabled) { ti.mipmapEnabled = false; changed = true; }
+                    if (ti.wrapMode != TextureWrapMode.Clamp) { ti.wrapMode = TextureWrapMode.Clamp; changed = true; }
+                    if (ti.filterMode != FilterMode.Bilinear) { ti.filterMode = FilterMode.Bilinear; changed = true; }
+                    if (changed) ti.SaveAndReimport();
+                }
+            }
+
             // 2. PanelSettings with UnityDefaultRuntimeTheme.tss
             PanelSettings ps = AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelSettingsPath);
             if (ps == null)

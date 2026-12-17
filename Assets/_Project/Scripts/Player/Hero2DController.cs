@@ -8,10 +8,11 @@ namespace CuuThien.Player
 {
     /// <summary>
     /// Fluid 2D Action Cultivator Controller for Cửu Thiên Nghịch Mệnh (WebGL 2D):
-    /// - Uses the actual painted front/back Concept Art sprites (all 5 Roles x Male/Female)
-    /// - Smooth WASD / Arrow movement clamped cleanly inside painted stone courtyards, gate, arched bridge, bamboo road, and boss altar
-    /// - Procedural walk bounce, tilt, directional flip, front/back switch, martial Space hop, Shift dash + sprite afterimages
-    /// - 3-Hit Combo, Role-specific Skill [1], Dash Attack [2], Grand 8-Sword Ultimate [3], Triple Lôi Kiếp [B]
+    /// - Uses all 10 painted Front/Back Concept Art sprites (5 Roles x Male/Female)
+    /// - Smooth Walk -> Run acceleration, Shift Dash/Sprint with afterimages, synced footstep dust
+    /// - Bridge-aware Smart Auto-Navigate (click Quest to auto-run across gate & bridge) + Auto-Battle
+    /// - Floating glowing Blue Spirit Sword orbiting relic (Thần Kiếm 3 Ngày)
+    /// - 3-Hit Combo, Role-specific Skill [1], Dash Attack [2], Grand 8-Sword Ultimate [3], Lôi Kiếp [B]
     /// </summary>
     public class Hero2DController : MonoBehaviour, ICuuThienHero
     {
@@ -34,8 +35,8 @@ namespace CuuThien.Player
         public int sectReputation;
         public bool inputBlockedByUi = true;
 
-        public float moveSpeed = 5.8f;
-        public float dashSpeed = 14.5f;
+        public float moveSpeed = 5.9f;
+        public float dashSpeed = 14.8f;
 
         // ICuuThienHero properties
         public string HeroName => heroName;
@@ -51,6 +52,9 @@ namespace CuuThien.Player
         public float CurrentMp => currentMp;
         public int CurrentQi => currentQi;
         public int RequiredQi => requiredQi;
+        public int BaseAttack => baseAttack;
+        public int MeridianLevel { get; private set; }
+        public bool HasSpiritSwordBuff { get; private set; }
         public int SilverGold { get => silverGold; set => silverGold = value; }
         public int SectReputation { get => sectReputation; set => sectReputation = value; }
         public bool InputBlockedByUi { get => inputBlockedByUi; set => inputBlockedByUi = value; }
@@ -65,6 +69,10 @@ namespace CuuThien.Player
         public float ShowcaseYaw { get; set; }
         public float ShowcaseZoom { get; set; } = 3.15f;
 
+        public bool AutoBattle { get; set; }
+        public bool IsAutoNavigating => _autoNavActive;
+        public string AutoNavLabel => _autoNavLabel;
+
         public Func<Vector2, Vector2> ClampWalkableFunc;
 
         public event Action<string, Color> OnNotice;
@@ -77,20 +85,33 @@ namespace CuuThien.Player
         private Sprite _curSprite;
         private bool _curFlip;
         private float _lastWorldH;
-        public bool AutoBattle { get; set; }
         private SpriteRenderer _shadowSr;
         private Sprite _frontSprite, _backSprite;
         private TrailRenderer _trail;
 
+        // Orbiting Spirit Sword visual (Thần Kiếm Hộ Thể)
+        private Transform _spiritSwordPivot;
+        private SpriteRenderer _spiritSwordSr;
+        private SpriteRenderer _spiritSwordGlow;
+
+        // Movement & gait state
         private Vector2 _facing = Vector2.down;
+        private Vector2 _smoothVel;
+        private float _runWarmup;
         private float _dashTimer, _dashCd, _basicCd, _comboReset;
         private Vector2 _dashDir;
         private int _comboStep, _attackStyle;
         private float _attackTimer, _attackDur = 0.24f;
         private float _hopTimer, _hopDur = 0.34f;
-        private float _gaitPhase, _gaitBlend, _footstepTimer, _flashTimer;
+        private float _gaitPhase, _gaitBlend, _footstepCd, _flashTimer;
         private float _shakeTimer, _shakeAmp;
         private Vector3 _smoothedCamPos;
+
+        // Smart Auto-Navigate state
+        private bool _autoNavActive;
+        private Vector2 _autoNavTarget;
+        private string _autoNavLabel = string.Empty;
+        private bool _autoNavInteractOnArrive;
 
         private AudioSource _sfx;
         private AudioClip _clipSlash, _clipSkill, _clipDash, _clipThunder;
@@ -160,7 +181,7 @@ namespace CuuThien.Player
             trailGo.transform.SetParent(_visual, false);
             trailGo.transform.localPosition = new Vector3(0.45f, 0.9f, 0f);
             _trail = trailGo.AddComponent<TrailRenderer>();
-            _trail.time = 0.20f;
+            _trail.time = 0.22f;
             _trail.startWidth = 0.34f;
             _trail.endWidth = 0.02f;
             _trail.emitting = false;
@@ -170,6 +191,38 @@ namespace CuuThien.Player
                 : new Material(Shader.Find("Sprites/Default"));
         }
 
+        private void BuildSpiritSwordVisual()
+        {
+            if (_spiritSwordPivot != null) return;
+            var pivot = new GameObject("SpiritSwordOrbit2D");
+            pivot.transform.SetParent(transform, false);
+            _spiritSwordPivot = pivot.transform;
+
+            var glowGo = new GameObject("SwordAura");
+            glowGo.transform.SetParent(_spiritSwordPivot, false);
+            glowGo.transform.localScale = Vector3.one * 1.15f;
+            _spiritSwordGlow = glowGo.AddComponent<SpriteRenderer>();
+            _spiritSwordGlow.sprite = SkillVfxManager2D.GetGlowCircleSprite();
+            _spiritSwordGlow.color = new Color(0.28f, 0.85f, 1f, 0.42f);
+
+            var swGo = new GameObject("SwordBlade");
+            swGo.transform.SetParent(_spiritSwordPivot, false);
+            _spiritSwordSr = swGo.AddComponent<SpriteRenderer>();
+            if (SkillVfxManager2D.SharedParticleBaseMat != null)
+                _spiritSwordSr.sharedMaterial = SkillVfxManager2D.SharedParticleBaseMat;
+
+            var tex = Resources.Load<Texture2D>("UI/icon_thankiem");
+            if (tex != null)
+            {
+                _spiritSwordSr.sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), tex.height / 1.35f);
+            }
+            else
+            {
+                _spiritSwordSr.sprite = SkillVfxManager2D.GetGlowCircleSprite();
+                _spiritSwordSr.color = CuuThienPalette.AccentCyan;
+            }
+        }
+
         public void RebuildCharacterVisuals()
         {
             string id = ExternalModelLoader3D.GetHeroModelId(combatRole, isFemale);
@@ -177,7 +230,6 @@ namespace CuuThien.Player
             _frontSprite = BillboardCharacter3D.LoadSprite(id + "_front", h);
             _backSprite = BillboardCharacter3D.LoadSprite(id + "_back", h);
 
-            // Graceful fallback to same-role opposite-gender sprite if one variant is absent
             if (_frontSprite == null)
             {
                 string altId = ExternalModelLoader3D.GetHeroModelId(combatRole, !isFemale);
@@ -246,6 +298,7 @@ namespace CuuThien.Player
             {
                 ShowcaseYaw = 0f;
                 _facing = Vector2.down;
+                _smoothVel = Vector2.zero;
             }
         }
 
@@ -280,16 +333,63 @@ namespace CuuThien.Player
 
         private void ApplyRoleStats(CombatRole role)
         {
+            int bonusHp = MeridianLevel * 45 + (int)realmMajor * 180 + (int)realmMinor * 45;
+            int bonusAtk = MeridianLevel * 7 + (HasSpiritSwordBuff ? 15 : 0) + (int)realmMajor * 24 + (int)realmMinor * 6;
             switch (role)
             {
-                case CombatRole.KiemTu: maxHp = 420; baseAttack = 48; moveSpeed = 6.0f; break;
-                case CombatRole.DaoTu:  maxHp = 480; baseAttack = 54; moveSpeed = 5.5f; break;
-                case CombatRole.PhapTu: maxHp = 370; baseAttack = 60; moveSpeed = 5.6f; break;
-                case CombatRole.TheTu:  maxHp = 620; baseAttack = 44; moveSpeed = 5.4f; break;
-                case CombatRole.LinhTu: maxHp = 420; baseAttack = 48; moveSpeed = 5.8f; break;
+                case CombatRole.KiemTu: maxHp = 420 + bonusHp; baseAttack = 48 + bonusAtk; moveSpeed = 6.1f; break;
+                case CombatRole.DaoTu:  maxHp = 480 + bonusHp; baseAttack = 54 + bonusAtk; moveSpeed = 5.6f; break;
+                case CombatRole.PhapTu: maxHp = 370 + bonusHp; baseAttack = 60 + bonusAtk; moveSpeed = 5.7f; break;
+                case CombatRole.TheTu:  maxHp = 620 + bonusHp; baseAttack = 44 + bonusAtk; moveSpeed = 5.5f; break;
+                case CombatRole.LinhTu: maxHp = 420 + bonusHp; baseAttack = 48 + bonusAtk; moveSpeed = 5.9f; break;
             }
             currentHp = Mathf.Min(maxHp, Mathf.Max(currentHp, maxHp));
             currentMp = maxMp;
+        }
+
+        public void ApplyItemOrUpgrade(int addMaxHp, int addAtk, int healHp, float healMp, int addQi, bool incrementMeridian = false)
+        {
+            if (addMaxHp > 0) { maxHp += addMaxHp; currentHp = Mathf.Min(maxHp, currentHp + addMaxHp); }
+            if (addAtk > 0) baseAttack += addAtk;
+            if (healHp > 0) currentHp = Mathf.Min(maxHp, currentHp + healHp);
+            if (healMp > 0f) currentMp = Mathf.Min(maxMp, currentMp + healMp);
+            if (addQi > 0) currentQi += addQi;
+            if (incrementMeridian) MeridianLevel++;
+
+            Color fxCol = incrementMeridian ? CuuThienPalette.AccentGold : CuuThienPalette.AccentCyan;
+            SkillVfxManager2D.Instance?.SpawnShockwaveRing(transform.position + Vector3.up * 0.1f, fxCol, 2.3f, 0.32f);
+            SkillVfxManager2D.Instance?.EmitSparks(transform.position + Vector3.up * 0.9f, fxCol, 18);
+            PlaySfx(_clipSkill, 1.15f);
+            OnStatsUpdated?.Invoke();
+        }
+
+        public void ActivateSpiritSwordBuff()
+        {
+            if (HasSpiritSwordBuff) return;
+            HasSpiritSwordBuff = true;
+            baseAttack += 15;
+            BuildSpiritSwordVisual();
+            PlaySfx(_clipSkill, 1.2f);
+            SkillVfxManager2D.Instance?.SpawnShockwaveRing(transform.position + Vector3.up * 0.2f, CuuThienPalette.AccentCyan, 3.0f, 0.38f);
+            SkillVfxManager2D.Instance?.EmitSparks(transform.position + Vector3.up * 1.1f, CuuThienPalette.AccentCyan, 26);
+            OnNotice?.Invoke("Đã kích hoạt Thần Kiếm Hộ Thể (Tặng 3 Ngày): +15 Công Kích & Kiếm Linh hộ vệ!", CuuThienPalette.AccentCyan);
+            OnStatsUpdated?.Invoke();
+        }
+
+        public void StartAutoNavigate(Vector2 targetPos, string label, bool autoInteractOnArrive = true)
+        {
+            AutoBattle = false;
+            _autoNavActive = true;
+            _autoNavTarget = targetPos;
+            _autoNavLabel = label;
+            _autoNavInteractOnArrive = autoInteractOnArrive;
+            OnNotice?.Invoke($"Đang tự động di chuyển tới: {label}...", CuuThienPalette.AccentCyan);
+        }
+
+        public void StopAutoNavigate()
+        {
+            _autoNavActive = false;
+            _autoNavLabel = string.Empty;
         }
 
         private void Update()
@@ -303,20 +403,29 @@ namespace CuuThien.Player
                 float s = Input.GetAxis("Mouse ScrollWheel");
                 if (Mathf.Abs(s) > 0.001f)
                     ShowcaseZoom = Mathf.Clamp(ShowcaseZoom - s * 1.8f, 2.2f, 4.8f);
-                // Walk-in-place while auto-rotating so the creation screen shows a running cycle
-                float showcasePose = AutoRotateShowcase ? 0.82f : 0f;
-                _gaitBlend = Mathf.MoveTowards(_gaitBlend, showcasePose, dt * 2.4f);
+                float showcasePose = AutoRotateShowcase ? 0.85f : 0f;
+                _gaitBlend = Mathf.MoveTowards(_gaitBlend, showcasePose, dt * 2.8f);
             }
             else if (IsAlive && !inputBlockedByUi)
             {
-                if (AutoBattle && (Mathf.Abs(Input.GetAxisRaw("Horizontal")) > 0.1f || Mathf.Abs(Input.GetAxisRaw("Vertical")) > 0.1f))
+                bool manualMove = Mathf.Abs(Input.GetAxisRaw("Horizontal")) > 0.1f || Mathf.Abs(Input.GetAxisRaw("Vertical")) > 0.1f;
+                if (manualMove && (AutoBattle || _autoNavActive))
                 {
                     AutoBattle = false;
-                    OnNotice?.Invoke("Tắt Treo Máy (tự điều khiển).", CuuThienPalette.UiTextMuted);
+                    StopAutoNavigate();
+                    OnNotice?.Invoke("Đã chuyển sang tự điều khiển.", CuuThienPalette.UiTextMuted);
                 }
-                if (AutoBattle) HandleAutoBattle(dt);
+
+                if (_autoNavActive) HandleAutoNavigate(dt);
+                else if (AutoBattle) HandleAutoBattle(dt);
                 else HandleMovement2D(dt);
+
                 HandleCombatInputs();
+            }
+            else
+            {
+                _smoothVel = Vector2.Lerp(_smoothVel, Vector2.zero, dt * 10f);
+                _gaitBlend = Mathf.MoveTowards(_gaitBlend, 0f, dt * 8f);
             }
 
             _anim?.EnsureRenderable(SkillVfxManager2D.SharedParticleBaseMat);
@@ -324,12 +433,84 @@ namespace CuuThien.Player
                 AnimateMesh2D(dt);
             else
                 AnimateSprite2D(dt);
+
+            UpdateSpiritSwordOrbit();
+        }
+
+        private void UpdateSpiritSwordOrbit()
+        {
+            if (_spiritSwordPivot == null) return;
+            float t = Time.time;
+            float side = _curFlip ? -0.95f : 0.95f;
+            Vector3 desired = new Vector3(side + Mathf.Sin(t * 2.1f) * 0.14f, 1.45f + Mathf.Cos(t * 2.8f) * 0.18f, 0f);
+            _spiritSwordPivot.localPosition = Vector3.Lerp(_spiritSwordPivot.localPosition, desired, Time.deltaTime * 7f);
+            _spiritSwordPivot.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * 2.4f) * 10f + (_curFlip ? 12f : -12f));
+            int order = Mathf.RoundToInt(-transform.position.y * 100f) + 6;
+            if (_spiritSwordSr != null) _spiritSwordSr.sortingOrder = order;
+            if (_spiritSwordGlow != null) _spiritSwordGlow.sortingOrder = order - 1;
+        }
+
+        /// <summary>Bridge- and gate-aware waypoint helper so auto-run never snags on riverbanks.</summary>
+        private Vector2 GetNextSafeWaypoint(Vector2 cur, Vector2 finalTarget)
+        {
+            // Crossing the Spirit Stream (Arched Bridge at x=0, y=-2.2 .. +2.2)
+            if (cur.y < -2.1f && finalTarget.y > 2.1f)
+            {
+                if (cur.y < -9.2f && Mathf.Abs(cur.x) > 1.8f) return new Vector2(0f, -9.2f);
+                if (Mathf.Abs(cur.x) > 1.0f || cur.y < -2.4f) return new Vector2(0f, -2.1f);
+                return new Vector2(0f, 2.2f);
+            }
+            if (cur.y > 2.1f && finalTarget.y < -2.1f)
+            {
+                if (Mathf.Abs(cur.x) > 1.0f || cur.y > 2.4f) return new Vector2(0f, 2.1f);
+                return new Vector2(0f, -2.2f);
+            }
+            // Crossing Pagoda Gate opening (x=0, y=-9.0)
+            if (cur.y < -9.4f && finalTarget.y > -6.0f && Mathf.Abs(cur.x) > 1.9f)
+                return new Vector2(0f, -9.0f);
+            if (cur.y > -6.0f && finalTarget.y < -9.4f && Mathf.Abs(cur.x) > 1.9f)
+                return new Vector2(0f, -9.0f);
+
+            return finalTarget;
+        }
+
+        private void HandleAutoNavigate(float dt)
+        {
+            Vector2 pos = transform.position;
+            float distFinal = Vector2.Distance(pos, _autoNavTarget);
+            if (distFinal <= 1.35f)
+            {
+                bool shouldInteract = _autoNavInteractOnArrive;
+                string reached = _autoNavLabel;
+                StopAutoNavigate();
+                _gaitBlend = Mathf.MoveTowards(_gaitBlend, 0f, dt * 9f);
+                if (shouldInteract && CuuThien.World.ThanhVanTran2DWorld.Instance != null)
+                {
+                    CuuThien.World.ThanhVanTran2DWorld.Instance.TriggerNearestInteraction();
+                }
+                else
+                {
+                    AutoBattle = true;
+                    OnNotice?.Invoke($"Đã tới {reached}! Tự động khai chiến!", CuuThienPalette.AccentGold);
+                }
+                return;
+            }
+
+            Vector2 wp = GetNextSafeWaypoint(pos, _autoNavTarget);
+            Vector2 dir = (wp - pos).normalized;
+            _facing = Vector2.Lerp(_facing, dir, dt * 10f).normalized;
+            float spd = moveSpeed * 1.18f;
+            pos += dir * (spd * dt);
+            if (ClampWalkableFunc != null) pos = ClampWalkableFunc(pos);
+            transform.position = new Vector3(pos.x, pos.y, 0f);
+            _gaitBlend = Mathf.MoveTowards(_gaitBlend, 1.18f, dt * 7f);
+            EmitSyncedFootstepDust(dt, true);
         }
 
         private void HandleAutoBattle(float dt)
         {
             CuuThien.World.Enemy2DAI target = null;
-            float best = 14f;
+            float best = 38f;
             foreach (var e in UnityEngine.Object.FindObjectsByType<CuuThien.World.Enemy2DAI>(FindObjectsSortMode.None))
             {
                 if (e == null || !e.IsAlive) continue;
@@ -344,23 +525,41 @@ namespace CuuThien.Player
             }
 
             Vector2 pos = transform.position;
-            Vector2 to = (Vector2)target.transform.position - pos;
-            float dist = to.magnitude;
-            if (dist > 0.01f) _facing = to / dist;
+            Vector2 toTarget = (Vector2)target.transform.position - pos;
+            float dist = toTarget.magnitude;
 
-            if (dist > 1.5f)
+            if (dist > 1.55f)
             {
-                pos += _facing * (moveSpeed * dt);
+                Vector2 wp = GetNextSafeWaypoint(pos, target.transform.position);
+                Vector2 dir = (wp - pos).normalized;
+                if (dir.sqrMagnitude > 0.01f) _facing = dir;
+                pos += dir * (moveSpeed * 1.08f * dt);
                 if (ClampWalkableFunc != null) pos = ClampWalkableFunc(pos);
                 transform.position = new Vector3(pos.x, pos.y, 0f);
-                _gaitBlend = Mathf.MoveTowards(_gaitBlend, 1f, dt * 6f);
+                _gaitBlend = Mathf.MoveTowards(_gaitBlend, 1.08f, dt * 6.5f);
+                EmitSyncedFootstepDust(dt, false);
             }
             else
             {
-                _gaitBlend = Mathf.MoveTowards(_gaitBlend, 0f, dt * 7f);
-                if (SkillCooldowns[2] <= 0f && currentMp >= 60f && target.isBoss) TryCastSkill(2);
-                else if (SkillCooldowns[0] <= 0f && currentMp >= 40f) TryCastSkill(0);
+                if (dist > 0.01f) _facing = toTarget / dist;
+                _gaitBlend = Mathf.MoveTowards(_gaitBlend, 0f, dt * 8f);
+                if (SkillCooldowns[2] <= 0f && currentMp >= 45f && (target.isBoss || best < 2.5f)) TryCastSkill(2);
+                else if (SkillCooldowns[0] <= 0f && currentMp >= 20f) TryCastSkill(0);
+                else if (SkillCooldowns[1] <= 0f && currentMp >= 28f) TryCastSkill(1);
                 else TryBasicAttack();
+            }
+        }
+
+        private void EmitSyncedFootstepDust(float dt, bool sprinting)
+        {
+            if (_footstepCd > 0f) _footstepCd -= dt;
+            bool trigger = (_anim != null && _anim.JustPlantedFoot) || _footstepCd <= -0.22f;
+            if (trigger && _footstepCd <= 0f)
+            {
+                _footstepCd = sprinting ? 0.19f : 0.27f;
+                SkillVfxManager2D.Instance?.EmitFootstepDust(transform.position);
+                if (sprinting)
+                    SkillVfxManager2D.Instance?.EmitSparks(transform.position + Vector3.up * 0.25f, SkillVfxManager3D.GetRoleColor(combatRole), 2);
             }
         }
 
@@ -388,7 +587,7 @@ namespace CuuThien.Player
             else
             {
                 showBack = _backSprite != null && _facing.y > 0.35f;
-                if (Mathf.Abs(_facing.x) > 0.15f) flipX = _facing.x > 0f;
+                if (Mathf.Abs(_facing.x) > 0.12f) flipX = _facing.x > 0f;
                 if (showBack) flipX = !flipX;
             }
 
@@ -410,8 +609,9 @@ namespace CuuThien.Player
             _anim.SetColor(_flashTimer > 0f ? Color.Lerp(baseC, CuuThienPalette.AccentCrimson, 0.78f) : baseC);
             if (_shadowSr != null)
             {
-                float squat = 1f - Mathf.Clamp01(hop) * 0.28f;
-                _shadowSr.transform.localScale = new Vector3(1.15f * (1f + hop * 0.15f), 0.45f * squat, 1f);
+                float lift = Mathf.Clamp01(hop + _anim.LastStepLift * 0.25f);
+                float squat = 1f - lift * 0.26f;
+                _shadowSr.transform.localScale = new Vector3(1.15f * (1f - lift * 0.14f), 0.45f * squat, 1f);
             }
         }
 
@@ -443,6 +643,7 @@ namespace CuuThien.Player
             float h = Input.GetAxisRaw("Horizontal");
             float v = Input.GetAxisRaw("Vertical");
             Vector2 move = new Vector2(h, v).normalized;
+            bool holdingSprint = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
 
             if (Input.GetKeyDown(KeyCode.LeftShift) && _dashCd <= 0f && _dashTimer <= 0f)
             {
@@ -455,23 +656,29 @@ namespace CuuThien.Player
             {
                 _dashTimer -= dt;
                 pos += _dashDir * (dashSpeed * dt);
-                _gaitBlend = Mathf.MoveTowards(_gaitBlend, 1f, dt * 10f);
+                _smoothVel = _dashDir * dashSpeed;
+                _gaitBlend = Mathf.MoveTowards(_gaitBlend, 1.35f, dt * 12f);
             }
             else if (move.sqrMagnitude > 0.01f)
             {
-                pos += move * (moveSpeed * dt);
-                _facing = move;
-                _gaitBlend = Mathf.MoveTowards(_gaitBlend, 1f, dt * 6f);
-                _footstepTimer -= dt;
-                if (_footstepTimer <= 0f)
-                {
-                    _footstepTimer = 0.30f;
-                    SkillVfxManager2D.Instance?.EmitFootstepDust(transform.position);
-                }
+                // Smooth Walk -> Run ramp: starts briskly at walk speed, builds cleanly into full run
+                _runWarmup = Mathf.MoveTowards(_runWarmup, holdingSprint ? 1.32f : 1.0f, dt * 2.6f);
+                float spdMult = Mathf.Lerp(0.72f, 1.0f, Mathf.Clamp01(_runWarmup)) * (holdingSprint ? 1.28f : 1.0f);
+                Vector2 targetVel = move * (moveSpeed * spdMult);
+                _smoothVel = Vector2.Lerp(_smoothVel, targetVel, Mathf.Clamp01(dt * 12f));
+                pos += _smoothVel * dt;
+
+                _facing = Vector2.Lerp(_facing, move, Mathf.Clamp01(dt * 14f)).normalized;
+                float targetBlend = Mathf.Lerp(0.58f, holdingSprint ? 1.28f : 1.0f, Mathf.Clamp01(_runWarmup));
+                _gaitBlend = Mathf.MoveTowards(_gaitBlend, targetBlend, dt * 7.5f);
+                EmitSyncedFootstepDust(dt, holdingSprint);
             }
             else
             {
-                _gaitBlend = Mathf.MoveTowards(_gaitBlend, 0f, dt * 7f);
+                _runWarmup = Mathf.MoveTowards(_runWarmup, 0f, dt * 5f);
+                _smoothVel = Vector2.Lerp(_smoothVel, Vector2.zero, Mathf.Clamp01(dt * 13f));
+                if (_smoothVel.sqrMagnitude > 0.04f) pos += _smoothVel * dt;
+                _gaitBlend = Mathf.MoveTowards(_gaitBlend, 0f, dt * 8.5f);
             }
 
             if (Input.GetKeyDown(KeyCode.Space) && _hopTimer <= 0f)
@@ -508,7 +715,6 @@ namespace CuuThien.Player
 
         private void HandleCombatInputs()
         {
-            if (Input.GetMouseButtonDown(0)) TryBasicAttack();
             if (Input.GetKeyDown(KeyCode.Alpha1)) TryCastSkill(0);
             if (Input.GetKeyDown(KeyCode.Alpha2)) TryCastSkill(1);
             if (Input.GetKeyDown(KeyCode.Alpha3)) TryCastSkill(2);
@@ -530,7 +736,6 @@ namespace CuuThien.Player
             _attackDur = _comboStep == 3 ? 0.30f : 0.20f;
             _attackTimer = _attackDur;
 
-            // Slight snappy step forward inside walkable area
             Vector2 nextPos = (Vector2)transform.position + _facing * (_comboStep == 3 ? 0.42f : 0.22f);
             if (ClampWalkableFunc != null) nextPos = ClampWalkableFunc(nextPos);
             transform.position = new Vector3(nextPos.x, nextPos.y, 0f);
@@ -651,6 +856,8 @@ namespace CuuThien.Player
             transform.position = new Vector3(spawnPos.x, spawnPos.y, 0f);
             currentHp = maxHp;
             currentMp = maxMp;
+            StopAutoNavigate();
+            AutoBattle = false;
             OnStatsUpdated?.Invoke();
         }
 
@@ -710,11 +917,11 @@ namespace CuuThien.Player
 
         private void _phaseTick(float dt, out float bob, out float roll, out float sx, out float sy, out float lateral)
         {
-            float idle = 1f - _gaitBlend;
-            _gaitPhase += dt * Mathf.Lerp(1.6f, 3.4f, Mathf.Max(_gaitBlend, 0.35f)) * Mathf.PI * 2f;
-            bob = Mathf.Abs(Mathf.Sin(_gaitPhase)) * 0.12f * _gaitBlend;
+            float idle = 1f - Mathf.Clamp01(_gaitBlend);
+            _gaitPhase += dt * Mathf.Lerp(1.6f, 3.4f, Mathf.Max(Mathf.Clamp01(_gaitBlend), 0.35f)) * Mathf.PI * 2f;
+            bob = Mathf.Abs(Mathf.Sin(_gaitPhase)) * 0.12f * Mathf.Clamp01(_gaitBlend);
             bob += Mathf.Sin(Time.time * 2.2f) * 0.045f * idle;
-            roll = Mathf.Sin(_gaitPhase) * 4.5f * _gaitBlend - _facing.x * 5.5f * _gaitBlend;
+            roll = Mathf.Sin(_gaitPhase) * 4.5f * Mathf.Clamp01(_gaitBlend) - _facing.x * 5.5f * Mathf.Clamp01(_gaitBlend);
             roll += Mathf.Sin(Time.time * 1.35f) * 2.2f * idle;
             sx = 1f + Mathf.Sin(Time.time * 2.2f) * 0.02f * idle;
             sy = 1f + Mathf.Sin(Time.time * 2.2f) * 0.03f * idle;
@@ -769,7 +976,6 @@ namespace CuuThien.Player
                 finalPos.x += jitter.x;
                 finalPos.y += jitter.y;
             }
-            // Clamp camera cleanly within the 24 x 42.66 painted map bounds
             float halfH = _mainCam.orthographicSize;
             float halfW = halfH * _mainCam.aspect;
             finalPos.x = Mathf.Clamp(finalPos.x, Mathf.Min(0f, -12f + halfW), Mathf.Max(0f, 12f - halfW));

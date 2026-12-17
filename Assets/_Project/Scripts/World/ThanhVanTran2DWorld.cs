@@ -10,10 +10,9 @@ namespace CuuThien.World
 {
     /// <summary>
     /// 2D Painted World Controller for "Thanh Vân Trấn – Huyết Ấn Thanh Vân" (WebGL 2D):
-    /// - Uses the hand-painted 2D Dark Xianxia map (Map_ThanhVanTran_2D) with zero 3D plastic cubes
-    /// - Spawns painted Tô Vân Ninh, Lạc Vô Trần, 3 glowing Huyết Ấn clues, Yêu Thú Trúc Lâm,
-    ///   Tu Sĩ Huyết Ấn, and Thủ Lĩnh Huyền Thiên Boss with Y-sorted crisp SpriteRenderers
-    /// - Clamps player movement smoothly onto the stone plaza, archway gate, arched bridge, bamboo road, and Boss altar
+    /// - Hand-painted Dark Xianxia 2D map (Map_ThanhVanTran_2D)
+    /// - Living SpriteDeformAnimator2D on Hero, NPCs (breathing/robe sway), Enemies, and Boss (stride + attack lunge)
+    /// - Floating MMORPG World Nameplates + Active Quest Auto-Nav targeting
     /// </summary>
     public class ThanhVanTran2DWorld : MonoBehaviour, ICuuThienWorld
     {
@@ -38,7 +37,12 @@ namespace CuuThien.World
 
         private readonly List<WorldInteractable3D> _interactables = new();
         private readonly List<SpriteRenderer> _lanternHalos = new();
+        private readonly List<SpriteDeformAnimator2D> _npcAnimators = new();
+        private readonly List<Enemy2DAI> _enemies = new();
         private readonly Vector2 _townSpawnPos = new(0f, -15.6f);
+
+        private Transform _npcVanNinhTf, _npcLacVoTranTf;
+        private Enemy2DAI _bossAi;
 
         // Walkable regions mapped precisely onto Map_ThanhVanTran_2D (24w x 42.66h)
         private static readonly Rect[] WalkableZones =
@@ -123,38 +127,44 @@ namespace CuuThien.World
         {
             var root = new GameObject("_NPCs_And_Clues_2D").transform;
 
-            SpawnNpc2D(root, "Tô Vân Ninh", new Vector2(-2.2f, -10.9f), "NPC_ToVanNinh", InteractableKind.NpcToVanNinh, CuuThienPalette.AccentCyan);
-            SpawnNpc2D(root, "Lạc Vô Trần", new Vector2(2.7f, -11.3f), "NPC_LacVoTran", InteractableKind.NpcLacVoTran, CuuThienPalette.AccentGold);
+            _npcVanNinhTf = SpawnNpc2D(root, "Tô Vân Ninh", new Vector2(-2.2f, -10.9f), "NPC_ToVanNinh", InteractableKind.NpcToVanNinh, CuuThienPalette.AccentCyan);
+            _npcLacVoTranTf = SpawnNpc2D(root, "Lạc Vô Trần", new Vector2(2.7f, -11.3f), "NPC_LacVoTran", InteractableKind.NpcLacVoTran, CuuThienPalette.AccentGold);
 
             SpawnClue2D(root, 1, new Vector2(-5.4f, -13.6f), "Huyết Ấn #1 — Khắc trên cột gỗ cháy sém: mang kiếm ý chuẩn mực của tu sĩ Chính Đạo, không phải Ma tộc!");
             SpawnClue2D(root, 2, new Vector2(2.2f, -3.5f),    "Huyết Ấn #2 — Mảnh ngọc bài vỡ bên Cầu Suối Linh: dấu hiệu phong ấn dẫn thẳng tới Đàn Pháp phía Bắc.");
             SpawnClue2D(root, 3, new Vector2(-2.7f, 7.6f),   "Huyết Ấn #3 — Bùa trận hút linh khí giấu trong rừng trúc: Tông môn Chính Đạo đã tàn sát trấn để đoạt linh mạch!");
         }
 
-        private void SpawnNpc2D(Transform parent, string npcName, Vector2 pos, string spriteId, InteractableKind kind, Color auraColor)
+        private Transform SpawnNpc2D(Transform parent, string npcName, Vector2 pos, string spriteId, InteractableKind kind, Color auraColor)
         {
             var go = new GameObject("NPC_" + npcName);
             go.transform.SetParent(parent, false);
             go.transform.position = new Vector3(pos.x, pos.y, 0f);
+
+            int sortOrder = Mathf.RoundToInt(-pos.y * 100f);
+            float h = kind == InteractableKind.NpcToVanNinh ? 2.24f : 2.38f;
 
             var sh = new GameObject("Shadow").AddComponent<SpriteRenderer>();
             sh.transform.SetParent(go.transform, false);
             sh.transform.localScale = new Vector3(1.1f, 0.42f, 1f);
             sh.sprite = SkillVfxManager2D.GetGlowCircleSprite();
             sh.color = new Color(0f, 0f, 0f, 0.58f);
-            sh.sortingOrder = Mathf.RoundToInt(-pos.y * 100f) - 5;
+            sh.sortingOrder = sortOrder - 5;
 
-            var vis = new GameObject("Sprite").AddComponent<SpriteRenderer>();
-            vis.transform.SetParent(go.transform, false);
-            vis.sprite = BillboardCharacter3D.LoadSprite(spriteId + "_front", kind == InteractableKind.NpcToVanNinh ? 2.22f : 2.35f);
-            if (baseSpriteMaterial != null) vis.sharedMaterial = baseSpriteMaterial;
-            vis.sortingOrder = Mathf.RoundToInt(-pos.y * 100f);
+            var visGo = new GameObject("SpriteDeform");
+            visGo.transform.SetParent(go.transform, false);
+            Sprite spr = BillboardCharacter3D.LoadSprite(spriteId + "_front", h);
+            var deform = visGo.AddComponent<SpriteDeformAnimator2D>();
+            deform.Initialize(baseSpriteMaterial ?? SkillVfxManager2D.SharedParticleBaseMat, h);
+            deform.SetSprite(spr);
+            deform.SetSortingOrder(sortOrder);
+            _npcAnimators.Add(deform);
 
-            // Overhead quest beacon orb
+            // Soft overhead quest beacon orb
             var beacon = new GameObject("QuestBeacon").AddComponent<SpriteRenderer>();
             beacon.transform.SetParent(go.transform, false);
-            beacon.transform.localPosition = new Vector3(0f, 2.55f, 0f);
-            beacon.transform.localScale = Vector3.one * 0.48f;
+            beacon.transform.localPosition = new Vector3(0f, h + 0.35f, 0f);
+            beacon.transform.localScale = Vector3.one * 0.42f;
             beacon.sprite = SkillVfxManager2D.GetGlowCircleSprite();
             beacon.color = auraColor;
             beacon.sortingOrder = 4900;
@@ -163,6 +173,7 @@ namespace CuuThien.World
             inter.kind = kind;
             inter.label = $"[F] Đối thoại với {npcName}";
             _interactables.Add(inter);
+            return go.transform;
         }
 
         private void SpawnClue2D(Transform parent, int index, Vector2 pos, string text)
@@ -219,10 +230,10 @@ namespace CuuThien.World
                 SpawnEnemyUnit2D(root, isBeast ? "Yêu Thú Trúc Lâm" : "Tu Sĩ Huyết Ấn", mobPositions[i], isBoss: false, isBeast: isBeast);
             }
 
-            SpawnEnemyUnit2D(root, "Thủ Lĩnh Huyền Thiên [BOSS]", new Vector2(0f, 14.3f), isBoss: true, isBeast: false);
+            _bossAi = SpawnEnemyUnit2D(root, "Thủ Lĩnh Huyền Thiên", new Vector2(0f, 14.3f), isBoss: true, isBeast: false);
         }
 
-        private void SpawnEnemyUnit2D(Transform parent, string name, Vector2 pos, bool isBoss, bool isBeast)
+        private Enemy2DAI SpawnEnemyUnit2D(Transform parent, string name, Vector2 pos, bool isBoss, bool isBeast)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
@@ -233,36 +244,27 @@ namespace CuuThien.World
 
             var sh = new GameObject("Shadow").AddComponent<SpriteRenderer>();
             sh.transform.SetParent(go.transform, false);
-            sh.transform.localScale = new Vector3(isBoss ? 1.8f : 1.15f, isBoss ? 0.65f : 0.45f, 1f);
+            sh.transform.localScale = new Vector3(isBoss ? 1.85f : 1.15f, isBoss ? 0.65f : 0.45f, 1f);
             sh.sprite = SkillVfxManager2D.GetGlowCircleSprite();
             sh.color = new Color(0f, 0f, 0f, 0.58f);
 
-            var vis = new GameObject("Sprite").AddComponent<SpriteRenderer>();
-            vis.transform.SetParent(go.transform, false);
-            vis.sprite = BillboardCharacter3D.LoadSprite(spriteId + "_front", h);
-            if (baseSpriteMaterial != null) vis.sharedMaterial = baseSpriteMaterial;
-
-            // 2D overhead HP bar
-            var hpTrack = new GameObject("HpBar").transform;
-            hpTrack.SetParent(go.transform, false);
-            hpTrack.localPosition = new Vector3(0f, h + 0.25f, 0f);
-            var hpFillGo = new GameObject("Fill");
-            hpFillGo.transform.SetParent(hpTrack, false);
-            var hpSr = hpFillGo.AddComponent<SpriteRenderer>();
-            hpSr.sprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 4f);
-            hpSr.color = isBoss ? CuuThienPalette.AccentCrimson : CuuThienPalette.AccentGold;
-            hpSr.sortingOrder = 4950;
-            float barW = isBoss ? 2.2f : 1.25f;
-            hpFillGo.transform.localScale = new Vector3(barW, 0.14f, 1f);
+            var visGo = new GameObject("SpriteDeform");
+            visGo.transform.SetParent(go.transform, false);
+            Sprite spr = BillboardCharacter3D.LoadSprite(spriteId + "_front", h);
+            var deform = visGo.AddComponent<SpriteDeformAnimator2D>();
+            deform.Initialize(baseSpriteMaterial ?? SkillVfxManager2D.SharedParticleBaseMat, h);
+            deform.SetSprite(spr);
 
             var ai = go.AddComponent<Enemy2DAI>();
             ai.enemyName = name;
             ai.isBoss = isBoss;
+            ai.worldHeight = h;
             ai.maxHp = isBoss ? 680 : 180;
             ai.attackDamage = isBoss ? 34 : 16;
             ai.qiReward = isBoss ? 180 : 48;
             ai.goldReward = isBoss ? 350 : 45;
-            ai.Init2D(vis, sh, hpFillGo.transform, barW);
+            ai.Init2D(deform, sh);
+            _enemies.Add(ai);
 
             ai.OnDefeated += defeated =>
             {
@@ -283,6 +285,7 @@ namespace CuuThien.World
                     StartCoroutine(RespawnEnemyAfter(go, ai, 12f));
                 }
             };
+            return ai;
         }
 
         private static IEnumerator RespawnEnemyAfter(GameObject go, Enemy2DAI ai, float delay)
@@ -314,12 +317,22 @@ namespace CuuThien.World
 
         private void Update()
         {
+            float dt = Time.deltaTime;
             for (int i = 0; i < _lanternHalos.Count; i++)
             {
                 if (_lanternHalos[i] == null) continue;
                 float pulse = 0.16f + Mathf.Sin(Time.time * 2.4f + i * 1.1f) * 0.045f;
                 var c = _lanternHalos[i].color;
                 _lanternHalos[i].color = new Color(c.r, c.g, c.b, pulse);
+            }
+
+            // Living idle breathing & gentle moonlight robe breeze on NPCs
+            for (int i = 0; i < _npcAnimators.Count; i++)
+            {
+                var anim = _npcAnimators[i];
+                if (anim == null) continue;
+                anim.EnsureRenderable(baseSpriteMaterial ?? SkillVfxManager2D.SharedParticleBaseMat);
+                anim.TickAnimation(dt, 0f, Vector2.down, 0f, 0, 0f);
             }
 
             if (Hero == null) return;
@@ -338,6 +351,151 @@ namespace CuuThien.World
                 if (it == null || it.used) continue;
                 float d = Vector2.Distance(hp, it.transform.position);
                 if (d < best) { best = d; NearestInteractable = it; }
+            }
+        }
+
+        public void TriggerNearestInteraction()
+        {
+            FindNearestInteractable();
+            if (NearestInteractable != null) TriggerInteraction(NearestInteractable);
+        }
+
+        public bool TryGetActiveQuestTarget(out Vector2 worldPos, out string targetName, out bool interactOnArrive)
+        {
+            if (QuestStep == HuyetAnStep.TalkToVanNinh || QuestStep == HuyetAnStep.MakeMoralChoice)
+            {
+                worldPos = _npcVanNinhTf != null ? (Vector2)_npcVanNinhTf.position : new Vector2(-2.2f, -10.9f);
+                targetName = "Tô Vân Ninh";
+                interactOnArrive = true;
+                return true;
+            }
+            if (QuestStep == HuyetAnStep.InvestigateClues)
+            {
+                WorldInteractable3D nearest = null;
+                float best = float.MaxValue;
+                Vector2 hp = Hero != null ? (Vector2)Hero.transform.position : _townSpawnPos;
+                foreach (var it in _interactables)
+                {
+                    if (it == null || it.used || it.kind != InteractableKind.HuyetAnClue) continue;
+                    float d = Vector2.Distance(hp, it.transform.position);
+                    if (d < best) { best = d; nearest = it; }
+                }
+                if (nearest != null)
+                {
+                    worldPos = nearest.transform.position;
+                    targetName = $"Huyết Ấn #{nearest.clueIndex}";
+                    interactOnArrive = true;
+                    return true;
+                }
+            }
+            if (QuestStep == HuyetAnStep.DefeatSectBoss && _bossAi != null && _bossAi.IsAlive)
+            {
+                worldPos = _bossAi.transform.position;
+                targetName = "Thủ Lĩnh Huyền Thiên [BOSS]";
+                interactOnArrive = false;
+                return true;
+            }
+
+            // Default: nearest alive monster for farming
+            Enemy2DAI bestMob = null;
+            float bestD = float.MaxValue;
+            Vector2 hPos = Hero != null ? (Vector2)Hero.transform.position : _townSpawnPos;
+            foreach (var e in _enemies)
+            {
+                if (e == null || !e.IsAlive) continue;
+                float d = Vector2.Distance(hPos, e.transform.position);
+                if (d < bestD) { bestD = d; bestMob = e; }
+            }
+            if (bestMob != null)
+            {
+                worldPos = bestMob.transform.position;
+                targetName = bestMob.enemyName;
+                interactOnArrive = false;
+                return true;
+            }
+
+            worldPos = Vector2.zero;
+            targetName = string.Empty;
+            interactOnArrive = false;
+            return false;
+        }
+
+        public void CollectNameplates(List<WorldNameplateInfo> output)
+        {
+            output.Clear();
+            if (Hero != null && !Hero.isShowcaseMode)
+            {
+                output.Add(new WorldNameplateInfo
+                {
+                    Target = Hero.transform,
+                    Title = Hero.HasSpiritSwordBuff ? "<Thần Kiếm Hộ Thể>" : $"<{CuuThienLore.OriginName(Hero.Origin)}>",
+                    Name = Hero.HeroName,
+                    TitleColor = Hero.HasSpiritSwordBuff ? new Color(0.45f, 0.92f, 1f, 1f) : new Color(0.95f, 0.80f, 0.38f, 1f),
+                    NameColor = Color.white,
+                    HeightOffset = Hero.IsFemale ? 2.45f : 2.58f,
+                    HpRatio = Hero.MaxHp > 0 ? (float)Hero.CurrentHp / Hero.MaxHp : 1f,
+                    ShowHpBar = false,
+                    IsBoss = false
+                });
+            }
+
+            if (_npcVanNinhTf != null)
+            {
+                output.Add(new WorldNameplateInfo
+                {
+                    Target = _npcVanNinhTf,
+                    Title = "<Thanh Vân Kiếm Nữ>",
+                    Name = "Tô Vân Ninh",
+                    TitleColor = new Color(0.42f, 0.92f, 0.72f, 1f),
+                    NameColor = new Color(0.65f, 1f, 0.86f, 1f),
+                    HeightOffset = 2.48f,
+                    ShowHpBar = false
+                });
+            }
+            if (_npcLacVoTranTf != null)
+            {
+                output.Add(new WorldNameplateInfo
+                {
+                    Target = _npcLacVoTranTf,
+                    Title = "<Cổ Đại Kiếm Tu>",
+                    Name = "Lạc Vô Trần",
+                    TitleColor = new Color(0.95f, 0.78f, 0.36f, 1f),
+                    NameColor = new Color(1f, 0.93f, 0.72f, 1f),
+                    HeightOffset = 2.60f,
+                    ShowHpBar = false
+                });
+            }
+
+            foreach (var it in _interactables)
+            {
+                if (it == null || it.used || it.kind != InteractableKind.HuyetAnClue) continue;
+                output.Add(new WorldNameplateInfo
+                {
+                    Target = it.transform,
+                    Title = string.Empty,
+                    Name = $"◆ Huyết Ấn #{it.clueIndex}",
+                    TitleColor = CuuThienPalette.AccentGold,
+                    NameColor = new Color(1f, 0.48f, 0.42f, 1f),
+                    HeightOffset = 1.05f,
+                    ShowHpBar = false
+                });
+            }
+
+            foreach (var e in _enemies)
+            {
+                if (e == null || !e.IsAlive || !e.gameObject.activeInHierarchy) continue;
+                output.Add(new WorldNameplateInfo
+                {
+                    Target = e.transform,
+                    Title = e.isBoss ? "<Đàn Pháp Linh Mạch BOSS>" : string.Empty,
+                    Name = e.enemyName,
+                    TitleColor = new Color(1f, 0.72f, 0.28f, 1f),
+                    NameColor = e.isBoss ? new Color(1f, 0.38f, 0.36f, 1f) : new Color(1f, 0.86f, 0.62f, 1f),
+                    HeightOffset = e.worldHeight + 0.32f,
+                    HpRatio = e.maxHp > 0 ? Mathf.Clamp01((float)e.currentHp / e.maxHp) : 0f,
+                    ShowHpBar = true,
+                    IsBoss = e.isBoss
+                });
             }
         }
 
@@ -433,6 +591,7 @@ namespace CuuThien.World
     {
         public string enemyName = "Tu Sĩ Huyết Ấn";
         public bool isBoss;
+        public float worldHeight = 2.25f;
         public int maxHp = 180;
         public int currentHp = 180;
         public int attackDamage = 16;
@@ -443,18 +602,16 @@ namespace CuuThien.World
         public event Action<Enemy2DAI> OnDefeated;
 
         private Vector2 _homePos;
-        private SpriteRenderer _sr, _shadowSr;
-        private Transform _hpBar;
-        private float _hpBarMaxW;
-        private float _atkTimer, _flashTimer, _phase;
+        private SpriteDeformAnimator2D _anim;
+        private SpriteRenderer _shadowSr;
+        private float _atkTimer, _atkAnimTimer, _flashTimer, _moveBlend;
+        private Vector2 _facing = Vector2.down;
 
-        public void Init2D(SpriteRenderer sr, SpriteRenderer shadow, Transform hpBar, float barMaxW)
+        public void Init2D(SpriteDeformAnimator2D anim, SpriteRenderer shadow)
         {
             _homePos = transform.position;
-            _sr = sr;
+            _anim = anim;
             _shadowSr = shadow;
-            _hpBar = hpBar;
-            _hpBarMaxW = barMaxW;
             currentHp = maxHp;
         }
 
@@ -462,43 +619,40 @@ namespace CuuThien.World
         {
             transform.position = _homePos;
             currentHp = maxHp;
-            if (_sr != null) _sr.color = Color.white;
+            _anim?.SetColor(Color.white);
         }
 
         private void Update()
         {
             if (!IsAlive || ThanhVanTran2DWorld.Instance == null || ThanhVanTran2DWorld.Instance.Hero == null) return;
             var hero = ThanhVanTran2DWorld.Instance.Hero;
-
-            if (_hpBar != null)
-            {
-                float pct = maxHp > 0 ? Mathf.Clamp01((float)currentHp / maxHp) : 0f;
-                _hpBar.localScale = new Vector3(_hpBarMaxW * pct, 0.14f, 1f);
-            }
+            float dt = Time.deltaTime;
 
             if (_flashTimer > 0f)
             {
-                _flashTimer -= Time.deltaTime;
-                if (_sr != null) _sr.color = _flashTimer > 0f ? CuuThienPalette.AccentCrimson : Color.white;
+                _flashTimer -= dt;
+                _anim?.SetColor(_flashTimer > 0f ? CuuThienPalette.AccentCrimson : Color.white);
             }
-            if (_atkTimer > 0f) _atkTimer -= Time.deltaTime;
+            if (_atkTimer > 0f) _atkTimer -= dt;
+            if (_atkAnimTimer > 0f) _atkAnimTimer = Mathf.Max(0f, _atkAnimTimer - dt);
 
             Vector2 myPos = transform.position;
             Vector2 heroPos = hero.transform.position;
             float dist = Vector2.Distance(myPos, heroPos);
             float aggroRange = isBoss ? 6.5f : 5.2f;
-            float atkRange = isBoss ? 1.8f : 1.35f;
+            float atkRange = isBoss ? 1.85f : 1.38f;
             bool moving = false;
 
             if (hero.IsAlive && !hero.inputBlockedByUi && dist < aggroRange)
             {
                 Vector2 dir = (heroPos - myPos).normalized;
-                if (_sr != null && Mathf.Abs(dir.x) > 0.1f)
-                    _sr.flipX = enemyName.Contains("Yêu Thú") ? dir.x > 0f : dir.x < 0f;
+                _facing = dir;
+                if (Mathf.Abs(dir.x) > 0.1f)
+                    _anim?.SetFlipX(enemyName.Contains("Yêu Thú") ? dir.x > 0f : dir.x < 0f);
 
                 if (dist > atkRange)
                 {
-                    myPos += dir * ((isBoss ? 2.8f : 2.3f) * Time.deltaTime);
+                    myPos += dir * ((isBoss ? 2.85f : 2.35f) * dt);
                     myPos = ThanhVanTran2DWorld.ClampToWalkable(myPos);
                     transform.position = new Vector3(myPos.x, myPos.y, 0f);
                     moving = true;
@@ -506,25 +660,30 @@ namespace CuuThien.World
                 else if (_atkTimer <= 0f)
                 {
                     _atkTimer = isBoss ? 1.45f : 1.35f;
+                    _atkAnimTimer = 0.28f;
                     hero.TakeDamage(attackDamage);
                 }
             }
             else if (Vector2.Distance(myPos, _homePos) > 0.3f)
             {
                 Vector2 back = (_homePos - myPos).normalized;
-                if (_sr != null && Mathf.Abs(back.x) > 0.1f)
-                    _sr.flipX = enemyName.Contains("Yêu Thú") ? back.x > 0f : back.x < 0f;
-                myPos += back * (2.0f * Time.deltaTime);
+                _facing = back;
+                if (Mathf.Abs(back.x) > 0.1f)
+                    _anim?.SetFlipX(enemyName.Contains("Yêu Thú") ? back.x > 0f : back.x < 0f);
+                myPos += back * (2.0f * dt);
                 transform.position = new Vector3(myPos.x, myPos.y, 0f);
                 moving = true;
             }
 
-            if (_sr != null)
+            _moveBlend = Mathf.MoveTowards(_moveBlend, moving ? (isBoss ? 0.92f : 0.85f) : 0f, dt * 6f);
+            if (_anim != null)
             {
-                _sr.sortingOrder = Mathf.RoundToInt(-transform.position.y * 100f);
-                if (_shadowSr != null) _shadowSr.sortingOrder = _sr.sortingOrder - 5;
-                _phase += Time.deltaTime * (moving ? 12f : 3f);
-                _sr.transform.localPosition = new Vector3(0f, moving ? Mathf.Abs(Mathf.Sin(_phase)) * 0.08f : 0f, 0f);
+                _anim.EnsureRenderable(SkillVfxManager2D.SharedParticleBaseMat);
+                int order = Mathf.RoundToInt(-transform.position.y * 100f);
+                _anim.SetSortingOrder(order);
+                if (_shadowSr != null) _shadowSr.sortingOrder = order - 5;
+                float atkProg = _atkAnimTimer > 0f ? 1f - (_atkAnimTimer / 0.28f) : 0f;
+                _anim.TickAnimation(dt, _moveBlend, _facing, atkProg, 1, 0f);
             }
         }
 
@@ -533,7 +692,7 @@ namespace CuuThien.World
             if (!IsAlive) return;
             currentHp = Mathf.Max(0, currentHp - amount);
             _flashTimer = 0.15f;
-            if (_sr != null) _sr.color = CuuThienPalette.AccentCrimson;
+            _anim?.SetColor(CuuThienPalette.AccentCrimson);
 
             SkillVfxManager2D.Instance?.EmitSparks(transform.position + Vector3.up * 0.8f, CuuThienPalette.AccentGold, isBoss ? 18 : 12);
             if (!isBoss && attacker != null)
