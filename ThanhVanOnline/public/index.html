@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thanh Vân Ký Online — Tu Tiên Thế Giới Mở HD-2D Pixel</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Full-Screen HD-2D Pixel Open World Canvas -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- ==================== LANDING / CHARACTER CREATION OVERLAY ==================== -->
+  <div id="startOverlay" class="overlay-backdrop">
+    <div class="start-card tvk-panel">
+      <div class="start-header">
+        <div class="start-badge">HD-2D PIXEL MMORPG • MULTIPLAYER ONLINE</div>
+        <h1>THANH VÂN KÝ ONLINE</h1>
+        <p class="start-sub">Thế Giới Mở Tu Tiên • Cảm Khí 36 Chu Thiên • Luyện Chiêu Mộc Nhân • Bang Hội PK &amp; Hoán Bảo Đài</p>
+      </div>
+
+      <div class="start-grid">
+        <div class="start-preview-box">
+          <canvas id="startPreviewCanvas" width="160" height="160"></canvas>
+          <div id="startRoleSummary" class="start-role-summary"></div>
+          <div class="gender-row">
+            <button type="button" class="tvk-btn active" id="btnGenderMale">Nam Đạo Hữu</button>
+            <button type="button" class="tvk-btn" id="btnGenderFemale">Nữ Tiên Tử</button>
+          </div>
+        </div>
+
+        <div class="start-form">
+          <label class="field-label">Đạo Hiệu Tu Sĩ</label>
+          <input id="inputHeroName" class="tvk-input" type="text" maxlength="20" value="Khách Đạo Hữu" placeholder="Nhập đạo hiệu..." />
+
+          <label class="field-label" style="margin-top:10px;">Chọn Ngũ Đại Kiếm Đạo / Binh Khí</label>
+          <div id="startRoleGrid" class="role-grid"></div>
+
+          <div class="start-actions">
+            <button type="button" id="btnStartPlay" class="tvk-btn gold large">Nhập Thế Thanh Vân Hoàng Thành</button>
+            <button type="button" id="btnQuickGuest" class="tvk-btn cyan">Vào Nhanh Bằng Tài Khoản Khách</button>
+          </div>
+          <div class="start-controls-hint">
+            <b>WASD / Mũi tên</b> Di chuyển • <b>Space</b> Đánh thường • <b>1–6</b> 6 Kỹ năng • <b>Shift</b> Lướt • <b>X</b> Ngồi thiền • <b>H</b> Tự đánh • <b>M</b> Bản đồ
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LIVE IN-GAME MMO HUD ==================== -->
+  <div id="hudRoot" class="hud-root hidden">
+
+    <!-- TOP-LEFT: Avatar, Bars, Spirit Stones, Onboarding Guide & Quest Tracker -->
+    <div class="hud-tl">
+      <div class="hero-status tvk-panel">
+        <div class="avatar-ring" id="btnOpenCharAvatar" title="Nhân Vật [C]">
+          <canvas id="hudAvatarCanvas" width="52" height="52"></canvas>
+          <span class="lv-pill" id="hudLevelPill">Lv.100</span>
+        </div>
+        <div class="hero-meta">
+          <div class="hero-name-row">
+            <span id="hudHeroName" class="hero-name">Khách Đạo Hữu</span>
+            <span id="hudGuildBadge" class="guild-badge">Tán Tu</span>
+          </div>
+          <div id="hudRealmText" class="realm-text">Phàm Nhân · Cảm Khí 0/36</div>
+          <div class="bar-wrap hp"><div id="barHpFill" class="bar-fill"></div><span id="barHpTxt">460/460</span></div>
+          <div class="bar-wrap mp"><div id="barMpFill" class="bar-fill"></div><span id="barMpTxt">190/190</span></div>
+          <div class="bar-wrap qi"><div id="barQiFill" class="bar-fill"></div><span id="barQiTxt">Cảm Khí 0/36</span></div>
+          <div class="currency-row">
+            <span class="cur-pill gold">◈ <b id="hudGold">420</b> Linh Thạch</span>
+            <span class="cur-pill power">⚔ <b id="hudPower">1,240</b> Lực Chiến</span>
+            <span id="hudNetDot" class="net-pill online">● Online</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4-Step Onboarding Guide Card -->
+      <div id="onboardCard" class="onboard-card tvk-panel">
+        <div class="card-head">
+          <span class="gold-txt">✦ Chỉ Dẫn Nhập Môn</span>
+          <span id="onboardStepBadge" class="step-badge">Bước 1/4</span>
+        </div>
+        <div id="onboardDesc" class="card-body">Tập luyện chiêu thức lên Mộc Nhân và tích 36 Chu Thiên Cảm Khí.</div>
+        <div class="card-actions">
+          <button type="button" id="btnOnboardGo" class="tvk-btn mini gold">▶ Đi ngay</button>
+          <button type="button" id="btnOnboardClaim" class="tvk-btn mini cyan hidden">Nhận thưởng</button>
+        </div>
+      </div>
+
+      <!-- Active Quest Tracker -->
+      <div class="quest-card tvk-panel">
+        <div class="card-head">
+          <span class="cyan-txt">❖ Nhiệm Vụ Chính Tuyến</span>
+          <button type="button" id="btnAutoQuest" class="tvk-btn mini gold">▶ Tự làm</button>
+        </div>
+        <div id="questTitle" class="quest-title">Thử Kiếm Mộc Nhân</div>
+        <div id="questProg" class="quest-prog">Tiến độ: 0 / 5 đòn kỹ năng</div>
+      </div>
+    </div>
+
+    <!-- TOP-CENTER-RIGHT UTILITY BAR -->
+    <div class="hud-top-bar">
+      <div class="util-bar tvk-panel">
+        <button type="button" class="util-btn" data-modal="map" title="Thiên Thời & Bản Đồ [M]">
+          <span class="u-ico">☀</span><span>Thiên Thời</span>
+        </button>
+        <button type="button" class="util-btn" data-modal="shop" title="Vạn Bảo Các">
+          <span class="u-ico">◈</span><span>Bảo Các</span>
+        </button>
+        <button type="button" class="util-btn" data-modal="market" title="Hoán Bảo Đài [G]">
+          <span class="u-ico">⚖</span><span>Hoán Bảo [G]</span>
+        </button>
+        <button type="button" class="util-btn" data-modal="guild" title="Bang Hội & PK">
+          <span class="u-ico">⚑</span><span>Bang Hội</span>
+        </button>
+        <button type="button" class="util-btn" data-modal="rank" title="Bảng Xếp Hạng [Y]">
+          <span class="u-ico">♛</span><span>Xếp Hạng [Y]</span>
+        </button>
+        <button type="button" class="util-btn" data-modal="skills" title="Công Pháp & Linh Văn [K]">
+          <span class="u-ico">✦</span><span>Công Pháp [K]</span>
+        </button>
+        <button type="button" class="util-btn" data-modal="cult" title="Tu Luyện Cảm Khí">
+          <span class="u-ico">☯</span><span>Tu Luyện</span>
+        </button>
+        <button type="button" class="util-btn" id="btnMuteAudio" title="Bật/Tắt Âm Thanh">
+          <span class="u-ico" id="muteIcon">♪</span><span>Âm</span>
+        </button>
+      </div>
+      <div id="eventBanner" class="event-banner hidden"></div>
+    </div>
+
+    <!-- TOP-RIGHT: Location Header, Circular Compass Radar, Channel, PK Toggle & Shortcuts -->
+    <div class="hud-tr">
+      <div class="radar-box tvk-panel">
+        <div class="loc-header">
+          <span id="hudZoneName" class="loc-name">Thanh Vân Hoàng Thành</span>
+          <span id="hudCoord" class="loc-coord">(80, 80)</span>
+        </div>
+
+        <div class="radar-row">
+          <div class="radar-frame" id="btnOpenMapRadar" title="Mở Bản Đồ Thế Giới [M]">
+            <canvas id="radarCanvas" width="118" height="118"></canvas>
+            <span class="compass n">B</span>
+            <span class="compass s">N</span>
+            <span class="compass e">Đ</span>
+            <span class="compass w">T</span>
+            <span class="radar-key">M</span>
+          </div>
+          <div class="radar-meta">
+            <div class="meta-line">Khu 1 (<b id="hudOnlineCount">7</b>/100)</div>
+            <div class="meta-line" id="hudClockWeather">Giờ Tỵ • Trời Quang</div>
+            <div class="meta-line dim">Seed #<b id="hudWorldSeed">1</b> • <span id="hudFps">60</span> FPS</div>
+            <button type="button" id="btnPkToggle" class="pk-toggle peace" title="Đổi chế độ PK">Hòa bình</button>
+            <div class="radar-quick-btns">
+              <button type="button" id="btnQuickTp" class="tvk-btn mini">Truyền Tống · M</button>
+              <button type="button" id="btnNpcShortcut" class="tvk-btn mini">Lối Tắt NPC</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MID-RIGHT: LIVE COMBAT DPS METER -->
+      <div id="dpsPanel" class="dps-panel tvk-panel">
+        <div class="dps-head">
+          <span class="gold-txt">⚔ Thống Kê Sát Thương</span>
+          <div class="dps-head-btns">
+            <button type="button" id="btnDpsReset" class="icon-mini-btn" title="Đặt lại">↺</button>
+            <button type="button" id="btnDpsToggle" class="icon-mini-btn" title="Thu gọn">−</button>
+          </div>
+        </div>
+        <div id="dpsBody" class="dps-body">
+          <div class="dps-summary">
+            <div>Mục tiêu: <b id="dpsTargetName">Mộc Nhân - Thái Cực</b></div>
+            <div class="dps-nums">
+              <span>Tổng: <b id="dpsTotal" class="gold-txt">0</b></span>
+              <span>DPS: <b id="dpsRate" class="cyan-txt">0/s</b></span>
+            </div>
+          </div>
+          <div id="dpsSkillRows" class="dps-rows">
+            <div class="dps-empty">Đánh Mộc Nhân hoặc quái để đo DPS kỹ năng...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM-LEFT: MULTI-CHANNEL ONLINE CHAT -->
+    <div id="chatPanel" class="chat-panel tvk-panel">
+      <div class="chat-tabs">
+        <button type="button" class="chat-tab active" data-ch="Tất cả">Tất cả</button>
+        <button type="button" class="chat-tab" data-ch="Khu">Khu</button>
+        <button type="button" class="chat-tab" data-ch="Thế giới">Thế giới</button>
+        <button type="button" class="chat-tab" data-ch="Bang">Bang</button>
+        <button type="button" class="chat-tab" data-ch="Hệ thống">Hệ thống</button>
+        <button type="button" id="btnChatCollapse" class="icon-mini-btn" style="margin-left:auto;">▾</button>
+      </div>
+      <div id="chatLog" class="chat-log"></div>
+      <form id="chatForm" class="chat-form">
+        <input id="chatInput" class="chat-input" type="text" maxlength="120" placeholder="Nhấn [T] để chat KTG Online..." />
+        <button type="submit" class="tvk-btn mini gold">Gửi</button>
+      </form>
+    </div>
+
+    <!-- BOTTOM-CENTER: PC MMO HOTBAR -->
+    <div class="hotbar-dock">
+      <div id="comboPill" class="combo-pill hidden">LIÊN KÍCH ×<span id="comboNum">0</span></div>
+      <div class="hotbar-wrap tvk-panel">
+        <div id="hotbarSlots" class="hotbar-slots"></div>
+      </div>
+    </div>
+
+    <!-- TOAST NOTIFICATIONS -->
+    <div id="toastStack" class="toast-stack"></div>
+  </div>
+
+  <!-- ==================== MODAL CONTAINER ==================== -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+
+    <!-- 1. DUAL-PANEL CHARACTER + INVENTORY [C / B] -->
+    <div id="modalBag" class="tvk-modal wide hidden">
+      <div class="modal-head">
+        <h2>◈ Hồ Sơ Nhân Vật &amp; Hành Trang [C / B]</h2>
+        <button type="button" class="modal-close" data-close>✕</button>
+      </div>
+      <div class="bag-split">
+        <!-- Left: Character Stats, Potential, Resistances, 5-Element Root & 6 Equip Slots -->
+        <div class="char-pane">
+          <div class="char-top-row">
+            <div class="char-stage">
+              <canvas id="charModalCanvas" width="120" height="126"></canvas>
+              <div id="charModalRealm" class="char-realm-tag">Phàm Nhân</div>
+            </div>
+            <div class="equip-grid-6" id="equipSlotsContainer"></div>
+          </div>
+
+          <div class="stat-box">
+            <div class="stat-box-head">
+              <span>Thuộc Tính &amp; Tiềm Năng</span>
+              <span class="gold-txt">Điểm dư: <b id="statPotPoints">0</b></span>
+            </div>
+            <div class="pot-grid">
+              <div class="pot-item"><span>LỰC (Công)</span><b id="valStr">15</b><button type="button" class="plus-btn" data-pot="str">+</button></div>
+              <div class="pot-item"><span>THỂ (Huyết/Thủ)</span><b id="valVit">15</b><button type="button" class="plus-btn" data-pot="vit">+</button></div>
+              <div class="pot-item"><span>TRÍ (Linh/Bạo)</span><b id="valInt">15</b><button type="button" class="plus-btn" data-pot="int">+</button></div>
+            </div>
+            <div class="derived-grid" id="derivedStatsGrid"></div>
+            <div class="res-row">
+              <span>Kháng:</span>
+              <span class="res-tag fire">Hỏa <b id="resFire">12%</b></span>
+              <span class="res-tag ice">Băng <b id="resIce">10%</b></span>
+              <span class="res-tag thunder">Lôi <b id="resThunder">14%</b></span>
+              <span class="res-tag poison">Độc <b id="resPoison">8%</b></span>
+            </div>
+          </div>
+
+          <div class="stat-box">
+            <div class="stat-box-head"><span>Ngũ Hành Linh Căn (Thiên Phú)</span><span class="cyan-txt">Cực Phẩm</span></div>
+            <div id="linhCanBars" class="linh-can-bars"></div>
+          </div>
+        </div>
+
+        <!-- Right: 40-Slot Bag & Item Inspector -->
+        <div class="inv-pane">
+          <div class="inv-head-row">
+            <span>Túi Đồ (<b id="bagCountTxt">0</b>/40)</span>
+            <div class="inv-actions-top">
+              <button type="button" id="btnSortBag" class="tvk-btn mini">Sắp xếp</button>
+              <button type="button" id="btnSellJunk" class="tvk-btn mini">Bán đồ Phàm</button>
+            </div>
+          </div>
+          <div id="bagGrid" class="bag-grid"></div>
+          <div id="itemInspector" class="item-inspector">
+            <div class="insp-empty">Chọn một vật phẩm hoặc trang bị để xem chi tiết, Cường Hóa (+1..+15) hoặc Đăng Bán lên Hoán Bảo Đài.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. SKILLS & TECHNIQUES [K] -->
+    <div id="modalSkills" class="tvk-modal wide hidden">
+      <div class="modal-head">
+        <h2>✦ Thập Đại Binh Khí &amp; Công Pháp [K]</h2>
+        <button type="button" class="modal-close" data-close>✕</button>
+      </div>
+      <div class="role-switch-bar" id="skillsRoleBar"></div>
+      <div class="skills-split">
+        <div class="skills-list" id="skillsList"></div>
+        <div class="skill-detail-pane" id="skillDetailPane"></div>
+      </div>
+    </div>
+
+    <!-- 3. CULTIVATION (CẢM KHÍ 36 CHU THIÊN & ĐỘ KIẾP) -->
+    <div id="modalCult" class="tvk-modal medium hidden">
+      <div class="modal-head">
+        <h2>☯ Tu Luyện Cảm Khí 36 Chu Thiên &amp; Độ Kiếp</h2>
+        <button type="button" class="modal-close" data-close>✕</button>
+      </div>
+      <div class="cult-split">
+        <div class="cult-left">
+          <div class="cult-ring-box">
+            <canvas id="cultCanvas" width="170" height="170"></canvas>
+            <div id="cultRealmBig" class="cult-realm-big">Phàm Nhân · Cảm Khí</div>
+            <div id="cultQiText" class="cult-qi-sub">0 / 36 Chu Thiên</div>
+          </div>
+          <div class="cult-btn-row">
+            <button type="button" id="btnCultMeditate" class="tvk-btn cyan">Ngồi Thiền Cảm Khí [X]</button>
+            <button type="button" id="btnCultBreak" class="tvk-btn gold">⚡ Độ Kiếp Đột Phá</button>
+          </div>
+          <div id="cultHint" class="cult-hint">Đạt 36/36 Chu Thiên để dẫn Thiên Lôi Độ Kiếp, đột phá Cảnh Giới &amp; mở khóa Tiên Dực!</div>
+        </div>
+        <div class="cult-right">
+          <div class="sub-title">Chọn Tâm Pháp Thổ Nạp (5 Ngũ Hành)</div>
+          <div id="breathingList" class="breathing-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. WORLD MAP & AUTO-UPDATE SEED [M] -->
+    <div id="modalMap" class="tvk-modal wide hidden">
+      <div class="modal-head">
+        <h2>☀ Thế Giới Mở Đại Lục &amp; Thiên Cơ Cập Nhật Map [M]</h2>
+        <button type="button" class="modal-close" data-close>✕</button>
+      </div>
+      <div class="map-split">
+        <div class="map-canvas-wrap">
+          <canvas id="worldMapCanvas" width="320" height="320"></canvas>
+          <div class="map-legend">
+            <span><i class="dot me"></i>Bạn</span>
+            <span><i class="dot other"></i>Đạo Hữu Online</span>
+            <span><i class="dot boss"></i>Boss Khu Vực</span>
+            <span><i class="dot chest"></i>Rương Bảo Vật</span>
+          </div>
+          <div class="map-tip">Bấm vào bất kỳ vị trí nào trên bản đồ để <b>Truyền Tống Tức Thì</b>!</div>
+        </div>
+        <div class="map-side">
+          <div class="sub-title">6 Vùng Đất Đại Lục (Lv.100–350 &amp; Đỉnh 1–400)</div>
+          <div id="biomeFastList" class="biome-list"></div>
+          <div class="map-update-box">
+            <div class="sub-title">✦ Thiên Cơ Tự Động Cập Nhật Thế Giới</div>
+            <p class="dim-txt">Thế giới hiện tại: <b>Seed #<span id="mapSeedNum">1</span></b>. Bấm nút dưới để sinh lại địa hình sông núi, rương kho báu &amp; boss toàn server!</p>
+            <div class="map-btn-row">
+              <button type="button" id="btnSpawnWorldEvent" class="tvk-btn cyan">⚡ Gọi Sự Kiện Boss &amp; Rương</button>
+              <button type="button" id="btnRegenWorld" class="tvk-btn gold">↻ Cập Nhật Map Thế Giới Mới</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. GUILDS & PK -->
+    <div id="modalGuild" class="tvk-modal medium hidden">
+      <div class="modal-head">
+        <h2>⚑ Tông Môn Bang Hội &amp; Chiến Trường PK</h2>
+        <button type="button" class="modal-close" data-close>✕</button>
+      </div>
+      <div class="guild-banner">
+        <div>Bang Hội hiện tại: <b id="guildCurrentName" class="gold-txt">Tán Tu</b> • PK Kills: <b id="guildPkKills" class="red-txt">0</b></div>
+        <button type="button" id="btnSummonPkWave" class="tvk-btn red">⚔ Thách Đấu PK Bang Hội (1v3)</button>
+      </div>
+      <div id="guildList" class="guild-grid"></div>
+    </div>
+
+    <!-- 6. LEADERBOARD [Y] -->
+    <div id="modalRank" class="tvk-modal medium hidden">
+      <div class="modal-head">
+        <h2>♛ Thiên Bảng Xếp Hạng Online [Y]</h2>
+        <button type="button" class="modal-close" data-close>✕</button>
+      </div>
+      <div class="rank-top-row">
+        <span>Đang online toàn khu: <b id="rankOnlineTxt" class="cyan-txt">1</b> Đạo Hữu</span>
+        <button type="button" id="btnRefreshRank" class="tvk-btn mini gold">↻ Làm mới</button>
+      </div>
+      <table class="rank-table">
+        <thead><tr><th>Hạng</th><th>Đạo Hiệu</th><th>Phái</th><th>Cấp / Cảnh Giới</th><th>Bang Hội</th><th>Lực Chiến</th></tr></thead>
+        <tbody id="rankTbody"></tbody>
+      </table>
+    </div>
+
+    <!-- 7. SHOP (VẠN BẢO CÁC) & HOÁN BẢO ĐÀI [G] -->
+    <div id="modalShop" class="tvk-modal medium hidden">
+      <div class="modal-head">
+        <h2>◈ Vạn Bảo Các — Đan Dược &amp; Bảo Rương</h2>
+        <button type="button" class="modal-close" data-close>✕</button>
+      </div>
+      <div class="shop-gold-bar">Linh Thạch hiện có: <b id="shopGoldTxt" class="gold-txt">0</b> ◈</div>
+      <div id="shopGrid" class="shop-grid"></div>
+    </div>
+
+    <div id="modalMarket" class="tvk-modal wide hidden">
+      <div class="modal-head">
+        <h2>⚖ Hoán Bảo Đài — Sàn Giao Dịch Online [G]</h2>
+        <button type="button" class="modal-close" data-close>✕</button>
+      </div>
+      <div class="shop-gold-bar">
+        <span>Linh Thạch: <b id="mktGoldTxt" class="gold-txt">0</b> ◈ • Giao dịch đồng bộ thời gian thực qua WebSocket Server</span>
+        <button type="button" id="btnOpenBagToSell" class="tvk-btn mini gold">+ Mở Túi Đồ Để Đăng Bán</button>
+      </div>
+      <div id="marketGrid" class="market-grid"></div>
+    </div>
+
+    <!-- NPC DIALOGUE MODAL -->
+    <div id="modalNpc" class="tvk-modal small hidden">
+      <div class="modal-head">
+        <h2 id="npcDialogTitle">Chấp Sự Tần Mộc</h2>
+        <button type="button" class="modal-close" data-close>✕</button>
+      </div>
+      <div id="npcDialogText" class="npc-text"></div>
+      <div id="npcDialogBtns" class="npc-btns"></div>
+    </div>
+
+    <!-- RESPAWN MODAL -->
+    <div id="modalDead" class="tvk-modal small hidden">
+      <div class="modal-head">
+        <h2 style="color:#ff6670;">☠ Trọng Thương Hôn Mê</h2>
+      </div>
+      <div class="npc-text">Huyết khí đã cạn kiệt! Đạo hữu có thể hồi sinh ngay tại <b>Thanh Vân Hoàng Thành</b> để tiếp tục tu luyện.</div>
+      <div class="npc-btns">
+        <button type="button" id="btnRespawn" class="tvk-btn gold">Hồi Sinh Tại Hoàng Thành (Đầy HP/MP)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts in strict dependency order -->
+  <script src="/js/gameData.js"></script>
+  <script src="/js/hdPixelArt.js"></script>
+  <script src="/js/worldGen.js"></script>
+  <script src="/js/audio.js"></script>
+  <script src="/js/netClient.js"></script>
+  <script src="/js/main.js"></script>
+</body>
+</html>
