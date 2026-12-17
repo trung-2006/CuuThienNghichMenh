@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cửu Giới Ký — Pixel Open-World Tu Tiên RPG</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Full-viewport Pixel Art Open World Canvas -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- ==================== PIXEL CHARACTER CREATION ==================== -->
+  <div id="creationOverlay" class="creation-backdrop">
+    <div class="px-panel creation-window">
+      <div class="px-hdr">
+        <div>
+          <div class="px-title">CỬU GIỚI KÝ — THẾ GIỚI MỞ PIXEL TU TIÊN</div>
+          <div class="px-sub">Đại lục vô hạn tự cập nhật địa hình • Đánh quái rớt đồ • Bang Hội PK • Cấp 100-350 &amp; Đỉnh 1-400</div>
+        </div>
+      </div>
+
+      <div class="creation-grid">
+        <!-- Left: Class & Gender -->
+        <div class="creation-col">
+          <div class="px-label">1. CHỌN MÔN PHÁI (5 HỆ)</div>
+          <div id="roleList" class="role-list"></div>
+
+          <div class="px-label" style="margin-top:8px">2. GIỚI TÍNH &amp; NGOẠI HÌNH</div>
+          <div class="gender-row">
+            <button id="btnMale" class="px-btn active" type="button">Nam Tu</button>
+            <button id="btnFemale" class="px-btn" type="button">Nữ Tu</button>
+          </div>
+          <div class="gender-row" style="margin-top:6px">
+            <button id="btnSkinPrev" class="px-btn" type="button">Đổi Màu Áo</button>
+            <button id="btnTestSwing" class="px-btn cyan" type="button">Thử Kiếm</button>
+          </div>
+        </div>
+
+        <!-- Center: Live Animated Pixel Character Stage -->
+        <div class="creation-stage">
+          <canvas id="previewCanvas" width="220" height="220"></canvas>
+          <div id="previewClassTitle" class="gold-txt">KIẾM TU (NAM)</div>
+          <div id="previewRoleDesc" class="muted-txt">Cận chiến tốc độ cao • Vạn Kiếm Quy Tông</div>
+          <div id="previewStats" class="preview-stats"></div>
+          <div class="name-box">
+            <label for="heroNameInput" class="px-label">ĐẠO HIỆU NHÂN VẬT</label>
+            <input id="heroNameInput" class="px-input" type="text" maxlength="18" value="Lâm Thanh Phong" />
+          </div>
+        </div>
+
+        <!-- Right: Origin & Open-World Story -->
+        <div class="creation-col">
+          <div class="px-label">3. XUẤT THÂN &amp; THIÊN PHÚ</div>
+          <div id="originList" class="origin-list"></div>
+          <div id="originInfo" class="story-box"></div>
+
+          <div class="px-label" style="margin-top:8px">CỐT TRUYỆN THẾ GIỚI MỞ</div>
+          <div class="story-box">
+            Thiên Đạo phân rã khiến đại lục <b>Vô Tận Linh Vực</b> liên tục biến chuyển địa hình theo chu kỳ <b>Thiên Cơ</b>. Mang theo <b>La Bàn Thiên Cơ</b>, bạn khởi hành từ <b>Thanh Thảo Thôn</b>, khám phá 6 đại quần xã nối liền nhau, săn Boss rớt trang bị Thần Thoại và tranh bá Bang Hội!
+          </div>
+        </div>
+      </div>
+
+      <div class="creation-footer">
+        <button id="btnEnterWorld" class="px-btn gold big" type="button">BƯỚC VÀO THẾ GIỚI MỞ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PIXEL OPEN-WORLD HUD ==================== -->
+  <div id="hudRoot" class="hud-root hidden">
+    <!-- Top-Left: Pixel Hero Status Card -->
+    <div class="hud-top-left">
+      <div class="px-panel hero-card">
+        <div class="hero-card-top">
+          <canvas id="hudAvatarCanvas" width="48" height="48" class="hud-avatar"></canvas>
+          <div class="hero-card-meta">
+            <div class="hero-row">
+              <span id="hudName" class="hero-name">Lâm Thanh Phong</span>
+              <span id="hudLevel" class="lv-pill">Lv.100</span>
+            </div>
+            <div class="hero-row">
+              <span id="hudRealm" class="cyan-sm">Luyện Thể Sơ Kỳ</span>
+              <span id="hudPower" class="gold-sm">LC: 1,240</span>
+            </div>
+            <div class="px-bar hp"><div id="hpFill" class="fill"></div><span id="hpTxt">460 / 460</span></div>
+            <div class="px-bar mp"><div id="mpFill" class="fill"></div><span id="mpTxt">160 / 160</span></div>
+            <div class="px-bar exp"><div id="expFill" class="fill"></div><span id="expTxt">EXP 0 / 160</span></div>
+          </div>
+        </div>
+        <div class="hero-currencies">
+          <span id="hudSilver" class="gold-sm">Bạc: 250</span>
+          <span id="hudQi" class="cyan-sm">Tu Vi: 0/100</span>
+          <span id="hudGuildTag" class="purple-sm">Tán Tu</span>
+        </div>
+      </div>
+
+      <!-- World Auto-Update (Thiên Cơ) & Story Quest Panel -->
+      <div class="quest-stack">
+        <button id="btnQuestTrack" class="px-panel quest-card" type="button" title="Bấm để nhân vật tự chạy tới mục tiêu">
+          <div class="quest-top">
+            <span id="questChapter" class="gold-sm">[Chương 1] Khởi Nguyên</span>
+            <span class="cyan-sm">Tự chạy &rsaquo;</span>
+          </div>
+          <div id="questDesc" class="quest-desc">Gặp Trưởng Lão Mặc Vân tại Thanh Thảo Thôn [F].</div>
+        </button>
+
+        <div class="px-panel world-tick-card">
+          <div class="hero-row">
+            <span id="biomeLabel" class="jade-sm">Thanh Thảo Thôn (Lv.100-120)</span>
+            <span id="coordLabel" class="muted-xs">90, 90</span>
+          </div>
+          <div class="hero-row" style="margin-top:3px">
+            <span id="worldSeedLbl" class="muted-xs">Thế giới #1</span>
+            <span id="worldUpdateTimer" class="gold-xs">Thiên Cơ cập nhật: 02:30</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top-Right: Live Open-World Mini-Map + Quick Menu -->
+    <div class="hud-top-right">
+      <div class="px-panel minimap-box">
+        <div class="minimap-top">
+          <span class="gold-xs">BẢN ĐỒ MỞ</span>
+          <button id="btnOpenWorldMap" class="mini-btn" type="button">Mở Rộng [M]</button>
+        </div>
+        <canvas id="miniMapCanvas" width="144" height="144" title="Bấm để mở Bản Đồ Thế Giới [M]"></canvas>
+      </div>
+
+      <div class="menu-grid">
+        <button id="btnBag" class="px-btn gold" type="button">Túi [I] <span id="bagBadge" class="cnt">4</span></button>
+        <button id="btnShop" class="px-btn" type="button">Shop</button>
+        <button id="btnGuild" class="px-btn purple" type="button">Bang PK [G]</button>
+        <button id="btnPower" class="px-btn cyan" type="button">Mạnh Lên</button>
+        <button id="btnWelfare" class="px-btn crimson" type="button">Phúc Lợi <span id="welfareDot" class="dot"></span></button>
+        <button id="btnMute" class="px-btn" type="button">Âm: Bật</button>
+      </div>
+    </div>
+
+    <!-- Toast & Interact Prompt -->
+    <div id="toastBanner" class="toast-banner hidden"></div>
+    <button id="interactPrompt" class="interact-btn hidden" type="button">[F] Tương tác</button>
+
+    <!-- Bottom-Left: Compact Translucent Chat -->
+    <div class="hud-bottom-left">
+      <div class="px-panel chat-panel">
+        <div id="chatLog" class="chat-log"></div>
+        <form id="chatForm" class="chat-form">
+          <input id="chatInput" class="chat-input" type="text" maxlength="90" placeholder="Nhắn kênh Thế Giới / Bang..." />
+          <button class="px-btn gold sm" type="submit">Gửi</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Bottom-Center / Right: Pixel Action Skill Bar -->
+    <div class="hud-bottom-bar">
+      <button id="skAtk" class="skill-slot main" type="button" title="Đánh Thường [J / Space / Click Quái]">
+        <canvas data-icon="sword" width="36" height="36"></canvas>
+        <span class="sk-key">J</span>
+        <span class="sk-name">Đánh</span>
+      </button>
+      <button id="sk1" class="skill-slot" type="button" title="Tuyệt Kỹ Môn Phái [1]">
+        <canvas data-icon="skill1" width="36" height="36"></canvas>
+        <span id="cd1" class="sk-cd hidden"></span>
+        <span class="sk-key">1</span>
+        <span id="sk1Name" class="sk-name">Vạn Kiếm</span>
+      </button>
+      <button id="sk2" class="skill-slot" type="button" title="Thân Pháp Lướt [2]">
+        <canvas data-icon="skill2" width="36" height="36"></canvas>
+        <span id="cd2" class="sk-cd hidden"></span>
+        <span class="sk-key">2</span>
+        <span class="sk-name">Thân Pháp</span>
+      </button>
+      <button id="sk3" class="skill-slot" type="button" title="Đại Trận Tuyệt Học [3]">
+        <canvas data-icon="skill3" width="36" height="36"></canvas>
+        <span id="cd3" class="sk-cd hidden"></span>
+        <span class="sk-key">3</span>
+        <span class="sk-name">Đại Trận</span>
+      </button>
+      <button id="skPot" class="skill-slot" type="button" title="Uống Hồi Huyết Đan [E]">
+        <canvas data-icon="hpPot" width="36" height="36"></canvas>
+        <span class="sk-key">E</span>
+        <span id="potCnt" class="sk-name">Máu x5</span>
+      </button>
+      <button id="skBreak" class="skill-slot gold-slot" type="button" title="Độ Kiếp Đột Phá [B]">
+        <canvas data-icon="lotus" width="36" height="36"></canvas>
+        <span class="sk-key">B</span>
+        <span id="breakLbl" class="sk-name">Độ Kiếp</span>
+      </button>
+      <button id="skAuto" class="skill-slot auto-slot" type="button" title="Treo Máy Tự Đánh & Tự Nhặt [T]">
+        <canvas data-icon="auto" width="36" height="36"></canvas>
+        <span class="sk-key">T</span>
+        <span id="autoLbl" class="sk-name">Treo</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- 1. Classic Pixel Dual-Panel Equipment & Inventory Modal [I] -->
+  <div id="bagModal" class="modal-backdrop hidden">
+    <div class="dual-bag">
+      <div class="px-panel bag-left">
+        <div class="modal-hdr">
+          <span class="gold-txt">TRANG BỊ &amp; NHÂN VẬT</span>
+          <span id="bagGuildPill" class="purple-sm">Tán Tu</span>
+        </div>
+        <div class="bag-equip-stage">
+          <div id="bagEquipLeft" class="eq-col"></div>
+          <div class="bag-char-center">
+            <canvas id="bagHeroCanvas" width="110" height="120"></canvas>
+            <div id="bagHeroName" class="gold-sm">Lâm Thanh Phong</div>
+            <div id="bagHeroSub" class="muted-xs">Lv.100 • Kiếm Tu</div>
+          </div>
+          <div id="bagEquipRight" class="eq-col"></div>
+        </div>
+        <div id="bagStatsBox" class="bag-stats-box"></div>
+      </div>
+
+      <div class="px-panel bag-right">
+        <div class="modal-hdr">
+          <span class="gold-txt">TÚI ĐỒ (INVENTORY)</span>
+          <button class="close-x" data-close="bagModal" type="button">&times;</button>
+        </div>
+        <div class="bag-actions">
+          <button id="btnSortBag" class="px-btn sm" type="button">Sắp Xếp</button>
+          <button id="btnSellTrash" class="px-btn sm" type="button">Bán Đồ Trắng/Lục</button>
+          <button id="btnBagShop" class="px-btn sm cyan" type="button">Mở Shop</button>
+        </div>
+        <div id="bagGrid" class="bag-grid"></div>
+        <div id="bagInspector" class="bag-inspector">Chọn vật phẩm để Trang Bị / Sử Dụng / Cường Hóa +1..+15 / Bán.</div>
+        <div class="bag-footer">
+          <span id="bagCap" class="muted-xs">Ô túi: 0 / 35</span>
+          <span id="bagGold" class="gold-sm">Bạc: 250</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Open-World Map & Dynamic World Update (Regenerate Map Seed!) [M] -->
+  <div id="worldMapModal" class="modal-backdrop hidden">
+    <div class="px-panel modal-lg">
+      <div class="modal-hdr">
+        <span class="gold-txt">BẢN ĐỒ THẾ GIỚI MỞ &amp; THIÊN CƠ CẬP NHẬT MAP</span>
+        <button class="close-x" data-close="worldMapModal" type="button">&times;</button>
+      </div>
+      <div class="worldmap-body">
+        <div class="worldmap-canvas-wrap">
+          <canvas id="bigMapCanvas" width="320" height="320"></canvas>
+          <div class="muted-xs" style="margin-top:6px;text-align:center">Bấm vào bất kỳ vùng nào trên bản đồ để Dịch Chuyển tức thì!</div>
+        </div>
+        <div class="worldmap-side">
+          <div id="biomeFastTravelList" class="fast-travel-list"></div>
+          <div class="regen-box">
+            <div class="gold-sm">THIÊN CƠ BIẾN CHUYỂN — TỰ UPDATE MAP MỚI</div>
+            <div class="muted-xs" style="margin:4px 0 8px">
+              Tạo mới hoàn toàn địa hình, sông suối, rừng, đảo băng, núi lửa, rương kho báu &amp; Boss Thế Giới mới (giữ nguyên toàn bộ nhân vật &amp; trang bị!).
+            </div>
+            <div style="display:flex;gap:8px">
+              <button id="btnTriggerEvent" class="px-btn cyan" type="button">Gọi Sự Kiện Boss / Rương</button>
+              <button id="btnRegenWorld" class="px-btn gold" type="button">Cập Nhật Map Thế Giới Mới!</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Guilds & PK Battle [G] -->
+  <div id="guildModal" class="modal-backdrop hidden">
+    <div class="px-panel modal-lg">
+      <div class="modal-hdr">
+        <span class="gold-txt">BANG HỘI &amp; PK TRANH BÁ THẾ GIỚI MỞ</span>
+        <button class="close-x" data-close="guildModal" type="button">&times;</button>
+      </div>
+      <div id="guildInfoBar" class="story-box" style="margin-bottom:10px"></div>
+      <div id="guildList" class="guild-grid"></div>
+      <div class="pk-call-bar">
+        <div>
+          <div class="gold-sm">TRIỆU HỒI ĐỘI TU SĨ BANG ĐỐI ĐỊCH (PK NGAY TẠI CHỖ)</div>
+          <div class="muted-xs">Gọi 3 Tu Sĩ của bang đối địch tới khiêu chiến — Hạ gục rớt 100% Trang Bị Bang Hoàng Kim / Thần Thoại + Công Huân!</div>
+        </div>
+        <button id="btnSpawnPkWave" class="px-btn crimson" type="button">KHIÊU CHIẾN PK 1v3</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Shop Modal -->
+  <div id="shopModal" class="modal-backdrop hidden">
+    <div class="px-panel modal-md">
+      <div class="modal-hdr">
+        <span class="gold-txt">TIÊN BẢO CÁC — CỬA HÀNG</span>
+        <button class="close-x" data-close="shopModal" type="button">&times;</button>
+      </div>
+      <div id="shopSilverBar" class="story-box" style="margin-bottom:8px"></div>
+      <div id="shopList" class="modal-list"></div>
+    </div>
+  </div>
+
+  <!-- 5. Power-Up Modal -->
+  <div id="powerModal" class="modal-backdrop hidden">
+    <div class="px-panel modal-md">
+      <div class="modal-hdr">
+        <span class="gold-txt">MẠNH LÊN — KINH MẠCH • CƯỜNG HÓA • ĐỘ KIẾP</span>
+        <button class="close-x" data-close="powerModal" type="button">&times;</button>
+      </div>
+      <div id="powerSummary" class="story-box" style="margin-bottom:8px"></div>
+      <div id="powerList" class="modal-list"></div>
+    </div>
+  </div>
+
+  <!-- 6. Welfare Modal -->
+  <div id="welfareModal" class="modal-backdrop hidden">
+    <div class="px-panel modal-md">
+      <div class="modal-hdr">
+        <span class="gold-txt">PHÚC LỢI &amp; NHẬN THƯỞNG</span>
+        <button class="close-x" data-close="welfareModal" type="button">&times;</button>
+      </div>
+      <div id="welfareList" class="modal-list"></div>
+    </div>
+  </div>
+
+  <!-- 7. Dialogue Modal -->
+  <div id="dialogueModal" class="modal-backdrop hidden">
+    <div class="px-panel modal-md">
+      <div class="modal-hdr">
+        <span id="dlgSpeaker" class="gold-txt">Trưởng Lão Mặc Vân</span>
+        <button class="close-x" data-close="dialogueModal" type="button">&times;</button>
+      </div>
+      <div class="dlg-row">
+        <canvas id="dlgNpcCanvas" width="72" height="72" class="dlg-portrait"></canvas>
+        <div id="dlgBody" class="dlg-text"></div>
+      </div>
+      <div id="dlgActions" class="dlg-actions"></div>
+    </div>
+  </div>
+
+  <!-- 8. Respawn Modal -->
+  <div id="respawnModal" class="modal-backdrop hidden">
+    <div class="px-panel modal-sm" style="text-align:center">
+      <div style="color:#ff5a5a;font-size:18px;font-weight:900;margin-bottom:8px">NGUYÊN THẦN TRỌNG THƯƠNG!</div>
+      <div class="muted-txt" style="margin-bottom:14px">Bạn sẽ hồi sinh đầy máu tại Thanh Thảo Thôn an toàn.</div>
+      <button id="btnRespawn" class="px-btn gold" type="button">Hồi Sinh Ngay</button>
+    </div>
+  </div>
+
+  <script src="js/worldData.js"></script>
+  <script src="js/pixelArt.js"></script>
+  <script src="js/pixelAudio.js"></script>
+  <script src="js/openWorld.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

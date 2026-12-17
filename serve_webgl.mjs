@@ -4,6 +4,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const PIXEL_DIR = path.join(__dirname, 'PixelWorld');
 const WEB2D_DIR = path.join(__dirname, 'Web2D');
 const UNITY_DIR = path.join(__dirname, 'Builds', 'WebGL');
 const ASSET_ROUTES = [
@@ -36,14 +37,19 @@ function resolveRequestPath(cleanUrl) {
       return full.startsWith(path.resolve(r.dir)) ? full : null;
     }
   }
+  if (cleanUrl === '/hd' || cleanUrl.startsWith('/hd/')) {
+    const rel = cleanUrl.replace(/^\/hd\/?/, '') || 'index.html';
+    const full = path.resolve(WEB2D_DIR, rel);
+    return full.startsWith(path.resolve(WEB2D_DIR)) ? full : null;
+  }
   if (cleanUrl === '/unity' || cleanUrl.startsWith('/unity/')) {
     const rel = cleanUrl.replace(/^\/unity\/?/, '') || 'index.html';
     const full = path.resolve(UNITY_DIR, rel);
     return full.startsWith(path.resolve(UNITY_DIR)) ? full : null;
   }
   const rel = cleanUrl === '/' ? 'index.html' : cleanUrl.replace(/^\/+/, '');
-  const full = path.resolve(WEB2D_DIR, rel);
-  return full.startsWith(path.resolve(WEB2D_DIR)) ? full : null;
+  const full = path.resolve(PIXEL_DIR, rel);
+  return full.startsWith(path.resolve(PIXEL_DIR)) ? full : null;
 }
 
 http.createServer((req, res) => {
@@ -72,5 +78,5 @@ http.createServer((req, res) => {
   res.writeHead(200, headers);
   fs.createReadStream(fullPath).pipe(res);
 }).listen(PORT, () => {
-  console.log(`\n⚔️  CỬU THIÊN NGHỊCH MỆNH 2D đang chạy tại: http://localhost:${PORT}\n`);
+  console.log(`\n⚔️  CỬU GIỚI KÝ (PIXEL OPEN-WORLD) đang chạy tại: http://localhost:${PORT}\n`);
 });
