@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cửu Thiên Nghịch Mệnh 2D — Action Tu Tiên MMORPG</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Full-viewport 60FPS 2D Game World Canvas -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- ==================== CHARACTER CREATION / PROFILE SHOWCASE ==================== -->
+  <div id="creationOverlay" class="showcase-overlay">
+    <!-- Left Column: Class, Gender, Origin, Name -->
+    <aside id="creationLeftPanel" class="tt-panel creation-left">
+      <div class="tt-header">
+        <div class="tt-title">TẠO ĐẠO HỮU</div>
+        <div class="tt-subtitle">CHỌN HƯỚNG TU &amp; XUẤT THÂN</div>
+        <div class="tt-divider"></div>
+      </div>
+
+      <div class="creation-left-body">
+        <div id="roleRail" class="role-rail"></div>
+
+        <div class="creation-right-col">
+          <div class="gender-row">
+            <button id="btnMale" class="seg-btn active" type="button">Nam Tu</button>
+            <button id="btnFemale" class="seg-btn" type="button">Nữ Tu</button>
+          </div>
+
+          <div class="section-cap">LỤC ĐẠI XUẤT THÂN</div>
+          <div id="originGrid" class="origin-grid"></div>
+
+          <div class="spec-card">
+            <div class="spec-top">
+              <div id="createPortrait" class="portrait-circle sm"></div>
+              <div class="spec-meta">
+                <div id="classNameLbl" class="gold-bold">PHÁI: KIẾM TU (NAM)</div>
+                <div id="difficultyLbl" class="stars-lbl">Độ khó: 4/5</div>
+                <div id="roleTagLbl" class="cyan-tag">CẬN CHIẾN DPS / KIẾM KHÍ</div>
+                <div id="spriteReadyLbl" class="green-tag">Tiên Ảnh 2D: Sẵn sàng</div>
+              </div>
+            </div>
+            <div id="originDetailLbl" class="origin-detail"></div>
+          </div>
+
+          <div class="name-group">
+            <label for="heroNameInput" class="section-cap left-align">ĐẠO HIỆU TU SĨ</label>
+            <input id="heroNameInput" class="tt-input" type="text" maxlength="20" value="Lâm Nghịch Thiên" placeholder="Nhập đạo hiệu..." />
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center Stage: Hero Showcase Controls (Canvas renders live animated Hero here!) -->
+    <main class="creation-center">
+      <div class="hero-banner">
+        <div class="game-logo">CỬU THIÊN NGHỊCH MỆNH</div>
+        <div class="game-sub">Thanh Vân Trấn • Kéo chuột hoặc bấm Xoay xem Mặt Trước / Sau • 10 Khu Vực &amp; Bang Chiến PK</div>
+      </div>
+
+      <div id="showcaseDragZone" class="drag-zone" title="Kéo trái/phải để xoay nhân vật"></div>
+
+      <div class="tt-panel showcase-toolbar">
+        <button id="btnFlipBack" class="tt-btn" type="button">Xoay Mặt Sau</button>
+        <button id="btnAutoSpin" class="tt-btn" type="button">Chạy Thử: Tắt</button>
+        <button id="btnPreset" class="tt-btn" type="button">Tiên Y: Thanh Vân</button>
+        <button id="btnTestSkill" class="tt-btn cyan-border" type="button">Thử Chiêu 2D</button>
+      </div>
+    </main>
+
+    <!-- Right Column: Equipment Preview, Golden Lotus, Hex Radar & Enter Button -->
+    <aside class="creation-right-wrap">
+      <div class="tt-panel creation-right">
+        <div class="tt-header">
+          <div class="tt-title">HỒ SƠ ĐẠO QUẢ</div>
+          <div class="tt-subtitle">PHÁP BẢO &amp; LINH CĂN</div>
+          <div class="tt-divider"></div>
+        </div>
+
+        <div class="profile-body">
+          <div id="showcaseEquipCol" class="equip-preview-col"></div>
+
+          <div class="profile-stats-col">
+            <div class="section-cap">ĐÀI SEN CẢNH GIỚI</div>
+            <div class="lotus-box">
+              <svg id="lotusSvg" viewBox="0 0 120 120" class="lotus-svg">
+                <defs>
+                  <radialGradient id="lotusGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#ffe799" stop-opacity="0.65"/>
+                    <stop offset="100%" stop-color="#d49b2c" stop-opacity="0"/>
+                  </radialGradient>
+                  <linearGradient id="petalGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#fff0b8"/>
+                    <stop offset="55%" stop-color="#e8b345"/>
+                    <stop offset="100%" stop-color="#9e6415"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="60" cy="60" r="52" fill="url(#lotusGlow)"/>
+                <circle cx="60" cy="60" r="46" fill="none" stroke="rgba(216,170,74,0.22)" stroke-width="6"/>
+                <circle id="lotusProgressArc" cx="60" cy="60" r="46" fill="none" stroke="#f0be4d" stroke-width="6"
+                  stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="175" transform="rotate(-90 60 60)"/>
+                <!-- Symmetric 5-petal Golden Lotus -->
+                <g transform="translate(60,68)">
+                  <path d="M0,12 C-24,6 -36,-10 -28,-22 C-16,-18 -6,-6 0,12 Z" fill="url(#petalGrad)" stroke="#ffebb0" stroke-width="0.9"/>
+                  <path d="M0,12 C24,6 36,-10 28,-22 C16,-18 6,-6 0,12 Z" fill="url(#petalGrad)" stroke="#ffebb0" stroke-width="0.9"/>
+                  <path d="M0,14 C-18,2 -24,-18 -14,-30 C-4,-22 0,-6 0,14 Z" fill="url(#petalGrad)" stroke="#ffebb0" stroke-width="1"/>
+                  <path d="M0,14 C18,2 24,-18 14,-30 C4,-22 0,-6 0,14 Z" fill="url(#petalGrad)" stroke="#ffebb0" stroke-width="1"/>
+                  <path d="M0,16 C-12,0 -11,-24 0,-36 C11,-24 12,0 0,16 Z" fill="url(#petalGrad)" stroke="#fff5d1" stroke-width="1.2"/>
+                  <circle cx="0" cy="-6" r="4" fill="#fff7d6"/>
+                </g>
+              </svg>
+              <div id="lotusRealmLbl" class="gold-bold">Luyện Thể • Sơ Kỳ</div>
+              <div id="lotusSubLbl" class="muted-small">Cấp 100 • Huyết Khí 420</div>
+            </div>
+
+            <div class="section-cap">LỤC MẠCH THUỘC TÍNH</div>
+            <div class="radar-wrap">
+              <svg id="radarSvg" viewBox="0 0 180 144" class="radar-svg">
+                <polygon points="90,22 135,48 135,96 90,122 45,96 45,48" fill="none" stroke="rgba(220,178,86,0.38)" stroke-width="1.2"/>
+                <polygon points="90,39 120,56 120,88 90,105 60,88 60,56" fill="none" stroke="rgba(220,178,86,0.22)" stroke-width="1"/>
+                <polygon points="90,56 105,64 105,80 90,88 75,80 75,64" fill="none" stroke="rgba(220,178,86,0.16)" stroke-width="1"/>
+                <line x1="90" y1="22" x2="90" y2="122" stroke="rgba(220,178,86,0.18)" stroke-width="1"/>
+                <line x1="45" y1="48" x2="135" y2="96" stroke="rgba(220,178,86,0.18)" stroke-width="1"/>
+                <line x1="135" y1="48" x2="45" y2="96" stroke="rgba(220,178,86,0.18)" stroke-width="1"/>
+                <polygon id="radarPoly" points="90,30 120,55 128,92 90,108 52,92 60,55" fill="rgba(240,180,55,0.34)" stroke="#f5c04a" stroke-width="2"/>
+                <text x="90" y="14" text-anchor="middle" class="radar-lbl">CÔNG</text>
+                <text x="143" y="50" text-anchor="start" class="radar-lbl">THỦ</text>
+                <text x="143" y="100" text-anchor="start" class="radar-lbl">THÂN</text>
+                <text x="90" y="137" text-anchor="middle" class="radar-lbl">LINH</text>
+                <text x="37" y="100" text-anchor="end" class="radar-lbl">BẠO</text>
+                <text x="37" y="50" text-anchor="end" class="radar-lbl">KHỐNG</text>
+              </svg>
+            </div>
+
+            <div id="showcaseStatBars" class="stat-bars"></div>
+          </div>
+        </div>
+      </div>
+
+      <button id="btnEnterWorld" class="enter-world-btn" type="button">NHẬP THẾ TU TIÊN</button>
+    </aside>
+  </div>
+
+  <!-- ==================== COMMERCIAL TU TIÊN GAMEPLAY HUD ==================== -->
+  <div id="hudRoot" class="hud-root hidden">
+    <!-- Top-Left: Compact Avatar + Online VIP Timer + Floating Spirit Sword Relic -->
+    <div class="hud-top-left">
+      <div class="avatar-strip">
+        <button id="btnOpenProfileFromHud" class="bagua-avatar-btn" type="button" title="Mở Hồ Sơ Đạo Quả [C]">
+          <div class="bagua-ring"></div>
+          <div id="hudPortrait" class="portrait-circle hud-sm"></div>
+          <span id="hudLevelBadge" class="level-badge">Lv.100</span>
+        </button>
+
+        <div class="avatar-info">
+          <div class="avatar-name-row">
+            <span id="hudHeroName" class="hud-hero-name">Lâm Nghịch Thiên</span>
+            <span id="hudRoleSeal" class="role-seal">Kiếm Tu</span>
+          </div>
+          <div class="avatar-power-row">
+            <span id="hudRealmTag" class="realm-tag">Luyện Thể Sơ Kỳ</span>
+            <span id="hudPowerLbl" class="power-lbl">LC: 12,480</span>
+          </div>
+          <div class="bar-track hp"><div id="hpFill" class="bar-fill"></div><span id="hpTxt" class="bar-txt">420 / 420</span></div>
+          <div class="bar-track mp"><div id="mpFill" class="bar-fill"></div><span id="mpTxt" class="bar-txt">150 / 150</span></div>
+          <div class="bar-track qi"><div id="qiFill" class="bar-fill"></div><span id="qiTxt" class="bar-txt">Tu Vi 0 / 100</span></div>
+        </div>
+      </div>
+
+      <!-- VIP / Online Bonus Countdown Badge -->
+      <button id="btnOnlineBonus" class="glossy-icon-btn compact" type="button">
+        <img src="/assets/ui/icon_nhanthuong.png" alt="Quà Online" />
+        <span id="dotOnline" class="red-dot hidden"></span>
+        <span id="onlineTimerLbl" class="icon-lbl green-txt">00:10</span>
+      </button>
+
+      <!-- Sound Mute Button -->
+      <button id="btnMute" class="mini-round-btn" type="button" title="Bật/Tắt Âm Thanh">Âm</button>
+    </div>
+
+    <!-- Floating Glowing Blue Spirit Sword Relic ("Tặng 3 ngày") -->
+    <button id="btnSpiritSword" class="floating-sword-btn" type="button" title="Nhận Thần Kiếm Hộ Thể (+20% Công Kích & Kiếm Linh hộ vệ)">
+      <img src="/assets/ui/icon_thankiem.png" alt="Thần Kiếm" />
+      <span id="spiritSwordRibbon" class="sword-ribbon">Tặng<br/>3 ngày</span>
+    </button>
+
+    <!-- Mid-Left: Translucent Clickable Quest Strip (Auto-Run on Click!) -->
+    <div class="hud-left-quest-wrap">
+      <button id="btnQuestAutoRun" class="quest-strip" type="button">
+        <div class="quest-strip-hdr">
+          <span id="questTitleLbl" class="quest-tag">[Chính Tuyến] Huyết Ấn</span>
+          <span class="auto-go-tag">Tự chạy &rsaquo;</span>
+        </div>
+        <div id="questBodyLbl" class="quest-body">Gặp Tô Vân Ninh tại quảng trường Thanh Vân Trấn [F].</div>
+      </button>
+
+      <div id="zoneBannerPill" class="zone-pill">Khu 1: Thanh Vân Trấn (Lv.100-130)</div>
+      <div id="autoNavPill" class="autonav-pill hidden">Đang tự tìm đường...</div>
+      <div id="pkHudBanner" class="pk-hud-banner hidden">
+        <span id="pkHudScore">LÔI ĐÀI BANG CHIẾN • Hạ: 0</span>
+        <button id="btnLeavePk" class="mini-leave-pk" type="button">Rời Đấu</button>
+      </div>
+    </div>
+
+    <!-- Top-Right: 2-Row Commercial Glossy Icon Cluster + Toggleable Mini-Map -->
+    <div class="hud-top-right">
+      <div class="icon-row">
+        <button id="btnShop" class="glossy-icon-btn" type="button">
+          <img src="/assets/ui/icon_shop.png" alt="Shop" />
+          <span class="icon-lbl">Shop</span>
+        </button>
+        <button id="btnWelfare" class="glossy-icon-btn" type="button">
+          <img src="/assets/ui/icon_phucloi.png" alt="Phúc Lợi" />
+          <span id="dotPhucLoi" class="red-dot"></span>
+          <span class="icon-lbl">Phúc Lợi</span>
+        </button>
+        <button id="btnClaimTop" class="glossy-icon-btn" type="button">
+          <img src="/assets/ui/icon_nhanthuong.png" alt="Nhận Thưởng" />
+          <span id="dotNhanThuong" class="red-dot hidden"></span>
+          <span class="icon-lbl">Nhận Thưởng</span>
+        </button>
+        <button id="btnWorldMap" class="seal-chip-btn cyan" type="button" title="Bản Đồ 10 Khu Vực [M]">
+          <span class="chip-disc">M</span>
+          <span class="icon-lbl">10 Khu</span>
+        </button>
+      </div>
+      <div class="icon-row">
+        <button id="btnGuildPk" class="seal-chip-btn crimson" type="button" title="Bang Hội & Lôi Đài PK [G]">
+          <span class="chip-disc">PK</span>
+          <span class="icon-lbl">Bang Chiến</span>
+        </button>
+        <button id="btnProfile" class="seal-chip-btn gold" type="button" title="Đạo Quả [C]">
+          <span class="chip-disc">C</span>
+          <span class="icon-lbl">Đạo Quả</span>
+        </button>
+        <button id="btnRelation" class="seal-chip-btn jade" type="button" title="Nhân Quả Tô Vân Ninh [N]">
+          <span class="chip-disc">N</span>
+          <span class="icon-lbl">Nhân Quả</span>
+        </button>
+        <button id="btnToggleMiniMap" class="seal-chip-btn slate" type="button" title="Bản Đồ Nhỏ">
+          <span class="chip-disc">BĐ</span>
+          <span class="icon-lbl">MiniMap</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Toggleable Floating Mini-Map -->
+    <div id="miniMapDrawer" class="tt-panel minimap-drawer hidden">
+      <div class="minimap-hdr">
+        <span id="miniMapTitle">THANH VÂN TRẤN</span>
+        <button id="btnCloseMiniMap" class="close-x sm" type="button">&times;</button>
+      </div>
+      <canvas id="miniMapCanvas" width="128" height="168"></canvas>
+    </div>
+
+    <!-- Top-Center Toast & Interact Prompt -->
+    <div id="toastBanner" class="toast-banner hidden"></div>
+    <button id="interactPrompt" class="interact-prompt hidden" type="button">[F] Đối thoại với Tô Vân Ninh</button>
+
+    <!-- Bottom-Center: Reward Bubble + Shortcut Pills + Translucent Chat -->
+    <div class="hud-bottom-center">
+      <button id="reminderBubble" class="reminder-bubble" type="button">
+        Có quà Phúc Lợi &amp; Thần Kiếm chưa nhận, ấn nhận ngay!
+      </button>
+
+      <div class="shortcut-pills">
+        <button id="btnBagPill" class="pill-btn gold" type="button">Túi [I] <span id="bagCountBadge" class="pill-count">5</span></button>
+        <button id="btnAutoPill" class="pill-btn crimson" type="button">Treo [T]</button>
+        <button id="btnSilverPill" class="pill-btn amber" type="button">Bạc: 250</button>
+        <button id="btnGuildPill" class="pill-btn purple" type="button">Bang PK [G]</button>
+        <button id="btnCycleRolePill" class="pill-btn cyan" type="button">Đổi Phái [Tab]</button>
+      </div>
+
+      <div class="chat-box">
+        <div class="chat-tabs">
+          <button class="chat-tab active" data-ch="Tất Cả" type="button">Tất Cả</button>
+          <button class="chat-tab" data-ch="Thế Giới" type="button">Thế Giới</button>
+          <button class="chat-tab" data-ch="Hệ Thống" type="button">Hệ Thống</button>
+          <button class="chat-tab" data-ch="Bang" type="button">Bang Hội</button>
+        </div>
+        <div id="chatLog" class="chat-log"></div>
+        <form id="chatForm" class="chat-input-row">
+          <input id="chatInput" class="chat-input" type="text" maxlength="100" placeholder="Nhập tin nhắn kênh Thế Giới / Bang..." />
+          <button class="chat-send-btn" type="submit">Gửi</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Bottom-Right: Curved Glowing Skill Orb Arc + Mạnh Lên + Độ Kiếp + Treo -->
+    <div class="hud-combat-cluster">
+      <button id="btnAutoOrb" class="skill-orb pos-auto" type="button" title="Treo Máy Tự Đánh & Tự Nhặt Đồ [T]">
+        <img src="/assets/ui/icon_treomay.png" alt="Treo" />
+        <span class="orb-key">T</span>
+        <span id="autoOrbLbl" class="orb-lbl">Treo</span>
+      </button>
+
+      <button id="btnManhLen" class="skill-orb pos-power" type="button" title="Mạnh Lên — Cường Hóa & Kinh Mạch">
+        <img src="/assets/ui/icon_manhlen.png" alt="Mạnh Lên" />
+        <span id="dotManhLen" class="red-dot"></span>
+        <span class="orb-lbl">Mạnh Lên</span>
+      </button>
+
+      <button id="btnBreakOrb" class="skill-orb pos-break" type="button" title="Độ Kiếp Đột Phá [B]">
+        <img src="/assets/ui/icon_dokiep.png" alt="Độ Kiếp" />
+        <span class="orb-key">B</span>
+        <span id="breakOrbLbl" class="orb-lbl">Độ Kiếp</span>
+      </button>
+
+      <button id="btnSkill3" class="skill-orb pos-s3" type="button" title="Đại Trận 8 Kiếm [3]">
+        <img src="/assets/ui/icon_skill3.png" alt="Đại Trận" />
+        <div id="cdMask3" class="cd-mask hidden"></div>
+        <span class="orb-key">3</span>
+        <span class="orb-lbl">Đại Trận</span>
+      </button>
+
+      <button id="btnSkill2" class="skill-orb pos-s2" type="button" title="Thân Pháp Lướt Tàn Ảnh [2]">
+        <img src="/assets/ui/icon_skill2.png" alt="Thân Pháp" />
+        <div id="cdMask2" class="cd-mask hidden"></div>
+        <span class="orb-key">2</span>
+        <span class="orb-lbl">Thân Pháp</span>
+      </button>
+
+      <button id="btnSkill1" class="skill-orb pos-s1" type="button" title="Tuyệt Kỹ Môn Phái [1]">
+        <img src="/assets/ui/icon_skill1.png" alt="Tuyệt Kỹ" />
+        <div id="cdMask1" class="cd-mask hidden"></div>
+        <span class="orb-key">1</span>
+        <span id="skill1OrbLbl" class="orb-lbl">Vạn Kiếm</span>
+      </button>
+
+      <button id="btnBasicAtk" class="skill-orb main-atk pos-atk" type="button" title="Đánh Thường 3 Đòn Combo [J / Space]">
+        <img src="/assets/ui/icon_attack.png" alt="Đánh" />
+        <span class="orb-lbl atk-big">ĐÁNH</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODALS (100% FUNCTIONAL) ==================== -->
+
+  <!-- 1. Dual-Panel Bag & Equipment Modal [I] -->
+  <div id="bagModal" class="modal-backdrop hidden">
+    <div class="dual-bag-wrap">
+      <div class="tt-panel bag-left">
+        <div class="modal-hdr">
+          <span class="modal-title">TRANG BỊ &amp; CHỈ SỐ</span>
+          <span id="bagGuildBadge" class="guild-pill">Tán Tu</span>
+        </div>
+        <div class="bag-equip-stage">
+          <div id="bagLeftSlots" class="bag-slot-col"></div>
+          <div class="bag-hero-center">
+            <img id="bagHeroImg" class="bag-hero-sprite" alt="Hero" />
+            <div id="bagHeroTitle" class="gold-bold">Lâm Nghịch Thiên</div>
+            <div id="bagHeroSub" class="muted-small">Lv.100 • Kiếm Tu</div>
+          </div>
+          <div id="bagRightSlots" class="bag-slot-col"></div>
+        </div>
+        <div id="bagStatsGrid" class="bag-stats-grid"></div>
+      </div>
+
+      <div class="tt-panel bag-right">
+        <div class="modal-hdr">
+          <span class="modal-title">CÀN KHÔN NANG (TÚI ĐỒ)</span>
+          <button class="close-x" data-close="bagModal" type="button">&times;</button>
+        </div>
+        <div class="bag-toolbar">
+          <button id="btnSortBag" class="tt-btn" type="button">Sắp Xếp</button>
+          <button id="btnSellJunk" class="tt-btn" type="button">Bán Đồ Trắng/Lục</button>
+          <button id="btnBagToShop" class="tt-btn cyan-border" type="button">Mở Shop</button>
+        </div>
+        <div id="bagGrid" class="bag-grid"></div>
+        <div id="bagItemInspector" class="bag-inspector">
+          Chọn một vật phẩm trong túi để xem chỉ số, mặc trang bị, cường hóa hoặc dùng đan dược.
+        </div>
+        <div class="bag-footer">
+          <span id="bagCapLbl" class="muted-small">Ô túi: 0 / 40</span>
+          <span id="bagGoldFooter" class="gold-bold">Bạc: 250</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Tiên Bảo Các (Shop) -->
+  <div id="shopModal" class="modal-backdrop hidden">
+    <div class="tt-panel modal-box md">
+      <div class="modal-hdr">
+        <span class="modal-title">TIÊN BẢO CÁC — KỲ TRÂN DỊ BẢO</span>
+        <button class="close-x" data-close="shopModal" type="button">&times;</button>
+      </div>
+      <div id="shopSilverLbl" class="modal-sub-bar">Bạc hiện có: 250</div>
+      <div id="shopList" class="modal-list"></div>
+    </div>
+  </div>
+
+  <!-- 3. Sảnh Phúc Lợi & Nhận Thưởng -->
+  <div id="welfareModal" class="modal-backdrop hidden">
+    <div class="tt-panel modal-box md">
+      <div class="modal-hdr">
+        <span class="modal-title">SẢNH PHÚC LỢI &amp; NHẬN THƯỞNG</span>
+        <button class="close-x" data-close="welfareModal" type="button">&times;</button>
+      </div>
+      <div id="welfareList" class="modal-list"></div>
+    </div>
+  </div>
+
+  <!-- 4. Mạnh Lên (Kinh Mạch, Cường Hóa & Độ Kiếp) -->
+  <div id="powerUpModal" class="modal-backdrop hidden">
+    <div class="tt-panel modal-box md">
+      <div class="modal-hdr">
+        <span class="modal-title">MẠNH LÊN — KINH MẠCH • CƯỜNG HÓA • ĐỘ KIẾP</span>
+        <button class="close-x" data-close="powerUpModal" type="button">&times;</button>
+      </div>
+      <div id="powerUpSummary" class="modal-sub-bar"></div>
+      <div id="powerUpCards" class="modal-list"></div>
+    </div>
+  </div>
+
+  <!-- 5. Bản Đồ Thế Giới — 10 Khu Vực (Lv 100-350 & Đỉnh 1-400) -->
+  <div id="worldMapModal" class="modal-backdrop hidden">
+    <div class="tt-panel modal-box lg">
+      <div class="modal-hdr">
+        <span class="modal-title">CỬU THIÊN ĐỊA ĐỒ — 10 KHU VỰC TU LUYỆN (CẤP 100-350 &amp; ĐỈNH 1-400)</span>
+        <button class="close-x" data-close="worldMapModal" type="button">&times;</button>
+      </div>
+      <div class="modal-sub-bar">Chọn khu vực để dịch chuyển tức thì — Quái càng cao rớt trang bị Hoàng Kim &amp; Thần Thoại càng mạnh!</div>
+      <div id="zonesGrid" class="zones-grid"></div>
+    </div>
+  </div>
+
+  <!-- 6. Bang Hội & Lôi Đài PK [G] -->
+  <div id="guildModal" class="modal-backdrop hidden">
+    <div class="tt-panel modal-box lg">
+      <div class="modal-hdr">
+        <span class="modal-title">TÔNG MÔN BANG HỘI &amp; LÔI ĐÀI PK BANG CHIẾN</span>
+        <button class="close-x" data-close="guildModal" type="button">&times;</button>
+      </div>
+      <div id="guildStatusBar" class="modal-sub-bar"></div>
+      <div id="guildsGrid" class="guilds-grid"></div>
+      <div class="guild-pk-bar">
+        <div>
+          <div class="gold-bold">LÔI ĐÀI BANG CHIẾN PK 1v3</div>
+          <div class="muted-small">Giao đấu trực tiếp với Tu Sĩ bang phái đối địch — Hạ gục nhận Công Huân Bang + Trang bị Bang Độc Quyền!</div>
+        </div>
+        <button id="btnStartPkArena" class="enter-world-btn compact-pk" type="button">VÀO LÔI ĐÀI PK NGAY</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. Dialogue & 3-Way Moral Choice -->
+  <div id="dialogueModal" class="modal-backdrop hidden">
+    <div class="tt-panel modal-box md">
+      <div class="dlg-head">
+        <div id="dlgPortrait" class="portrait-square"></div>
+        <div class="dlg-text-col">
+          <div id="dlgSpeaker" class="modal-title">Tô Vân Ninh</div>
+          <div id="dlgBody" class="dlg-body"></div>
+        </div>
+      </div>
+      <div id="moralChoices" class="moral-choices hidden"></div>
+      <div class="dlg-actions">
+        <button id="btnDlgClose" class="tt-btn gold-fill" type="button">Tiếp Tục</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. 6-Axis NPC Relationship [N] -->
+  <div id="relationModal" class="modal-backdrop hidden">
+    <div class="tt-panel modal-box md">
+      <div class="modal-hdr">
+        <span class="modal-title">NHÂN QUẢ ĐẠO HỮU (LỤC TRỤC)</span>
+        <button class="close-x" data-close="relationModal" type="button">&times;</button>
+      </div>
+      <div class="dlg-head">
+        <div id="relPortrait" class="portrait-circle lg"></div>
+        <div id="relBody" class="rel-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. Respawn Modal -->
+  <div id="respawnModal" class="modal-backdrop hidden">
+    <div class="tt-panel modal-box sm center-box">
+      <div class="crimson-big">NGUYÊN THẦN TRỌNG THƯƠNG!</div>
+      <div class="muted-small" style="margin: 8px 0 14px;">Bạn đã gục ngã trong chiến đấu. Hãy tụ khí hồi sinh tại quảng trường an toàn!</div>
+      <button id="btnRespawn" class="enter-world-btn compact-pk" type="button">Tụ Khí Hồi Sinh Ngay</button>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>

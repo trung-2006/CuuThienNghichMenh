@@ -4,7 +4,14 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const BUILD_DIR = path.join(__dirname, 'Builds', 'WebGL');
+const WEB2D_DIR = path.join(__dirname, 'Web2D');
+const UNITY_DIR = path.join(__dirname, 'Builds', 'WebGL');
+const ASSET_ROUTES = [
+  { prefix: '/assets/sprites/', dir: path.join(__dirname, 'Assets', 'Resources', 'CharacterSprites') },
+  { prefix: '/assets/portraits/', dir: path.join(__dirname, 'Assets', 'Resources', 'Portraits') },
+  { prefix: '/assets/ui/', dir: path.join(__dirname, 'Assets', 'Resources', 'UI') },
+  { prefix: '/assets/maps/', dir: path.join(__dirname, 'Assets', '_Project', 'Art', 'Maps') },
+];
 const PORT = process.env.PORT || 8095;
 
 const MIME = {
@@ -15,22 +22,41 @@ const MIME = {
   '.data': 'application/octet-stream',
   '.json': 'application/json',
   '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
   '.ico': 'image/x-icon',
   '.svg': 'image/svg+xml'
 };
 
+function resolveRequestPath(cleanUrl) {
+  for (const r of ASSET_ROUTES) {
+    if (cleanUrl.startsWith(r.prefix)) {
+      const rel = cleanUrl.slice(r.prefix.length);
+      const full = path.resolve(r.dir, rel);
+      return full.startsWith(path.resolve(r.dir)) ? full : null;
+    }
+  }
+  if (cleanUrl === '/unity' || cleanUrl.startsWith('/unity/')) {
+    const rel = cleanUrl.replace(/^\/unity\/?/, '') || 'index.html';
+    const full = path.resolve(UNITY_DIR, rel);
+    return full.startsWith(path.resolve(UNITY_DIR)) ? full : null;
+  }
+  const rel = cleanUrl === '/' ? 'index.html' : cleanUrl.replace(/^\/+/, '');
+  const full = path.resolve(WEB2D_DIR, rel);
+  return full.startsWith(path.resolve(WEB2D_DIR)) ? full : null;
+}
+
 http.createServer((req, res) => {
   const cleanUrl = decodeURIComponent((req.url || '/').split('?')[0]);
-  const rel = cleanUrl === '/' ? 'index.html' : cleanUrl.replace(/^\/+/, '');
-  const fullPath = path.join(BUILD_DIR, rel);
+  const fullPath = resolveRequestPath(cleanUrl);
 
-  if (!fullPath.startsWith(BUILD_DIR) || !fs.existsSync(fullPath) || fs.statSync(fullPath).isDirectory()) {
+  if (!fullPath || !fs.existsSync(fullPath) || fs.statSync(fullPath).isDirectory()) {
     res.writeHead(404);
     res.end('Not found');
     return;
   }
 
-  const headers = { 'Cache-Control': 'no-cache' };
+  const headers = { 'Cache-Control': 'no-store' };
   let baseName = fullPath;
   if (fullPath.endsWith('.gz')) {
     headers['Content-Encoding'] = 'gzip';
@@ -46,5 +72,5 @@ http.createServer((req, res) => {
   res.writeHead(200, headers);
   fs.createReadStream(fullPath).pipe(res);
 }).listen(PORT, () => {
-  console.log(`\n⚔️  CỬU THIÊN NGHỊCH MỆNH 2D (UNITY 6.7 WEBGL) đang chạy tại: http://localhost:${PORT}\n`);
+  console.log(`\n⚔️  CỬU THIÊN NGHỊCH MỆNH 2D đang chạy tại: http://localhost:${PORT}\n`);
 });
