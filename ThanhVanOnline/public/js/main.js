@@ -5,12 +5,22 @@
 // ============================================================================
 
 (() => {
+  const ENGINE = window.TVK_ENGINE || null;
+  const NOVEL = window.TVK_NOVEL_1000 || null;
   const DATA = window.TVK_DATA;
   const STORY = window.TVK_STORY;
   const ART = window.TVK_ART;
   const WORLD = window.TVK_WORLD;
   const AUDIO = window.TVK_AUDIO;
   const NET = window.TVK_NET;
+
+  // Initialize 48-subsystem TVK_ENGINE Runtime, Combo Resonance & 1,000-Chapter Novel Reader
+  const engineRT = ENGINE ? ENGINE.createRuntime({ seed: 1 }) : null;
+  const comboResonance = ENGINE ? new ENGINE.skillCatalog.ComboResonanceEngine() : null;
+  const novelReader = (ENGINE && NOVEL) ? new ENGINE.novelEngine.NovelReaderEngine(NOVEL) : null;
+  let novelSearchQuery = "";
+  window._TVK_RT = engineRT;
+  window._TVK_NOVEL_READER = novelReader;
 
   const SAVE_KEY = "tvk_online_save_v1";
   const canvas = document.getElementById("gameCanvas");
@@ -620,8 +630,19 @@
     const skLv = hero.skillLevels[idx] || 1;
     const cd = Math.max(0.8, sk.cd * (1 - rune.cdMult));
     const st = calcStats();
-    const dmgBase = st.atk * sk.mult * (1 + (skLv - 1) * 0.14 + rune.dmgMult);
+    let dmgBase = st.atk * sk.mult * (1 + (skLv - 1) * 0.14 + rune.dmgMult);
     const paraAdd = (rune.stun ? 1 : 0) + (sk.type === "thunder" ? 2 : (sk.type === "rain" ? 1 : 0));
+
+    // Check 3-Skill Combo Resonance via TVK_ENGINE (1->3->5, 4->5->6, 2->1->3)
+    if (comboResonance) {
+      const res = comboResonance.recordCast(idx + 1);
+      if (res) {
+        dmgBase *= (1 + res.bonusMult);
+        showToast(`✦ CỘNG HƯỞNG CHIÊU THỨC: ${res.name} (+${Math.round(res.bonusMult * 100)}% ST)!`);
+        addFloat(hero.x, hero.y - 88, `✦ ${res.name.toUpperCase()}!`, res.color || "#ffd45e", true);
+        vfxList.push({ type: "ring", x: hero.x, y: hero.y - 16, r: 14, maxR: 135, color: res.color || "#ffd45e", life: 0.55, maxLife: 0.55 });
+      }
+    }
 
     hero.mp -= sk.mp;
     hero.cds[idx] = cd;
@@ -903,6 +924,7 @@
   // ==================== UPDATE LOOP ====================
   function update(dt) {
     animT += dt;
+    if (engineRT) engineRT.tick(dt, { x: hero.x, y: hero.y });
     if (shakeT > 0) shakeT = Math.max(0, shakeT - dt);
     if (hero.atkAnim > 0) hero.atkAnim = Math.max(0, hero.atkAnim - dt);
     if (hero.flashT > 0) hero.flashT = Math.max(0, hero.flashT - dt);
@@ -1528,6 +1550,11 @@
     $("hudOnlineCount").textContent = serverOnlineCount + aiPeers.length;
     $("hudWorldSeed").textContent = world.seed;
     $("hudFps").textContent = fpsVal;
+    if (engineRT && engineRT.clock) {
+      const clk = engineRT.clock.getSummary();
+      const cw = $("hudClockWeather");
+      if (cw) cw.textContent = `${clk.canhGio.name} (${clk.clockText}) • ${clk.weather.name}`;
+    }
 
     // Hotbar cooldown overlays
     for (let i = 0; i < 6; i++) {
@@ -2295,6 +2322,155 @@
         grid.appendChild(card);
       });
       body.appendChild(grid);
+      return;
+    }
+
+    if (activeStoryTab === "novel") {
+      if (!novelReader || !NOVEL) {
+        body.innerHTML = `<div class="dim-txt">Chưa tải được dữ liệu Tiểu Thuyết 1000 Chương.</div>`;
+        return;
+      }
+
+      const openAndRenderChapter = (chNum) => {
+        const res = novelReader.openChapter(chNum);
+        if (res && res.newlyClaimed && res.newlyClaimed.length) {
+          res.newlyClaimed.forEach((m) => {
+            hero.bonusAtk += m.atk || 0;
+            hero.gold += m.gold || 0;
+            AUDIO.levelUp();
+            showToast(`📖 Thành tựu đọc truyện [${m.title}]: +${m.atk} Công, +${m.gold}◈!`);
+          });
+          saveGame();
+        }
+        renderStoryModal();
+      };
+
+      const stats = novelReader.getReadingStats();
+      const curNum = stats.currentChapter || 1;
+      const opened = novelReader.openChapter(curNum);
+      if (opened && opened.newlyClaimed && opened.newlyClaimed.length) {
+        opened.newlyClaimed.forEach((m) => {
+          hero.bonusAtk += m.atk || 0;
+          hero.gold += m.gold || 0;
+          showToast(`📖 Thành tựu đọc truyện [${m.title}]: +${m.atk} Công, +${m.gold}◈!`);
+        });
+        saveGame();
+      }
+      const ch = opened.chapter;
+      const isBookmarked = stats.bookmarks.includes(ch.number);
+
+      const toolbar = document.createElement("div");
+      toolbar.className = "novel-toolbar";
+
+      const volSel = document.createElement("select");
+      volSel.className = "novel-select";
+      NOVEL.volumes.forEach((v) => {
+        const opt = document.createElement("option");
+        opt.value = String(v.startCh);
+        opt.textContent = `Quyển ${v.vol}: ${v.name} (Ch.${v.startCh}–${v.endCh})`;
+        if (v.vol === ch.volume) opt.selected = true;
+        volSel.appendChild(opt);
+      });
+      volSel.onchange = () => openAndRenderChapter(Number(volSel.value));
+      toolbar.appendChild(volSel);
+
+      const numInp = document.createElement("input");
+      numInp.type = "number"; numInp.min = "1"; numInp.max = "1000";
+      numInp.value = String(ch.number);
+      numInp.className = "novel-input num";
+      toolbar.appendChild(numInp);
+
+      const goBtn = document.createElement("button");
+      goBtn.type = "button"; goBtn.className = "tvk-btn mini gold";
+      goBtn.textContent = "Đi tới";
+      goBtn.onclick = () => openAndRenderChapter(Number(numInp.value) || 1);
+      toolbar.appendChild(goBtn);
+
+      const searchInp = document.createElement("input");
+      searchInp.type = "text"; searchInp.className = "novel-input search";
+      searchInp.placeholder = "Tìm chương (vd: Cổ Long, Độ Kiếp, Hàn Băng)...";
+      searchInp.value = novelSearchQuery;
+      searchInp.onkeydown = (ev) => {
+        if (ev.key === "Enter") { novelSearchQuery = searchInp.value.trim(); renderStoryModal(); }
+      };
+      toolbar.appendChild(searchInp);
+
+      const searchBtn = document.createElement("button");
+      searchBtn.type = "button"; searchBtn.className = "tvk-btn mini cyan";
+      searchBtn.textContent = "🔍 Tìm";
+      searchBtn.onclick = () => { novelSearchQuery = searchInp.value.trim(); renderStoryModal(); };
+      toolbar.appendChild(searchBtn);
+
+      body.appendChild(toolbar);
+
+      const statsBar = document.createElement("div");
+      statsBar.className = "novel-stats-bar";
+      statsBar.innerHTML = `
+        <span>📚 <b>Cửu Thiên Nghịch Mệnh: Thanh Vân Kiếp</b> — 10 Quyển • 1,000 Chương</span>
+        <span>Đã đọc: <b class="gold-txt">${stats.readCount}/1,000</b> (${stats.progressPct}%) • Dấu trang: <b>${stats.bookmarks.length}</b></span>
+      `;
+      body.appendChild(statsBar);
+
+      if (novelSearchQuery) {
+        const matches = novelReader.searchTitles(novelSearchQuery, 18);
+        const resBox = document.createElement("div");
+        resBox.className = "novel-search-results";
+        if (!matches.length) {
+          resBox.innerHTML = `<div class="dim-txt">Không tìm thấy chương khớp từ khóa "${escapeHtml(novelSearchQuery)}".</div>`;
+        } else {
+          matches.forEach((m) => {
+            const mb = document.createElement("button");
+            mb.type = "button"; mb.className = "novel-search-item";
+            mb.innerHTML = `<b class="gold-txt">Ch.${m.number}</b> (Q.${m.volume}): ${escapeHtml(m.title)}`;
+            mb.onclick = () => { novelSearchQuery = ""; openAndRenderChapter(m.number); };
+            resBox.appendChild(mb);
+          });
+        }
+        body.appendChild(resBox);
+      }
+
+      const readerBox = document.createElement("div");
+      readerBox.className = "novel-reader-box";
+      readerBox.innerHTML = `
+        <div class="novel-chapter-head">
+          <div class="novel-chapter-title">Chương ${ch.number}: ${escapeHtml(ch.title)}</div>
+          <div class="novel-meta">
+            <span>Quyển ${ch.volume}: ${escapeHtml(ch.volumeName)}</span>
+            <span>Tiểu hồi: ${escapeHtml(ch.arc)} (${escapeHtml(ch.beat)})</span>
+            <span>Địa điểm: ${escapeHtml(ch.zone)}</span>
+            <span>Cảnh giới: ${escapeHtml(ch.realm)}</span>
+          </div>
+        </div>
+        ${ch.paragraphs.map((p) => `<p class="novel-para">${escapeHtml(p)}</p>`).join("")}
+      `;
+      body.appendChild(readerBox);
+
+      const navRow = document.createElement("div");
+      navRow.className = "novel-nav-row";
+      const prevBtn = document.createElement("button");
+      prevBtn.type = "button"; prevBtn.className = "tvk-btn mini";
+      prevBtn.textContent = "◀ Chương Trước";
+      prevBtn.disabled = ch.number <= 1;
+      prevBtn.onclick = () => openAndRenderChapter(ch.number - 1);
+
+      const bmBtn = document.createElement("button");
+      bmBtn.type = "button"; bmBtn.className = "tvk-btn mini " + (isBookmarked ? "gold" : "");
+      bmBtn.textContent = isBookmarked ? "★ Đã Đánh Dấu Chương" : "☆ Đánh Dấu Chương";
+      bmBtn.onclick = () => { novelReader.toggleBookmark(ch.number); renderStoryModal(); };
+
+      const randBtn = document.createElement("button");
+      randBtn.type = "button"; randBtn.className = "tvk-btn mini cyan";
+      randBtn.textContent = "🎲 Chương Ngẫu Nhiên";
+      randBtn.onclick = () => openAndRenderChapter(1 + Math.floor(Math.random() * 1000));
+
+      const nextBtn = document.createElement("button");
+      nextBtn.type = "button"; nextBtn.className = "tvk-btn mini gold";
+      nextBtn.textContent = "Chương Tiếp ▶";
+      nextBtn.disabled = ch.number >= 1000;
+      nextBtn.onclick = () => openAndRenderChapter(ch.number + 1);
+
+      navRow.append(prevBtn, bmBtn, randBtn, nextBtn);
+      body.appendChild(navRow);
       return;
     }
 

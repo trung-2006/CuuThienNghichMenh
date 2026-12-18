@@ -1,0 +1,1018 @@
+# MỤC LỤC 1.000 CHƯƠNG — CỬU THIÊN NGHỊCH MỆNH: THANH VÂN KIẾP
+
+Bộ tiểu thuyết tiên hiệp chính thức của game **Thanh Vân Ký Online**, gồm **10 Quyển × 100 Chương = 1.000 Chương** (~264.255 từ), gắn liền với toàn bộ bản đồ, cảnh giới, 4 NPC hảo cảm, 8 Nhiệm Vụ Ẩn và World Boss Cổ Long Hỗn Nguyên.
+
+## Danh Sách 10 Quyển
+- **Quyển 1: Thanh Vân Khởi Nguyên** (Chương 1–100 | Thanh Vân Hoàng Thành | Phàm Nhân · Cảm Khí → Luyện Khí Tầng 9) — `Quyen_01_Chuong_0001_0100.md`
+- **Quyển 2: Bóng Tối Ngoại Thành** (Chương 101–200 | Thanh Vân Ngoại Thành | Luyện Khí Đỉnh Phong → Trúc Cơ Đỉnh Phong) — `Quyen_02_Chuong_0101_0200.md`
+- **Quyển 3: Huyền Trúc Mê Tung** (Chương 201–300 | Huyền Trúc Bí Cảnh | Trúc Cơ Đỉnh Phong → Kim Đan Sơ Kỳ) — `Quyen_03_Chuong_0201_0300.md`
+- **Quyển 4: Hàn Băng Cổ Cung** (Chương 301–400 | Hàn Băng Tuyết Sơn | Kim Đan Sơ Kỳ → Kim Đan Đỉnh Phong) — `Quyen_04_Chuong_0301_0400.md`
+- **Quyển 5: Huyết Chiến Võ Đài** (Chương 401–500 | Võ Đài Huyết Chiến & Tứ Đại Tông Môn | Kim Đan Đỉnh Phong → Nguyên Anh) — `Quyen_05_Chuong_0401_0500.md`
+- **Quyển 6: Xích Diễm Ma Vực** (Chương 501–600 | Xích Diễm Ma Vực | Nguyên Anh → Hóa Thần) — `Quyen_06_Chuong_0501_0600.md`
+- **Quyển 7: Thiên Cơ Nghịch Mệnh** (Chương 601–700 | Tứ Đại Lục & Thiên Cơ Trận | Hóa Thần → Luyện Hư) — `Quyen_07_Chuong_0601_0700.md`
+- **Quyển 8: Cửu Trọng Ma Tháp** (Chương 701–800 | Cửu Trọng Bí Cảnh Ma Tháp | Luyện Hư → Đại Thừa) — `Quyen_08_Chuong_0701_0800.md`
+- **Quyển 9: Cửu Tiêu Độ Kiếp** (Chương 801–900 | Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên | Đại Thừa → Chân Tiên) — `Quyen_09_Chuong_0801_0900.md`
+- **Quyển 10: Nghịch Mệnh Trảm Cổ Long** (Chương 901–1000 | Cung Điện Bạch Ngọc Chí Tôn | Chân Tiên → Đại La Kim Tiên) — `Quyen_10_Chuong_0901_1000.md`
+
+## Mục Lục Chi Tiết 1.000 Chương
+
+- **Chương 1:** Thanh Vân Nhập Thế, Ngũ Hành Linh Căn Thức Tỉnh *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 2:** Nhập Thế Hoàng Thành — Gặp Kỳ Duyên *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 3:** Nhập Thế Hoàng Thành — Lời Tâm Giao *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 4:** Nhập Thế Hoàng Thành — Sát Cơ Ẩn Giấu *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 5:** Nhập Thế Hoàng Thành — Sơ Chiến *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 6:** Nhập Thế Hoàng Thành — Nghịch Cảnh *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 7:** Nhập Thế Hoàng Thành — Tĩnh Tâm Ngộ *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 8:** Nhập Thế Hoàng Thành — Lật Ngược Thế *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 9:** Nhập Thế Hoàng Thành — Quyết Chiến *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 10:** Nhập Thế Hoàng Thành — Dư Âm & Tiến Bước *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 11:** Thử Kiếm Mộc Nhân — Mở Lối *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 12:** Thử Kiếm Mộc Nhân — Gặp Kỳ Duyên *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 13:** Thử Kiếm Mộc Nhân — Lời Tâm Giao *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 14:** Thử Kiếm Mộc Nhân — Sát Cơ Ẩn Giấu *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 15:** Thử Kiếm Mộc Nhân — Sơ Chiến *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 16:** Thử Kiếm Mộc Nhân — Nghịch Cảnh *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 17:** Thử Kiếm Mộc Nhân — Tĩnh Tâm Ngộ *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 18:** Thử Kiếm Mộc Nhân — Lật Ngược Thế *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 19:** Thử Kiếm Mộc Nhân — Quyết Chiến *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 20:** Thử Kiếm Mộc Nhân — Dư Âm & Tiến Bước *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 21:** Ba Mươi Sáu Chu Thiên — Mở Lối *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 22:** Ba Mươi Sáu Chu Thiên — Gặp Kỳ Duyên *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 23:** Ba Mươi Sáu Chu Thiên — Lời Tâm Giao *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 24:** Ba Mươi Sáu Chu Thiên — Sát Cơ Ẩn Giấu *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 25:** Ba Mươi Sáu Chu Thiên — Sơ Chiến *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 26:** Ba Mươi Sáu Chu Thiên — Nghịch Cảnh *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 27:** Ba Mươi Sáu Chu Thiên — Tĩnh Tâm Ngộ *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 28:** Ba Mươi Sáu Chu Thiên — Lật Ngược Thế *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 29:** Ba Mươi Sáu Chu Thiên — Quyết Chiến *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 30:** Ba Mươi Sáu Chu Thiên — Dư Âm & Tiến Bước *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 31:** Đêm Khuya Cổng Bắc — Mở Lối *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 32:** Đêm Khuya Cổng Bắc — Gặp Kỳ Duyên *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 33:** Đêm Khuya Cổng Bắc — Lời Tâm Giao *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 34:** Đêm Khuya Cổng Bắc — Sát Cơ Ẩn Giấu *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 35:** Đêm Khuya Cổng Bắc — Sơ Chiến *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 36:** Đêm Khuya Cổng Bắc — Nghịch Cảnh *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 37:** Đêm Khuya Cổng Bắc — Tĩnh Tâm Ngộ *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 38:** Đêm Khuya Cổng Bắc — Lật Ngược Thế *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 39:** Đêm Khuya Cổng Bắc — Quyết Chiến *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 40:** Đêm Khuya Cổng Bắc — Dư Âm & Tiến Bước *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 41:** Trà Đạo Kiếm Tâm — Mở Lối *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 42:** Trà Đạo Kiếm Tâm — Gặp Kỳ Duyên *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 43:** Trà Đạo Kiếm Tâm — Lời Tâm Giao *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 44:** Trà Đạo Kiếm Tâm — Sát Cơ Ẩn Giấu *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 45:** Trà Đạo Kiếm Tâm — Sơ Chiến *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 46:** Trà Đạo Kiếm Tâm — Nghịch Cảnh *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 47:** Trà Đạo Kiếm Tâm — Tĩnh Tâm Ngộ *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 48:** Trà Đạo Kiếm Tâm — Lật Ngược Thế *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 49:** Trà Đạo Kiếm Tâm — Quyết Chiến *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 50:** Trà Đạo Kiếm Tâm — Dư Âm & Tiến Bước *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 51:** Rừng Đào Ngoại Ô — Mở Lối *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 52:** Rừng Đào Ngoại Ô — Gặp Kỳ Duyên *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 53:** Rừng Đào Ngoại Ô — Lời Tâm Giao *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 54:** Rừng Đào Ngoại Ô — Sát Cơ Ẩn Giấu *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 55:** Rừng Đào Ngoại Ô — Sơ Chiến *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 56:** Rừng Đào Ngoại Ô — Nghịch Cảnh *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 57:** Rừng Đào Ngoại Ô — Tĩnh Tâm Ngộ *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 58:** Rừng Đào Ngoại Ô — Lật Ngược Thế *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 59:** Rừng Đào Ngoại Ô — Quyết Chiến *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 60:** Rừng Đào Ngoại Ô — Dư Âm & Tiến Bước *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 61:** Tàn Ý Thanh Vân — Mở Lối *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 62:** Tàn Ý Thanh Vân — Gặp Kỳ Duyên *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 63:** Tàn Ý Thanh Vân — Lời Tâm Giao *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 64:** Tàn Ý Thanh Vân — Sát Cơ Ẩn Giấu *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 65:** Tàn Ý Thanh Vân — Sơ Chiến *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 66:** Tàn Ý Thanh Vân — Nghịch Cảnh *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 67:** Tàn Ý Thanh Vân — Tĩnh Tâm Ngộ *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 68:** Tàn Ý Thanh Vân — Lật Ngược Thế *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 69:** Tàn Ý Thanh Vân — Quyết Chiến *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 70:** Tàn Ý Thanh Vân — Dư Âm & Tiến Bước *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 71:** Âm Mưu Tán Tu — Mở Lối *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 72:** Âm Mưu Tán Tu — Gặp Kỳ Duyên *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 73:** Âm Mưu Tán Tu — Lời Tâm Giao *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 74:** Âm Mưu Tán Tu — Sát Cơ Ẩn Giấu *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 75:** Âm Mưu Tán Tu — Sơ Chiến *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 76:** Âm Mưu Tán Tu — Nghịch Cảnh *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 77:** Âm Mưu Tán Tu — Tĩnh Tâm Ngộ *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 78:** Âm Mưu Tán Tu — Lật Ngược Thế *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 79:** Âm Mưu Tán Tu — Quyết Chiến *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 80:** Âm Mưu Tán Tu — Dư Âm & Tiến Bước *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 81:** Thiên Lôi Độ Kiếp Đầu Tiên — Mở Lối *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 82:** Thiên Lôi Độ Kiếp Đầu Tiên — Gặp Kỳ Duyên *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 83:** Thiên Lôi Độ Kiếp Đầu Tiên — Lời Tâm Giao *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 84:** Thiên Lôi Độ Kiếp Đầu Tiên — Sát Cơ Ẩn Giấu *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 85:** Thiên Lôi Độ Kiếp Đầu Tiên — Sơ Chiến *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 86:** Thiên Lôi Độ Kiếp Đầu Tiên — Nghịch Cảnh *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 87:** Thiên Lôi Độ Kiếp Đầu Tiên — Tĩnh Tâm Ngộ *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 88:** Thiên Lôi Độ Kiếp Đầu Tiên — Lật Ngược Thế *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 89:** Thiên Lôi Độ Kiếp Đầu Tiên — Quyết Chiến *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 90:** Thiên Lôi Độ Kiếp Đầu Tiên — Dư Âm & Tiến Bước *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 91:** Kiếm Mộ Thức Tỉnh — Mở Lối *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 92:** Kiếm Mộ Thức Tỉnh — Gặp Kỳ Duyên *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 93:** Kiếm Mộ Thức Tỉnh — Lời Tâm Giao *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 94:** Kiếm Mộ Thức Tỉnh — Sát Cơ Ẩn Giấu *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 95:** Kiếm Mộ Thức Tỉnh — Sơ Chiến *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 96:** Kiếm Mộ Thức Tỉnh — Nghịch Cảnh *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 97:** Kiếm Mộ Thức Tỉnh — Tĩnh Tâm Ngộ *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 98:** Kiếm Mộ Thức Tỉnh — Lật Ngược Thế *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 99:** Kiếm Mộ Thức Tỉnh — Quyết Chiến *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 100:** Kiếm Mộ Đại Chiến, Luyện Khí Viên Mãn *(Quyển 1 • Thanh Vân Hoàng Thành)*
+- **Chương 101:** Thương Đội Gặp Nạn — Mở Lối *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 102:** Thương Đội Gặp Nạn — Gặp Kỳ Duyên *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 103:** Thương Đội Gặp Nạn — Lời Tâm Giao *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 104:** Thương Đội Gặp Nạn — Sát Cơ Ẩn Giấu *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 105:** Thương Đội Gặp Nạn — Sơ Chiến *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 106:** Thương Đội Gặp Nạn — Nghịch Cảnh *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 107:** Thương Đội Gặp Nạn — Tĩnh Tâm Ngộ *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 108:** Thương Đội Gặp Nạn — Lật Ngược Thế *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 109:** Thương Đội Gặp Nạn — Quyết Chiến *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 110:** Thương Đội Gặp Nạn — Dư Âm & Tiến Bước *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 111:** Huyết Nguyệt Rừng Đào — Mở Lối *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 112:** Huyết Nguyệt Rừng Đào — Gặp Kỳ Duyên *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 113:** Huyết Nguyệt Rừng Đào — Lời Tâm Giao *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 114:** Huyết Nguyệt Rừng Đào — Sát Cơ Ẩn Giấu *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 115:** Huyết Nguyệt Rừng Đào — Sơ Chiến *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 116:** Huyết Nguyệt Rừng Đào — Nghịch Cảnh *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 117:** Huyết Nguyệt Rừng Đào — Tĩnh Tâm Ngộ *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 118:** Huyết Nguyệt Rừng Đào — Lật Ngược Thế *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 119:** Huyết Nguyệt Rừng Đào — Quyết Chiến *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 120:** Huyết Nguyệt Rừng Đào — Dư Âm & Tiến Bước *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 121:** Cầu Đá Suối Ngọc — Mở Lối *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 122:** Cầu Đá Suối Ngọc — Gặp Kỳ Duyên *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 123:** Cầu Đá Suối Ngọc — Lời Tâm Giao *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 124:** Cầu Đá Suối Ngọc — Sát Cơ Ẩn Giấu *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 125:** Cầu Đá Suối Ngọc — Sơ Chiến *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 126:** Cầu Đá Suối Ngọc — Nghịch Cảnh *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 127:** Cầu Đá Suối Ngọc — Tĩnh Tâm Ngộ *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 128:** Cầu Đá Suối Ngọc — Lật Ngược Thế *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 129:** Cầu Đá Suối Ngọc — Quyết Chiến *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 130:** Cầu Đá Suối Ngọc — Dư Âm & Tiến Bước *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 131:** Kho Báu Vạn Bảo Các — Mở Lối *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 132:** Kho Báu Vạn Bảo Các — Gặp Kỳ Duyên *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 133:** Kho Báu Vạn Bảo Các — Lời Tâm Giao *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 134:** Kho Báu Vạn Bảo Các — Sát Cơ Ẩn Giấu *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 135:** Kho Báu Vạn Bảo Các — Sơ Chiến *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 136:** Kho Báu Vạn Bảo Các — Nghịch Cảnh *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 137:** Kho Báu Vạn Bảo Các — Tĩnh Tâm Ngộ *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 138:** Kho Báu Vạn Bảo Các — Lật Ngược Thế *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 139:** Kho Báu Vạn Bảo Các — Quyết Chiến *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 140:** Kho Báu Vạn Bảo Các — Dư Âm & Tiến Bước *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 141:** Khúc Đàn Dưới Trăng — Mở Lối *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 142:** Khúc Đàn Dưới Trăng — Gặp Kỳ Duyên *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 143:** Khúc Đàn Dưới Trăng — Lời Tâm Giao *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 144:** Khúc Đàn Dưới Trăng — Sát Cơ Ẩn Giấu *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 145:** Khúc Đàn Dưới Trăng — Sơ Chiến *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 146:** Khúc Đàn Dưới Trăng — Nghịch Cảnh *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 147:** Khúc Đàn Dưới Trăng — Tĩnh Tâm Ngộ *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 148:** Khúc Đàn Dưới Trăng — Lật Ngược Thế *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 149:** Khúc Đàn Dưới Trăng — Quyết Chiến *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 150:** Khúc Đàn Dưới Trăng — Dư Âm & Tiến Bước *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 151:** Hang Ổ Lang Tộc — Mở Lối *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 152:** Hang Ổ Lang Tộc — Gặp Kỳ Duyên *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 153:** Hang Ổ Lang Tộc — Lời Tâm Giao *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 154:** Hang Ổ Lang Tộc — Sát Cơ Ẩn Giấu *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 155:** Hang Ổ Lang Tộc — Sơ Chiến *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 156:** Hang Ổ Lang Tộc — Nghịch Cảnh *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 157:** Hang Ổ Lang Tộc — Tĩnh Tâm Ngộ *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 158:** Hang Ổ Lang Tộc — Lật Ngược Thế *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 159:** Hang Ổ Lang Tộc — Quyết Chiến *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 160:** Hang Ổ Lang Tộc — Dư Âm & Tiến Bước *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 161:** Hộ Tống Linh Dược — Mở Lối *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 162:** Hộ Tống Linh Dược — Gặp Kỳ Duyên *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 163:** Hộ Tống Linh Dược — Lời Tâm Giao *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 164:** Hộ Tống Linh Dược — Sát Cơ Ẩn Giấu *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 165:** Hộ Tống Linh Dược — Sơ Chiến *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 166:** Hộ Tống Linh Dược — Nghịch Cảnh *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 167:** Hộ Tống Linh Dược — Tĩnh Tâm Ngộ *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 168:** Hộ Tống Linh Dược — Lật Ngược Thế *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 169:** Hộ Tống Linh Dược — Quyết Chiến *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 170:** Hộ Tống Linh Dược — Dư Âm & Tiến Bước *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 171:** Trúc Cơ Lôi Kiếp — Mở Lối *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 172:** Trúc Cơ Lôi Kiếp — Gặp Kỳ Duyên *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 173:** Trúc Cơ Lôi Kiếp — Lời Tâm Giao *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 174:** Trúc Cơ Lôi Kiếp — Sát Cơ Ẩn Giấu *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 175:** Trúc Cơ Lôi Kiếp — Sơ Chiến *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 176:** Trúc Cơ Lôi Kiếp — Nghịch Cảnh *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 177:** Trúc Cơ Lôi Kiếp — Tĩnh Tâm Ngộ *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 178:** Trúc Cơ Lôi Kiếp — Lật Ngược Thế *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 179:** Trúc Cơ Lôi Kiếp — Quyết Chiến *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 180:** Trúc Cơ Lôi Kiếp — Dư Âm & Tiến Bước *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 181:** Phản Đồ Vạn Bảo — Mở Lối *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 182:** Phản Đồ Vạn Bảo — Gặp Kỳ Duyên *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 183:** Phản Đồ Vạn Bảo — Lời Tâm Giao *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 184:** Phản Đồ Vạn Bảo — Sát Cơ Ẩn Giấu *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 185:** Phản Đồ Vạn Bảo — Sơ Chiến *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 186:** Phản Đồ Vạn Bảo — Nghịch Cảnh *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 187:** Phản Đồ Vạn Bảo — Tĩnh Tâm Ngộ *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 188:** Phản Đồ Vạn Bảo — Lật Ngược Thế *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 189:** Phản Đồ Vạn Bảo — Quyết Chiến *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 190:** Phản Đồ Vạn Bảo — Dư Âm & Tiến Bước *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 191:** Trảm Lang Vương — Mở Lối *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 192:** Trảm Lang Vương — Gặp Kỳ Duyên *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 193:** Trảm Lang Vương — Lời Tâm Giao *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 194:** Trảm Lang Vương — Sát Cơ Ẩn Giấu *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 195:** Trảm Lang Vương — Sơ Chiến *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 196:** Trảm Lang Vương — Nghịch Cảnh *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 197:** Trảm Lang Vương — Tĩnh Tâm Ngộ *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 198:** Trảm Lang Vương — Lật Ngược Thế *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 199:** Trảm Lang Vương — Quyết Chiến *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 200:** Trảm Lang Vương — Dư Âm & Tiến Bước *(Quyển 2 • Thanh Vân Ngoại Thành)*
+- **Chương 201:** Màn Sương Huyền Trúc — Mở Lối *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 202:** Màn Sương Huyền Trúc — Gặp Kỳ Duyên *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 203:** Màn Sương Huyền Trúc — Lời Tâm Giao *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 204:** Màn Sương Huyền Trúc — Sát Cơ Ẩn Giấu *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 205:** Màn Sương Huyền Trúc — Sơ Chiến *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 206:** Màn Sương Huyền Trúc — Nghịch Cảnh *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 207:** Màn Sương Huyền Trúc — Tĩnh Tâm Ngộ *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 208:** Màn Sương Huyền Trúc — Lật Ngược Thế *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 209:** Màn Sương Huyền Trúc — Quyết Chiến *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 210:** Màn Sương Huyền Trúc — Dư Âm & Tiến Bước *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 211:** Bàn Cờ Tiên Nhân — Mở Lối *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 212:** Bàn Cờ Tiên Nhân — Gặp Kỳ Duyên *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 213:** Bàn Cờ Tiên Nhân — Lời Tâm Giao *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 214:** Bàn Cờ Tiên Nhân — Sát Cơ Ẩn Giấu *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 215:** Bàn Cờ Tiên Nhân — Sơ Chiến *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 216:** Bàn Cờ Tiên Nhân — Nghịch Cảnh *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 217:** Bàn Cờ Tiên Nhân — Tĩnh Tâm Ngộ *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 218:** Bàn Cờ Tiên Nhân — Lật Ngược Thế *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 219:** Bàn Cờ Tiên Nhân — Quyết Chiến *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 220:** Bàn Cờ Tiên Nhân — Dư Âm & Tiến Bước *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 221:** Cửu Vĩ Huyễn Trận — Mở Lối *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 222:** Cửu Vĩ Huyễn Trận — Gặp Kỳ Duyên *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 223:** Cửu Vĩ Huyễn Trận — Lời Tâm Giao *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 224:** Cửu Vĩ Huyễn Trận — Sát Cơ Ẩn Giấu *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 225:** Cửu Vĩ Huyễn Trận — Sơ Chiến *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 226:** Cửu Vĩ Huyễn Trận — Nghịch Cảnh *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 227:** Cửu Vĩ Huyễn Trận — Tĩnh Tâm Ngộ *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 228:** Cửu Vĩ Huyễn Trận — Lật Ngược Thế *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 229:** Cửu Vĩ Huyễn Trận — Quyết Chiến *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 230:** Cửu Vĩ Huyễn Trận — Dư Âm & Tiến Bước *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 231:** Suối Linh Tuyền Ẩn — Mở Lối *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 232:** Suối Linh Tuyền Ẩn — Gặp Kỳ Duyên *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 233:** Suối Linh Tuyền Ẩn — Lời Tâm Giao *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 234:** Suối Linh Tuyền Ẩn — Sát Cơ Ẩn Giấu *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 235:** Suối Linh Tuyền Ẩn — Sơ Chiến *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 236:** Suối Linh Tuyền Ẩn — Nghịch Cảnh *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 237:** Suối Linh Tuyền Ẩn — Tĩnh Tâm Ngộ *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 238:** Suối Linh Tuyền Ẩn — Lật Ngược Thế *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 239:** Suối Linh Tuyền Ẩn — Quyết Chiến *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 240:** Suối Linh Tuyền Ẩn — Dư Âm & Tiến Bước *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 241:** Mảnh Ấn Thiên Cơ — Mở Lối *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 242:** Mảnh Ấn Thiên Cơ — Gặp Kỳ Duyên *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 243:** Mảnh Ấn Thiên Cơ — Lời Tâm Giao *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 244:** Mảnh Ấn Thiên Cơ — Sát Cơ Ẩn Giấu *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 245:** Mảnh Ấn Thiên Cơ — Sơ Chiến *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 246:** Mảnh Ấn Thiên Cơ — Nghịch Cảnh *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 247:** Mảnh Ấn Thiên Cơ — Tĩnh Tâm Ngộ *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 248:** Mảnh Ấn Thiên Cơ — Lật Ngược Thế *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 249:** Mảnh Ấn Thiên Cơ — Quyết Chiến *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 250:** Mảnh Ấn Thiên Cơ — Dư Âm & Tiến Bước *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 251:** U Ảnh Kiếm Khách — Mở Lối *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 252:** U Ảnh Kiếm Khách — Gặp Kỳ Duyên *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 253:** U Ảnh Kiếm Khách — Lời Tâm Giao *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 254:** U Ảnh Kiếm Khách — Sát Cơ Ẩn Giấu *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 255:** U Ảnh Kiếm Khách — Sơ Chiến *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 256:** U Ảnh Kiếm Khách — Nghịch Cảnh *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 257:** U Ảnh Kiếm Khách — Tĩnh Tâm Ngộ *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 258:** U Ảnh Kiếm Khách — Lật Ngược Thế *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 259:** U Ảnh Kiếm Khách — Quyết Chiến *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 260:** U Ảnh Kiếm Khách — Dư Âm & Tiến Bước *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 261:** Trận Nhãn Suy Kiệt — Mở Lối *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 262:** Trận Nhãn Suy Kiệt — Gặp Kỳ Duyên *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 263:** Trận Nhãn Suy Kiệt — Lời Tâm Giao *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 264:** Trận Nhãn Suy Kiệt — Sát Cơ Ẩn Giấu *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 265:** Trận Nhãn Suy Kiệt — Sơ Chiến *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 266:** Trận Nhãn Suy Kiệt — Nghịch Cảnh *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 267:** Trận Nhãn Suy Kiệt — Tĩnh Tâm Ngộ *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 268:** Trận Nhãn Suy Kiệt — Lật Ngược Thế *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 269:** Trận Nhãn Suy Kiệt — Quyết Chiến *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 270:** Trận Nhãn Suy Kiệt — Dư Âm & Tiến Bước *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 271:** Kim Đan Ngưng Tụ — Mở Lối *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 272:** Kim Đan Ngưng Tụ — Gặp Kỳ Duyên *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 273:** Kim Đan Ngưng Tụ — Lời Tâm Giao *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 274:** Kim Đan Ngưng Tụ — Sát Cơ Ẩn Giấu *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 275:** Kim Đan Ngưng Tụ — Sơ Chiến *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 276:** Kim Đan Ngưng Tụ — Nghịch Cảnh *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 277:** Kim Đan Ngưng Tụ — Tĩnh Tâm Ngộ *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 278:** Kim Đan Ngưng Tụ — Lật Ngược Thế *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 279:** Kim Đan Ngưng Tụ — Quyết Chiến *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 280:** Kim Đan Ngưng Tụ — Dư Âm & Tiến Bước *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 281:** Bạch Hồ Báo Ân — Mở Lối *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 282:** Bạch Hồ Báo Ân — Gặp Kỳ Duyên *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 283:** Bạch Hồ Báo Ân — Lời Tâm Giao *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 284:** Bạch Hồ Báo Ân — Sát Cơ Ẩn Giấu *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 285:** Bạch Hồ Báo Ân — Sơ Chiến *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 286:** Bạch Hồ Báo Ân — Nghịch Cảnh *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 287:** Bạch Hồ Báo Ân — Tĩnh Tâm Ngộ *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 288:** Bạch Hồ Báo Ân — Lật Ngược Thế *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 289:** Bạch Hồ Báo Ân — Quyết Chiến *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 290:** Bạch Hồ Báo Ân — Dư Âm & Tiến Bước *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 291:** Đại Chiến Trúc Lâm Vương — Mở Lối *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 292:** Đại Chiến Trúc Lâm Vương — Gặp Kỳ Duyên *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 293:** Đại Chiến Trúc Lâm Vương — Lời Tâm Giao *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 294:** Đại Chiến Trúc Lâm Vương — Sát Cơ Ẩn Giấu *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 295:** Đại Chiến Trúc Lâm Vương — Sơ Chiến *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 296:** Đại Chiến Trúc Lâm Vương — Nghịch Cảnh *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 297:** Đại Chiến Trúc Lâm Vương — Tĩnh Tâm Ngộ *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 298:** Đại Chiến Trúc Lâm Vương — Lật Ngược Thế *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 299:** Đại Chiến Trúc Lâm Vương — Quyết Chiến *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 300:** Đại Chiến Trúc Lâm Vương — Dư Âm & Tiến Bước *(Quyển 3 • Huyền Trúc Bí Cảnh)*
+- **Chương 301:** Cầu Rêu Băng Tuyền — Mở Lối *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 302:** Cầu Rêu Băng Tuyền — Gặp Kỳ Duyên *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 303:** Cầu Rêu Băng Tuyền — Lời Tâm Giao *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 304:** Cầu Rêu Băng Tuyền — Sát Cơ Ẩn Giấu *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 305:** Cầu Rêu Băng Tuyền — Sơ Chiến *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 306:** Cầu Rêu Băng Tuyền — Nghịch Cảnh *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 307:** Cầu Rêu Băng Tuyền — Tĩnh Tâm Ngộ *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 308:** Cầu Rêu Băng Tuyền — Lật Ngược Thế *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 309:** Cầu Rêu Băng Tuyền — Quyết Chiến *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 310:** Cầu Rêu Băng Tuyền — Dư Âm & Tiến Bước *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 311:** Thung Lũng Băng Tinh — Mở Lối *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 312:** Thung Lũng Băng Tinh — Gặp Kỳ Duyên *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 313:** Thung Lũng Băng Tinh — Lời Tâm Giao *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 314:** Thung Lũng Băng Tinh — Sát Cơ Ẩn Giấu *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 315:** Thung Lũng Băng Tinh — Sơ Chiến *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 316:** Thung Lũng Băng Tinh — Nghịch Cảnh *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 317:** Thung Lũng Băng Tinh — Tĩnh Tâm Ngộ *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 318:** Thung Lũng Băng Tinh — Lật Ngược Thế *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 319:** Thung Lũng Băng Tinh — Quyết Chiến *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 320:** Thung Lũng Băng Tinh — Dư Âm & Tiến Bước *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 321:** Bia Đá Cổ Cung — Mở Lối *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 322:** Bia Đá Cổ Cung — Gặp Kỳ Duyên *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 323:** Bia Đá Cổ Cung — Lời Tâm Giao *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 324:** Bia Đá Cổ Cung — Sát Cơ Ẩn Giấu *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 325:** Bia Đá Cổ Cung — Sơ Chiến *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 326:** Bia Đá Cổ Cung — Nghịch Cảnh *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 327:** Bia Đá Cổ Cung — Tĩnh Tâm Ngộ *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 328:** Bia Đá Cổ Cung — Lật Ngược Thế *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 329:** Bia Đá Cổ Cung — Quyết Chiến *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 330:** Bia Đá Cổ Cung — Dư Âm & Tiến Bước *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 331:** Băng Tâm Liên Nở — Mở Lối *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 332:** Băng Tâm Liên Nở — Gặp Kỳ Duyên *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 333:** Băng Tâm Liên Nở — Lời Tâm Giao *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 334:** Băng Tâm Liên Nở — Sát Cơ Ẩn Giấu *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 335:** Băng Tâm Liên Nở — Sơ Chiến *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 336:** Băng Tâm Liên Nở — Nghịch Cảnh *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 337:** Băng Tâm Liên Nở — Tĩnh Tâm Ngộ *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 338:** Băng Tâm Liên Nở — Lật Ngược Thế *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 339:** Băng Tâm Liên Nở — Quyết Chiến *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 340:** Băng Tâm Liên Nở — Dư Âm & Tiến Bước *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 341:** Thân Thế Thánh Nữ — Mở Lối *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 342:** Thân Thế Thánh Nữ — Gặp Kỳ Duyên *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 343:** Thân Thế Thánh Nữ — Lời Tâm Giao *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 344:** Thân Thế Thánh Nữ — Sát Cơ Ẩn Giấu *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 345:** Thân Thế Thánh Nữ — Sơ Chiến *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 346:** Thân Thế Thánh Nữ — Nghịch Cảnh *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 347:** Thân Thế Thánh Nữ — Tĩnh Tâm Ngộ *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 348:** Thân Thế Thánh Nữ — Lật Ngược Thế *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 349:** Thân Thế Thánh Nữ — Quyết Chiến *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 350:** Thân Thế Thánh Nữ — Dư Âm & Tiến Bước *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 351:** Hàn Long Vệ Sĩ — Mở Lối *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 352:** Hàn Long Vệ Sĩ — Gặp Kỳ Duyên *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 353:** Hàn Long Vệ Sĩ — Lời Tâm Giao *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 354:** Hàn Long Vệ Sĩ — Sát Cơ Ẩn Giấu *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 355:** Hàn Long Vệ Sĩ — Sơ Chiến *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 356:** Hàn Long Vệ Sĩ — Nghịch Cảnh *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 357:** Hàn Long Vệ Sĩ — Tĩnh Tâm Ngộ *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 358:** Hàn Long Vệ Sĩ — Lật Ngược Thế *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 359:** Hàn Long Vệ Sĩ — Quyết Chiến *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 360:** Hàn Long Vệ Sĩ — Dư Âm & Tiến Bước *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 361:** Sương Tuyết Dạ Khúc — Mở Lối *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 362:** Sương Tuyết Dạ Khúc — Gặp Kỳ Duyên *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 363:** Sương Tuyết Dạ Khúc — Lời Tâm Giao *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 364:** Sương Tuyết Dạ Khúc — Sát Cơ Ẩn Giấu *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 365:** Sương Tuyết Dạ Khúc — Sơ Chiến *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 366:** Sương Tuyết Dạ Khúc — Nghịch Cảnh *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 367:** Sương Tuyết Dạ Khúc — Tĩnh Tâm Ngộ *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 368:** Sương Tuyết Dạ Khúc — Lật Ngược Thế *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 369:** Sương Tuyết Dạ Khúc — Quyết Chiến *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 370:** Sương Tuyết Dạ Khúc — Dư Âm & Tiến Bước *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 371:** Thanh Tẩy Hàn Độc — Mở Lối *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 372:** Thanh Tẩy Hàn Độc — Gặp Kỳ Duyên *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 373:** Thanh Tẩy Hàn Độc — Lời Tâm Giao *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 374:** Thanh Tẩy Hàn Độc — Sát Cơ Ẩn Giấu *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 375:** Thanh Tẩy Hàn Độc — Sơ Chiến *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 376:** Thanh Tẩy Hàn Độc — Nghịch Cảnh *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 377:** Thanh Tẩy Hàn Độc — Tĩnh Tâm Ngộ *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 378:** Thanh Tẩy Hàn Độc — Lật Ngược Thế *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 379:** Thanh Tẩy Hàn Độc — Quyết Chiến *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 380:** Thanh Tẩy Hàn Độc — Dư Âm & Tiến Bước *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 381:** Băng Tâm Tương Ước — Mở Lối *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 382:** Băng Tâm Tương Ước — Gặp Kỳ Duyên *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 383:** Băng Tâm Tương Ước — Lời Tâm Giao *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 384:** Băng Tâm Tương Ước — Sát Cơ Ẩn Giấu *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 385:** Băng Tâm Tương Ước — Sơ Chiến *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 386:** Băng Tâm Tương Ước — Nghịch Cảnh *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 387:** Băng Tâm Tương Ước — Tĩnh Tâm Ngộ *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 388:** Băng Tâm Tương Ước — Lật Ngược Thế *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 389:** Băng Tâm Tương Ước — Quyết Chiến *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 390:** Băng Tâm Tương Ước — Dư Âm & Tiến Bước *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 391:** Quyết Chiến Băng Cung — Mở Lối *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 392:** Quyết Chiến Băng Cung — Gặp Kỳ Duyên *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 393:** Quyết Chiến Băng Cung — Lời Tâm Giao *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 394:** Quyết Chiến Băng Cung — Sát Cơ Ẩn Giấu *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 395:** Quyết Chiến Băng Cung — Sơ Chiến *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 396:** Quyết Chiến Băng Cung — Nghịch Cảnh *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 397:** Quyết Chiến Băng Cung — Tĩnh Tâm Ngộ *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 398:** Quyết Chiến Băng Cung — Lật Ngược Thế *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 399:** Quyết Chiến Băng Cung — Quyết Chiến *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 400:** Quyết Chiến Băng Cung — Dư Âm & Tiến Bước *(Quyển 4 • Hàn Băng Tuyết Sơn)*
+- **Chương 401:** Chiến Thư Tứ Phái — Mở Lối *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 402:** Chiến Thư Tứ Phái — Gặp Kỳ Duyên *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 403:** Chiến Thư Tứ Phái — Lời Tâm Giao *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 404:** Chiến Thư Tứ Phái — Sát Cơ Ẩn Giấu *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 405:** Chiến Thư Tứ Phái — Sơ Chiến *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 406:** Chiến Thư Tứ Phái — Nghịch Cảnh *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 407:** Chiến Thư Tứ Phái — Tĩnh Tâm Ngộ *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 408:** Chiến Thư Tứ Phái — Lật Ngược Thế *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 409:** Chiến Thư Tứ Phái — Quyết Chiến *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 410:** Chiến Thư Tứ Phái — Dư Âm & Tiến Bước *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 411:** Luận Kiếm Đại Hội — Mở Lối *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 412:** Luận Kiếm Đại Hội — Gặp Kỳ Duyên *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 413:** Luận Kiếm Đại Hội — Lời Tâm Giao *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 414:** Luận Kiếm Đại Hội — Sát Cơ Ẩn Giấu *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 415:** Luận Kiếm Đại Hội — Sơ Chiến *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 416:** Luận Kiếm Đại Hội — Nghịch Cảnh *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 417:** Luận Kiếm Đại Hội — Tĩnh Tâm Ngộ *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 418:** Luận Kiếm Đại Hội — Lật Ngược Thế *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 419:** Luận Kiếm Đại Hội — Quyết Chiến *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 420:** Luận Kiếm Đại Hội — Dư Âm & Tiến Bước *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 421:** Tửu Quán Long Thương — Mở Lối *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 422:** Tửu Quán Long Thương — Gặp Kỳ Duyên *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 423:** Tửu Quán Long Thương — Lời Tâm Giao *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 424:** Tửu Quán Long Thương — Sát Cơ Ẩn Giấu *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 425:** Tửu Quán Long Thương — Sơ Chiến *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 426:** Tửu Quán Long Thương — Nghịch Cảnh *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 427:** Tửu Quán Long Thương — Tĩnh Tâm Ngộ *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 428:** Tửu Quán Long Thương — Lật Ngược Thế *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 429:** Tửu Quán Long Thương — Quyết Chiến *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 430:** Tửu Quán Long Thương — Dư Âm & Tiến Bước *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 431:** Tháp Thí Luyện Tầng Một — Mở Lối *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 432:** Tháp Thí Luyện Tầng Một — Gặp Kỳ Duyên *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 433:** Tháp Thí Luyện Tầng Một — Lời Tâm Giao *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 434:** Tháp Thí Luyện Tầng Một — Sát Cơ Ẩn Giấu *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 435:** Tháp Thí Luyện Tầng Một — Sơ Chiến *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 436:** Tháp Thí Luyện Tầng Một — Nghịch Cảnh *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 437:** Tháp Thí Luyện Tầng Một — Tĩnh Tâm Ngộ *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 438:** Tháp Thí Luyện Tầng Một — Lật Ngược Thế *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 439:** Tháp Thí Luyện Tầng Một — Quyết Chiến *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 440:** Tháp Thí Luyện Tầng Một — Dư Âm & Tiến Bước *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 441:** Phá Trận Huyết Sát — Mở Lối *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 442:** Phá Trận Huyết Sát — Gặp Kỳ Duyên *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 443:** Phá Trận Huyết Sát — Lời Tâm Giao *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 444:** Phá Trận Huyết Sát — Sát Cơ Ẩn Giấu *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 445:** Phá Trận Huyết Sát — Sơ Chiến *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 446:** Phá Trận Huyết Sát — Nghịch Cảnh *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 447:** Phá Trận Huyết Sát — Tĩnh Tâm Ngộ *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 448:** Phá Trận Huyết Sát — Lật Ngược Thế *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 449:** Phá Trận Huyết Sát — Quyết Chiến *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 450:** Phá Trận Huyết Sát — Dư Âm & Tiến Bước *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 451:** Liên Minh Tông Môn — Mở Lối *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 452:** Liên Minh Tông Môn — Gặp Kỳ Duyên *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 453:** Liên Minh Tông Môn — Lời Tâm Giao *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 454:** Liên Minh Tông Môn — Sát Cơ Ẩn Giấu *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 455:** Liên Minh Tông Môn — Sơ Chiến *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 456:** Liên Minh Tông Môn — Nghịch Cảnh *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 457:** Liên Minh Tông Môn — Tĩnh Tâm Ngộ *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 458:** Liên Minh Tông Môn — Lật Ngược Thế *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 459:** Liên Minh Tông Môn — Quyết Chiến *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 460:** Liên Minh Tông Môn — Dư Âm & Tiến Bước *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 461:** Sát Khí Hồng Danh — Mở Lối *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 462:** Sát Khí Hồng Danh — Gặp Kỳ Duyên *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 463:** Sát Khí Hồng Danh — Lời Tâm Giao *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 464:** Sát Khí Hồng Danh — Sát Cơ Ẩn Giấu *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 465:** Sát Khí Hồng Danh — Sơ Chiến *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 466:** Sát Khí Hồng Danh — Nghịch Cảnh *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 467:** Sát Khí Hồng Danh — Tĩnh Tâm Ngộ *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 468:** Sát Khí Hồng Danh — Lật Ngược Thế *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 469:** Sát Khí Hồng Danh — Quyết Chiến *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 470:** Sát Khí Hồng Danh — Dư Âm & Tiến Bước *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 471:** Nguyên Anh Xuất Khiếu — Mở Lối *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 472:** Nguyên Anh Xuất Khiếu — Gặp Kỳ Duyên *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 473:** Nguyên Anh Xuất Khiếu — Lời Tâm Giao *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 474:** Nguyên Anh Xuất Khiếu — Sát Cơ Ẩn Giấu *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 475:** Nguyên Anh Xuất Khiếu — Sơ Chiến *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 476:** Nguyên Anh Xuất Khiếu — Nghịch Cảnh *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 477:** Nguyên Anh Xuất Khiếu — Tĩnh Tâm Ngộ *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 478:** Nguyên Anh Xuất Khiếu — Lật Ngược Thế *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 479:** Nguyên Anh Xuất Khiếu — Quyết Chiến *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 480:** Nguyên Anh Xuất Khiếu — Dư Âm & Tiến Bước *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 481:** Chiến Hồn Bất Diệt — Mở Lối *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 482:** Chiến Hồn Bất Diệt — Gặp Kỳ Duyên *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 483:** Chiến Hồn Bất Diệt — Lời Tâm Giao *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 484:** Chiến Hồn Bất Diệt — Sát Cơ Ẩn Giấu *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 485:** Chiến Hồn Bất Diệt — Sơ Chiến *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 486:** Chiến Hồn Bất Diệt — Nghịch Cảnh *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 487:** Chiến Hồn Bất Diệt — Tĩnh Tâm Ngộ *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 488:** Chiến Hồn Bất Diệt — Lật Ngược Thế *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 489:** Chiến Hồn Bất Diệt — Quyết Chiến *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 490:** Chiến Hồn Bất Diệt — Dư Âm & Tiến Bước *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 491:** Đoạt Quán Quân Luận Kiếm — Mở Lối *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 492:** Đoạt Quán Quân Luận Kiếm — Gặp Kỳ Duyên *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 493:** Đoạt Quán Quân Luận Kiếm — Lời Tâm Giao *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 494:** Đoạt Quán Quân Luận Kiếm — Sát Cơ Ẩn Giấu *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 495:** Đoạt Quán Quân Luận Kiếm — Sơ Chiến *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 496:** Đoạt Quán Quân Luận Kiếm — Nghịch Cảnh *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 497:** Đoạt Quán Quân Luận Kiếm — Tĩnh Tâm Ngộ *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 498:** Đoạt Quán Quân Luận Kiếm — Lật Ngược Thế *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 499:** Đoạt Quán Quân Luận Kiếm — Quyết Chiến *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 500:** Đoạt Quán Quân Luận Kiếm, Nguyên Anh Xuất Khiếu *(Quyển 5 • Võ Đài Huyết Chiến & Tứ Đại Tông Môn)*
+- **Chương 501:** Cầu Rồng Dung Nham — Mở Lối *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 502:** Cầu Rồng Dung Nham — Gặp Kỳ Duyên *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 503:** Cầu Rồng Dung Nham — Lời Tâm Giao *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 504:** Cầu Rồng Dung Nham — Sát Cơ Ẩn Giấu *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 505:** Cầu Rồng Dung Nham — Sơ Chiến *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 506:** Cầu Rồng Dung Nham — Nghịch Cảnh *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 507:** Cầu Rồng Dung Nham — Tĩnh Tâm Ngộ *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 508:** Cầu Rồng Dung Nham — Lật Ngược Thế *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 509:** Cầu Rồng Dung Nham — Quyết Chiến *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 510:** Cầu Rồng Dung Nham — Dư Âm & Tiến Bước *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 511:** Hẻm Núi Hắc Viêm — Mở Lối *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 512:** Hẻm Núi Hắc Viêm — Gặp Kỳ Duyên *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 513:** Hẻm Núi Hắc Viêm — Lời Tâm Giao *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 514:** Hẻm Núi Hắc Viêm — Sát Cơ Ẩn Giấu *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 515:** Hẻm Núi Hắc Viêm — Sơ Chiến *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 516:** Hẻm Núi Hắc Viêm — Nghịch Cảnh *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 517:** Hẻm Núi Hắc Viêm — Tĩnh Tâm Ngộ *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 518:** Hẻm Núi Hắc Viêm — Lật Ngược Thế *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 519:** Hẻm Núi Hắc Viêm — Quyết Chiến *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 520:** Hẻm Núi Hắc Viêm — Dư Âm & Tiến Bước *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 521:** Lò Đan Cổ Giữa Lửa — Mở Lối *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 522:** Lò Đan Cổ Giữa Lửa — Gặp Kỳ Duyên *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 523:** Lò Đan Cổ Giữa Lửa — Lời Tâm Giao *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 524:** Lò Đan Cổ Giữa Lửa — Sát Cơ Ẩn Giấu *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 525:** Lò Đan Cổ Giữa Lửa — Sơ Chiến *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 526:** Lò Đan Cổ Giữa Lửa — Nghịch Cảnh *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 527:** Lò Đan Cổ Giữa Lửa — Tĩnh Tâm Ngộ *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 528:** Lò Đan Cổ Giữa Lửa — Lật Ngược Thế *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 529:** Lò Đan Cổ Giữa Lửa — Quyết Chiến *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 530:** Lò Đan Cổ Giữa Lửa — Dư Âm & Tiến Bước *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 531:** Huyết Tế Ma Trận — Mở Lối *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 532:** Huyết Tế Ma Trận — Gặp Kỳ Duyên *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 533:** Huyết Tế Ma Trận — Lời Tâm Giao *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 534:** Huyết Tế Ma Trận — Sát Cơ Ẩn Giấu *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 535:** Huyết Tế Ma Trận — Sơ Chiến *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 536:** Huyết Tế Ma Trận — Nghịch Cảnh *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 537:** Huyết Tế Ma Trận — Tĩnh Tâm Ngộ *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 538:** Huyết Tế Ma Trận — Lật Ngược Thế *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 539:** Huyết Tế Ma Trận — Quyết Chiến *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 540:** Huyết Tế Ma Trận — Dư Âm & Tiến Bước *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 541:** Máu Lửa Ba Trăm Năm — Mở Lối *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 542:** Máu Lửa Ba Trăm Năm — Gặp Kỳ Duyên *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 543:** Máu Lửa Ba Trăm Năm — Lời Tâm Giao *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 544:** Máu Lửa Ba Trăm Năm — Sát Cơ Ẩn Giấu *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 545:** Máu Lửa Ba Trăm Năm — Sơ Chiến *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 546:** Máu Lửa Ba Trăm Năm — Nghịch Cảnh *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 547:** Máu Lửa Ba Trăm Năm — Tĩnh Tâm Ngộ *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 548:** Máu Lửa Ba Trăm Năm — Lật Ngược Thế *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 549:** Máu Lửa Ba Trăm Năm — Quyết Chiến *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 550:** Máu Lửa Ba Trăm Năm — Dư Âm & Tiến Bước *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 551:** Hắc Viêm Chiến Tướng — Mở Lối *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 552:** Hắc Viêm Chiến Tướng — Gặp Kỳ Duyên *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 553:** Hắc Viêm Chiến Tướng — Lời Tâm Giao *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 554:** Hắc Viêm Chiến Tướng — Sát Cơ Ẩn Giấu *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 555:** Hắc Viêm Chiến Tướng — Sơ Chiến *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 556:** Hắc Viêm Chiến Tướng — Nghịch Cảnh *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 557:** Hắc Viêm Chiến Tướng — Tĩnh Tâm Ngộ *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 558:** Hắc Viêm Chiến Tướng — Lật Ngược Thế *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 559:** Hắc Viêm Chiến Tướng — Quyết Chiến *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 560:** Hắc Viêm Chiến Tướng — Dư Âm & Tiến Bước *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 561:** Rèn Lại Tổ Sư Kiếm — Mở Lối *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 562:** Rèn Lại Tổ Sư Kiếm — Gặp Kỳ Duyên *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 563:** Rèn Lại Tổ Sư Kiếm — Lời Tâm Giao *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 564:** Rèn Lại Tổ Sư Kiếm — Sát Cơ Ẩn Giấu *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 565:** Rèn Lại Tổ Sư Kiếm — Sơ Chiến *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 566:** Rèn Lại Tổ Sư Kiếm — Nghịch Cảnh *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 567:** Rèn Lại Tổ Sư Kiếm — Tĩnh Tâm Ngộ *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 568:** Rèn Lại Tổ Sư Kiếm — Lật Ngược Thế *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 569:** Rèn Lại Tổ Sư Kiếm — Quyết Chiến *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 570:** Rèn Lại Tổ Sư Kiếm — Dư Âm & Tiến Bước *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 571:** Chân Hỏa Luyện Thể — Mở Lối *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 572:** Chân Hỏa Luyện Thể — Gặp Kỳ Duyên *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 573:** Chân Hỏa Luyện Thể — Lời Tâm Giao *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 574:** Chân Hỏa Luyện Thể — Sát Cơ Ẩn Giấu *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 575:** Chân Hỏa Luyện Thể — Sơ Chiến *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 576:** Chân Hỏa Luyện Thể — Nghịch Cảnh *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 577:** Chân Hỏa Luyện Thể — Tĩnh Tâm Ngộ *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 578:** Chân Hỏa Luyện Thể — Lật Ngược Thế *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 579:** Chân Hỏa Luyện Thể — Quyết Chiến *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 580:** Chân Hỏa Luyện Thể — Dư Âm & Tiến Bước *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 581:** Hóa Thần Thức Tỉnh — Mở Lối *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 582:** Hóa Thần Thức Tỉnh — Gặp Kỳ Duyên *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 583:** Hóa Thần Thức Tỉnh — Lời Tâm Giao *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 584:** Hóa Thần Thức Tỉnh — Sát Cơ Ẩn Giấu *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 585:** Hóa Thần Thức Tỉnh — Sơ Chiến *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 586:** Hóa Thần Thức Tỉnh — Nghịch Cảnh *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 587:** Hóa Thần Thức Tỉnh — Tĩnh Tâm Ngộ *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 588:** Hóa Thần Thức Tỉnh — Lật Ngược Thế *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 589:** Hóa Thần Thức Tỉnh — Quyết Chiến *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 590:** Hóa Thần Thức Tỉnh — Dư Âm & Tiến Bước *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 591:** Phá Cổ Mộ Viêm Đế — Mở Lối *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 592:** Phá Cổ Mộ Viêm Đế — Gặp Kỳ Duyên *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 593:** Phá Cổ Mộ Viêm Đế — Lời Tâm Giao *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 594:** Phá Cổ Mộ Viêm Đế — Sát Cơ Ẩn Giấu *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 595:** Phá Cổ Mộ Viêm Đế — Sơ Chiến *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 596:** Phá Cổ Mộ Viêm Đế — Nghịch Cảnh *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 597:** Phá Cổ Mộ Viêm Đế — Tĩnh Tâm Ngộ *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 598:** Phá Cổ Mộ Viêm Đế — Lật Ngược Thế *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 599:** Phá Cổ Mộ Viêm Đế — Quyết Chiến *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 600:** Phá Cổ Mộ Viêm Đế — Dư Âm & Tiến Bước *(Quyển 6 • Xích Diễm Ma Vực)*
+- **Chương 601:** Tinh Bàn Dịch Chuyển — Mở Lối *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 602:** Tinh Bàn Dịch Chuyển — Gặp Kỳ Duyên *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 603:** Tinh Bàn Dịch Chuyển — Lời Tâm Giao *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 604:** Tinh Bàn Dịch Chuyển — Sát Cơ Ẩn Giấu *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 605:** Tinh Bàn Dịch Chuyển — Sơ Chiến *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 606:** Tinh Bàn Dịch Chuyển — Nghịch Cảnh *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 607:** Tinh Bàn Dịch Chuyển — Tĩnh Tâm Ngộ *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 608:** Tinh Bàn Dịch Chuyển — Lật Ngược Thế *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 609:** Tinh Bàn Dịch Chuyển — Quyết Chiến *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 610:** Tinh Bàn Dịch Chuyển — Dư Âm & Tiến Bước *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 611:** Tứ Đại Lục Tái Tạo — Mở Lối *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 612:** Tứ Đại Lục Tái Tạo — Gặp Kỳ Duyên *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 613:** Tứ Đại Lục Tái Tạo — Lời Tâm Giao *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 614:** Tứ Đại Lục Tái Tạo — Sát Cơ Ẩn Giấu *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 615:** Tứ Đại Lục Tái Tạo — Sơ Chiến *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 616:** Tứ Đại Lục Tái Tạo — Nghịch Cảnh *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 617:** Tứ Đại Lục Tái Tạo — Tĩnh Tâm Ngộ *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 618:** Tứ Đại Lục Tái Tạo — Lật Ngược Thế *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 619:** Tứ Đại Lục Tái Tạo — Quyết Chiến *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 620:** Tứ Đại Lục Tái Tạo — Dư Âm & Tiến Bước *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 621:** Ngũ Hành Quy Nguyên — Mở Lối *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 622:** Ngũ Hành Quy Nguyên — Gặp Kỳ Duyên *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 623:** Ngũ Hành Quy Nguyên — Lời Tâm Giao *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 624:** Ngũ Hành Quy Nguyên — Sát Cơ Ẩn Giấu *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 625:** Ngũ Hành Quy Nguyên — Sơ Chiến *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 626:** Ngũ Hành Quy Nguyên — Nghịch Cảnh *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 627:** Ngũ Hành Quy Nguyên — Tĩnh Tâm Ngộ *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 628:** Ngũ Hành Quy Nguyên — Lật Ngược Thế *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 629:** Ngũ Hành Quy Nguyên — Quyết Chiến *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 630:** Ngũ Hành Quy Nguyên — Dư Âm & Tiến Bước *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 631:** Bí Mật Lạc Vô Trần — Mở Lối *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 632:** Bí Mật Lạc Vô Trần — Gặp Kỳ Duyên *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 633:** Bí Mật Lạc Vô Trần — Lời Tâm Giao *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 634:** Bí Mật Lạc Vô Trần — Sát Cơ Ẩn Giấu *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 635:** Bí Mật Lạc Vô Trần — Sơ Chiến *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 636:** Bí Mật Lạc Vô Trần — Nghịch Cảnh *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 637:** Bí Mật Lạc Vô Trần — Tĩnh Tâm Ngộ *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 638:** Bí Mật Lạc Vô Trần — Lật Ngược Thế *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 639:** Bí Mật Lạc Vô Trần — Quyết Chiến *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 640:** Bí Mật Lạc Vô Trần — Dư Âm & Tiến Bước *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 641:** Bốn Món Thần Binh Ẩn — Mở Lối *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 642:** Bốn Món Thần Binh Ẩn — Gặp Kỳ Duyên *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 643:** Bốn Món Thần Binh Ẩn — Lời Tâm Giao *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 644:** Bốn Món Thần Binh Ẩn — Sát Cơ Ẩn Giấu *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 645:** Bốn Món Thần Binh Ẩn — Sơ Chiến *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 646:** Bốn Món Thần Binh Ẩn — Nghịch Cảnh *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 647:** Bốn Món Thần Binh Ẩn — Tĩnh Tâm Ngộ *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 648:** Bốn Món Thần Binh Ẩn — Lật Ngược Thế *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 649:** Bốn Món Thần Binh Ẩn — Quyết Chiến *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 650:** Bốn Món Thần Binh Ẩn — Dư Âm & Tiến Bước *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 651:** Bang Chiến Công Thành — Mở Lối *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 652:** Bang Chiến Công Thành — Gặp Kỳ Duyên *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 653:** Bang Chiến Công Thành — Lời Tâm Giao *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 654:** Bang Chiến Công Thành — Sát Cơ Ẩn Giấu *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 655:** Bang Chiến Công Thành — Sơ Chiến *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 656:** Bang Chiến Công Thành — Nghịch Cảnh *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 657:** Bang Chiến Công Thành — Tĩnh Tâm Ngộ *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 658:** Bang Chiến Công Thành — Lật Ngược Thế *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 659:** Bang Chiến Công Thành — Quyết Chiến *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 660:** Bang Chiến Công Thành — Dư Âm & Tiến Bước *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 661:** Linh Triều Bộc Phát — Mở Lối *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 662:** Linh Triều Bộc Phát — Gặp Kỳ Duyên *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 663:** Linh Triều Bộc Phát — Lời Tâm Giao *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 664:** Linh Triều Bộc Phát — Sát Cơ Ẩn Giấu *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 665:** Linh Triều Bộc Phát — Sơ Chiến *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 666:** Linh Triều Bộc Phát — Nghịch Cảnh *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 667:** Linh Triều Bộc Phát — Tĩnh Tâm Ngộ *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 668:** Linh Triều Bộc Phát — Lật Ngược Thế *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 669:** Linh Triều Bộc Phát — Quyết Chiến *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 670:** Linh Triều Bộc Phát — Dư Âm & Tiến Bước *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 671:** Luyện Hư Phá Không — Mở Lối *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 672:** Luyện Hư Phá Không — Gặp Kỳ Duyên *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 673:** Luyện Hư Phá Không — Lời Tâm Giao *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 674:** Luyện Hư Phá Không — Sát Cơ Ẩn Giấu *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 675:** Luyện Hư Phá Không — Sơ Chiến *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 676:** Luyện Hư Phá Không — Nghịch Cảnh *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 677:** Luyện Hư Phá Không — Tĩnh Tâm Ngộ *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 678:** Luyện Hư Phá Không — Lật Ngược Thế *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 679:** Luyện Hư Phá Không — Quyết Chiến *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 680:** Luyện Hư Phá Không — Dư Âm & Tiến Bước *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 681:** Gương Chiếu Ba Trăm Năm — Mở Lối *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 682:** Gương Chiếu Ba Trăm Năm — Gặp Kỳ Duyên *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 683:** Gương Chiếu Ba Trăm Năm — Lời Tâm Giao *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 684:** Gương Chiếu Ba Trăm Năm — Sát Cơ Ẩn Giấu *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 685:** Gương Chiếu Ba Trăm Năm — Sơ Chiến *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 686:** Gương Chiếu Ba Trăm Năm — Nghịch Cảnh *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 687:** Gương Chiếu Ba Trăm Năm — Tĩnh Tâm Ngộ *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 688:** Gương Chiếu Ba Trăm Năm — Lật Ngược Thế *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 689:** Gương Chiếu Ba Trăm Năm — Quyết Chiến *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 690:** Gương Chiếu Ba Trăm Năm — Dư Âm & Tiến Bước *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 691:** Thiên Cơ Bất Khả Lộ — Mở Lối *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 692:** Thiên Cơ Bất Khả Lộ — Gặp Kỳ Duyên *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 693:** Thiên Cơ Bất Khả Lộ — Lời Tâm Giao *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 694:** Thiên Cơ Bất Khả Lộ — Sát Cơ Ẩn Giấu *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 695:** Thiên Cơ Bất Khả Lộ — Sơ Chiến *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 696:** Thiên Cơ Bất Khả Lộ — Nghịch Cảnh *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 697:** Thiên Cơ Bất Khả Lộ — Tĩnh Tâm Ngộ *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 698:** Thiên Cơ Bất Khả Lộ — Lật Ngược Thế *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 699:** Thiên Cơ Bất Khả Lộ — Quyết Chiến *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 700:** Thiên Cơ Bất Khả Lộ — Dư Âm & Tiến Bước *(Quyển 7 • Tứ Đại Lục & Thiên Cơ Trận)*
+- **Chương 701:** Mở Cửa Ma Tháp — Mở Lối *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 702:** Mở Cửa Ma Tháp — Gặp Kỳ Duyên *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 703:** Mở Cửa Ma Tháp — Lời Tâm Giao *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 704:** Mở Cửa Ma Tháp — Sát Cơ Ẩn Giấu *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 705:** Mở Cửa Ma Tháp — Sơ Chiến *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 706:** Mở Cửa Ma Tháp — Nghịch Cảnh *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 707:** Mở Cửa Ma Tháp — Tĩnh Tâm Ngộ *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 708:** Mở Cửa Ma Tháp — Lật Ngược Thế *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 709:** Mở Cửa Ma Tháp — Quyết Chiến *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 710:** Mở Cửa Ma Tháp — Dư Âm & Tiến Bước *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 711:** Tầng Sáu Hỏa Long — Mở Lối *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 712:** Tầng Sáu Hỏa Long — Gặp Kỳ Duyên *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 713:** Tầng Sáu Hỏa Long — Lời Tâm Giao *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 714:** Tầng Sáu Hỏa Long — Sát Cơ Ẩn Giấu *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 715:** Tầng Sáu Hỏa Long — Sơ Chiến *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 716:** Tầng Sáu Hỏa Long — Nghịch Cảnh *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 717:** Tầng Sáu Hỏa Long — Tĩnh Tâm Ngộ *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 718:** Tầng Sáu Hỏa Long — Lật Ngược Thế *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 719:** Tầng Sáu Hỏa Long — Quyết Chiến *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 720:** Tầng Sáu Hỏa Long — Dư Âm & Tiến Bước *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 721:** Tầng Bảy Lôi Thần — Mở Lối *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 722:** Tầng Bảy Lôi Thần — Gặp Kỳ Duyên *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 723:** Tầng Bảy Lôi Thần — Lời Tâm Giao *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 724:** Tầng Bảy Lôi Thần — Sát Cơ Ẩn Giấu *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 725:** Tầng Bảy Lôi Thần — Sơ Chiến *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 726:** Tầng Bảy Lôi Thần — Nghịch Cảnh *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 727:** Tầng Bảy Lôi Thần — Tĩnh Tâm Ngộ *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 728:** Tầng Bảy Lôi Thần — Lật Ngược Thế *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 729:** Tầng Bảy Lôi Thần — Quyết Chiến *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 730:** Tầng Bảy Lôi Thần — Dư Âm & Tiến Bước *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 731:** Tầng Tám Hỗn Độn Đế — Mở Lối *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 732:** Tầng Tám Hỗn Độn Đế — Gặp Kỳ Duyên *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 733:** Tầng Tám Hỗn Độn Đế — Lời Tâm Giao *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 734:** Tầng Tám Hỗn Độn Đế — Sát Cơ Ẩn Giấu *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 735:** Tầng Tám Hỗn Độn Đế — Sơ Chiến *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 736:** Tầng Tám Hỗn Độn Đế — Nghịch Cảnh *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 737:** Tầng Tám Hỗn Độn Đế — Tĩnh Tâm Ngộ *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 738:** Tầng Tám Hỗn Độn Đế — Lật Ngược Thế *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 739:** Tầng Tám Hỗn Độn Đế — Quyết Chiến *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 740:** Tầng Tám Hỗn Độn Đế — Dư Âm & Tiến Bước *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 741:** Tiến Hóa Thần Thú — Mở Lối *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 742:** Tiến Hóa Thần Thú — Gặp Kỳ Duyên *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 743:** Tiến Hóa Thần Thú — Lời Tâm Giao *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 744:** Tiến Hóa Thần Thú — Sát Cơ Ẩn Giấu *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 745:** Tiến Hóa Thần Thú — Sơ Chiến *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 746:** Tiến Hóa Thần Thú — Nghịch Cảnh *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 747:** Tiến Hóa Thần Thú — Tĩnh Tâm Ngộ *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 748:** Tiến Hóa Thần Thú — Lật Ngược Thế *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 749:** Tiến Hóa Thần Thú — Quyết Chiến *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 750:** Tiến Hóa Thần Thú — Dư Âm & Tiến Bước *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 751:** Phi Kiếm Chí Tôn — Mở Lối *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 752:** Phi Kiếm Chí Tôn — Gặp Kỳ Duyên *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 753:** Phi Kiếm Chí Tôn — Lời Tâm Giao *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 754:** Phi Kiếm Chí Tôn — Sát Cơ Ẩn Giấu *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 755:** Phi Kiếm Chí Tôn — Sơ Chiến *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 756:** Phi Kiếm Chí Tôn — Nghịch Cảnh *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 757:** Phi Kiếm Chí Tôn — Tĩnh Tâm Ngộ *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 758:** Phi Kiếm Chí Tôn — Lật Ngược Thế *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 759:** Phi Kiếm Chí Tôn — Quyết Chiến *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 760:** Phi Kiếm Chí Tôn — Dư Âm & Tiến Bước *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 761:** Hợp Thể Đạo Quả — Mở Lối *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 762:** Hợp Thể Đạo Quả — Gặp Kỳ Duyên *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 763:** Hợp Thể Đạo Quả — Lời Tâm Giao *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 764:** Hợp Thể Đạo Quả — Sát Cơ Ẩn Giấu *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 765:** Hợp Thể Đạo Quả — Sơ Chiến *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 766:** Hợp Thể Đạo Quả — Nghịch Cảnh *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 767:** Hợp Thể Đạo Quả — Tĩnh Tâm Ngộ *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 768:** Hợp Thể Đạo Quả — Lật Ngược Thế *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 769:** Hợp Thể Đạo Quả — Quyết Chiến *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 770:** Hợp Thể Đạo Quả — Dư Âm & Tiến Bước *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 771:** Tầng Chín Kiếm Tiên — Mở Lối *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 772:** Tầng Chín Kiếm Tiên — Gặp Kỳ Duyên *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 773:** Tầng Chín Kiếm Tiên — Lời Tâm Giao *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 774:** Tầng Chín Kiếm Tiên — Sát Cơ Ẩn Giấu *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 775:** Tầng Chín Kiếm Tiên — Sơ Chiến *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 776:** Tầng Chín Kiếm Tiên — Nghịch Cảnh *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 777:** Tầng Chín Kiếm Tiên — Tĩnh Tâm Ngộ *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 778:** Tầng Chín Kiếm Tiên — Lật Ngược Thế *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 779:** Tầng Chín Kiếm Tiên — Quyết Chiến *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 780:** Tầng Chín Kiếm Tiên — Dư Âm & Tiến Bước *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 781:** Đại Thừa Viên Mãn — Mở Lối *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 782:** Đại Thừa Viên Mãn — Gặp Kỳ Duyên *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 783:** Đại Thừa Viên Mãn — Lời Tâm Giao *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 784:** Đại Thừa Viên Mãn — Sát Cơ Ẩn Giấu *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 785:** Đại Thừa Viên Mãn — Sơ Chiến *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 786:** Đại Thừa Viên Mãn — Nghịch Cảnh *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 787:** Đại Thừa Viên Mãn — Tĩnh Tâm Ngộ *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 788:** Đại Thừa Viên Mãn — Lật Ngược Thế *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 789:** Đại Thừa Viên Mãn — Quyết Chiến *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 790:** Đại Thừa Viên Mãn — Dư Âm & Tiến Bước *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 791:** Tầng Mười Trảm Ma Đế — Mở Lối *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 792:** Tầng Mười Trảm Ma Đế — Gặp Kỳ Duyên *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 793:** Tầng Mười Trảm Ma Đế — Lời Tâm Giao *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 794:** Tầng Mười Trảm Ma Đế — Sát Cơ Ẩn Giấu *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 795:** Tầng Mười Trảm Ma Đế — Sơ Chiến *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 796:** Tầng Mười Trảm Ma Đế — Nghịch Cảnh *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 797:** Tầng Mười Trảm Ma Đế — Tĩnh Tâm Ngộ *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 798:** Tầng Mười Trảm Ma Đế — Lật Ngược Thế *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 799:** Tầng Mười Trảm Ma Đế — Quyết Chiến *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 800:** Tầng Mười Trảm Ma Đế — Dư Âm & Tiến Bước *(Quyển 8 • Cửu Trọng Bí Cảnh Ma Tháp)*
+- **Chương 801:** Mở Cổng Thượng Giới — Mở Lối *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 802:** Mở Cổng Thượng Giới — Gặp Kỳ Duyên *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 803:** Mở Cổng Thượng Giới — Lời Tâm Giao *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 804:** Mở Cổng Thượng Giới — Sát Cơ Ẩn Giấu *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 805:** Mở Cổng Thượng Giới — Sơ Chiến *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 806:** Mở Cổng Thượng Giới — Nghịch Cảnh *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 807:** Mở Cổng Thượng Giới — Tĩnh Tâm Ngộ *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 808:** Mở Cổng Thượng Giới — Lật Ngược Thế *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 809:** Mở Cổng Thượng Giới — Quyết Chiến *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 810:** Mở Cổng Thượng Giới — Dư Âm & Tiến Bước *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 811:** Bậc Thang Ngân Hà — Mở Lối *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 812:** Bậc Thang Ngân Hà — Gặp Kỳ Duyên *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 813:** Bậc Thang Ngân Hà — Lời Tâm Giao *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 814:** Bậc Thang Ngân Hà — Sát Cơ Ẩn Giấu *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 815:** Bậc Thang Ngân Hà — Sơ Chiến *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 816:** Bậc Thang Ngân Hà — Nghịch Cảnh *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 817:** Bậc Thang Ngân Hà — Tĩnh Tâm Ngộ *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 818:** Bậc Thang Ngân Hà — Lật Ngược Thế *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 819:** Bậc Thang Ngân Hà — Quyết Chiến *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 820:** Bậc Thang Ngân Hà — Dư Âm & Tiến Bước *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 821:** Vòng Tròn Thần Tướng — Mở Lối *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 822:** Vòng Tròn Thần Tướng — Gặp Kỳ Duyên *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 823:** Vòng Tròn Thần Tướng — Lời Tâm Giao *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 824:** Vòng Tròn Thần Tướng — Sát Cơ Ẩn Giấu *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 825:** Vòng Tròn Thần Tướng — Sơ Chiến *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 826:** Vòng Tròn Thần Tướng — Nghịch Cảnh *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 827:** Vòng Tròn Thần Tướng — Tĩnh Tâm Ngộ *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 828:** Vòng Tròn Thần Tướng — Lật Ngược Thế *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 829:** Vòng Tròn Thần Tướng — Quyết Chiến *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 830:** Vòng Tròn Thần Tướng — Dư Âm & Tiến Bước *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 831:** Vảy Rồng Hỗn Nguyên — Mở Lối *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 832:** Vảy Rồng Hỗn Nguyên — Gặp Kỳ Duyên *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 833:** Vảy Rồng Hỗn Nguyên — Lời Tâm Giao *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 834:** Vảy Rồng Hỗn Nguyên — Sát Cơ Ẩn Giấu *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 835:** Vảy Rồng Hỗn Nguyên — Sơ Chiến *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 836:** Vảy Rồng Hỗn Nguyên — Nghịch Cảnh *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 837:** Vảy Rồng Hỗn Nguyên — Tĩnh Tâm Ngộ *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 838:** Vảy Rồng Hỗn Nguyên — Lật Ngược Thế *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 839:** Vảy Rồng Hỗn Nguyên — Quyết Chiến *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 840:** Vảy Rồng Hỗn Nguyên — Dư Âm & Tiến Bước *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 841:** Cửu Trọng Thiên Lôi — Mở Lối *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 842:** Cửu Trọng Thiên Lôi — Gặp Kỳ Duyên *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 843:** Cửu Trọng Thiên Lôi — Lời Tâm Giao *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 844:** Cửu Trọng Thiên Lôi — Sát Cơ Ẩn Giấu *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 845:** Cửu Trọng Thiên Lôi — Sơ Chiến *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 846:** Cửu Trọng Thiên Lôi — Nghịch Cảnh *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 847:** Cửu Trọng Thiên Lôi — Tĩnh Tâm Ngộ *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 848:** Cửu Trọng Thiên Lôi — Lật Ngược Thế *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 849:** Cửu Trọng Thiên Lôi — Quyết Chiến *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 850:** Cửu Trọng Thiên Lôi — Dư Âm & Tiến Bước *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 851:** Tứ Đại Cường Giả Hội Tụ — Mở Lối *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 852:** Tứ Đại Cường Giả Hội Tụ — Gặp Kỳ Duyên *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 853:** Tứ Đại Cường Giả Hội Tụ — Lời Tâm Giao *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 854:** Tứ Đại Cường Giả Hội Tụ — Sát Cơ Ẩn Giấu *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 855:** Tứ Đại Cường Giả Hội Tụ — Sơ Chiến *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 856:** Tứ Đại Cường Giả Hội Tụ — Nghịch Cảnh *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 857:** Tứ Đại Cường Giả Hội Tụ — Tĩnh Tâm Ngộ *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 858:** Tứ Đại Cường Giả Hội Tụ — Lật Ngược Thế *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 859:** Tứ Đại Cường Giả Hội Tụ — Quyết Chiến *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 860:** Tứ Đại Cường Giả Hội Tụ — Dư Âm & Tiến Bước *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 861:** Độ Kiếp Huyết Lệ — Mở Lối *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 862:** Độ Kiếp Huyết Lệ — Gặp Kỳ Duyên *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 863:** Độ Kiếp Huyết Lệ — Lời Tâm Giao *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 864:** Độ Kiếp Huyết Lệ — Sát Cơ Ẩn Giấu *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 865:** Độ Kiếp Huyết Lệ — Sơ Chiến *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 866:** Độ Kiếp Huyết Lệ — Nghịch Cảnh *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 867:** Độ Kiếp Huyết Lệ — Tĩnh Tâm Ngộ *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 868:** Độ Kiếp Huyết Lệ — Lật Ngược Thế *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 869:** Độ Kiếp Huyết Lệ — Quyết Chiến *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 870:** Độ Kiếp Huyết Lệ — Dư Âm & Tiến Bước *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 871:** Chân Tiên Giáng Thế — Mở Lối *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 872:** Chân Tiên Giáng Thế — Gặp Kỳ Duyên *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 873:** Chân Tiên Giáng Thế — Lời Tâm Giao *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 874:** Chân Tiên Giáng Thế — Sát Cơ Ẩn Giấu *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 875:** Chân Tiên Giáng Thế — Sơ Chiến *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 876:** Chân Tiên Giáng Thế — Nghịch Cảnh *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 877:** Chân Tiên Giáng Thế — Tĩnh Tâm Ngộ *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 878:** Chân Tiên Giáng Thế — Lật Ngược Thế *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 879:** Chân Tiên Giáng Thế — Quyết Chiến *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 880:** Chân Tiên Giáng Thế — Dư Âm & Tiến Bước *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 881:** Trảm Long Mật Lệnh — Mở Lối *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 882:** Trảm Long Mật Lệnh — Gặp Kỳ Duyên *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 883:** Trảm Long Mật Lệnh — Lời Tâm Giao *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 884:** Trảm Long Mật Lệnh — Sát Cơ Ẩn Giấu *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 885:** Trảm Long Mật Lệnh — Sơ Chiến *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 886:** Trảm Long Mật Lệnh — Nghịch Cảnh *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 887:** Trảm Long Mật Lệnh — Tĩnh Tâm Ngộ *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 888:** Trảm Long Mật Lệnh — Lật Ngược Thế *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 889:** Trảm Long Mật Lệnh — Quyết Chiến *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 890:** Trảm Long Mật Lệnh — Dư Âm & Tiến Bước *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 891:** Áp Sát Bạch Ngọc Cung — Mở Lối *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 892:** Áp Sát Bạch Ngọc Cung — Gặp Kỳ Duyên *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 893:** Áp Sát Bạch Ngọc Cung — Lời Tâm Giao *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 894:** Áp Sát Bạch Ngọc Cung — Sát Cơ Ẩn Giấu *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 895:** Áp Sát Bạch Ngọc Cung — Sơ Chiến *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 896:** Áp Sát Bạch Ngọc Cung — Nghịch Cảnh *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 897:** Áp Sát Bạch Ngọc Cung — Tĩnh Tâm Ngộ *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 898:** Áp Sát Bạch Ngọc Cung — Lật Ngược Thế *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 899:** Áp Sát Bạch Ngọc Cung — Quyết Chiến *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 900:** Áp Sát Bạch Ngọc Cung — Dư Âm & Tiến Bước *(Quyển 9 • Bậc Thang Ngân Hà — Thượng Giới Cửu Thiên)*
+- **Chương 901:** Phong Ấn Vỡ Tan — Mở Lối *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 902:** Phong Ấn Vỡ Tan — Gặp Kỳ Duyên *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 903:** Phong Ấn Vỡ Tan — Lời Tâm Giao *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 904:** Phong Ấn Vỡ Tan — Sát Cơ Ẩn Giấu *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 905:** Phong Ấn Vỡ Tan — Sơ Chiến *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 906:** Phong Ấn Vỡ Tan — Nghịch Cảnh *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 907:** Phong Ấn Vỡ Tan — Tĩnh Tâm Ngộ *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 908:** Phong Ấn Vỡ Tan — Lật Ngược Thế *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 909:** Phong Ấn Vỡ Tan — Quyết Chiến *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 910:** Phong Ấn Vỡ Tan — Dư Âm & Tiến Bước *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 911:** Cổ Long Thức Tỉnh — Mở Lối *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 912:** Cổ Long Thức Tỉnh — Gặp Kỳ Duyên *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 913:** Cổ Long Thức Tỉnh — Lời Tâm Giao *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 914:** Cổ Long Thức Tỉnh — Sát Cơ Ẩn Giấu *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 915:** Cổ Long Thức Tỉnh — Sơ Chiến *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 916:** Cổ Long Thức Tỉnh — Nghịch Cảnh *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 917:** Cổ Long Thức Tỉnh — Tĩnh Tâm Ngộ *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 918:** Cổ Long Thức Tỉnh — Lật Ngược Thế *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 919:** Cổ Long Thức Tỉnh — Quyết Chiến *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 920:** Cổ Long Thức Tỉnh — Dư Âm & Tiến Bước *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 921:** Huyết Chiến Ngân Hà — Mở Lối *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 922:** Huyết Chiến Ngân Hà — Gặp Kỳ Duyên *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 923:** Huyết Chiến Ngân Hà — Lời Tâm Giao *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 924:** Huyết Chiến Ngân Hà — Sát Cơ Ẩn Giấu *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 925:** Huyết Chiến Ngân Hà — Sơ Chiến *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 926:** Huyết Chiến Ngân Hà — Nghịch Cảnh *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 927:** Huyết Chiến Ngân Hà — Tĩnh Tâm Ngộ *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 928:** Huyết Chiến Ngân Hà — Lật Ngược Thế *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 929:** Huyết Chiến Ngân Hà — Quyết Chiến *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 930:** Huyết Chiến Ngân Hà — Dư Âm & Tiến Bước *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 931:** Tổ Sư Kiếm Phá Không — Mở Lối *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 932:** Tổ Sư Kiếm Phá Không — Gặp Kỳ Duyên *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 933:** Tổ Sư Kiếm Phá Không — Lời Tâm Giao *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 934:** Tổ Sư Kiếm Phá Không — Sát Cơ Ẩn Giấu *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 935:** Tổ Sư Kiếm Phá Không — Sơ Chiến *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 936:** Tổ Sư Kiếm Phá Không — Nghịch Cảnh *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 937:** Tổ Sư Kiếm Phá Không — Tĩnh Tâm Ngộ *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 938:** Tổ Sư Kiếm Phá Không — Lật Ngược Thế *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 939:** Tổ Sư Kiếm Phá Không — Quyết Chiến *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 940:** Tổ Sư Kiếm Phá Không — Dư Âm & Tiến Bước *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 941:** Khúc Đàn Băng Phách Trấn Hồn — Mở Lối *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 942:** Khúc Đàn Băng Phách Trấn Hồn — Gặp Kỳ Duyên *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 943:** Khúc Đàn Băng Phách Trấn Hồn — Lời Tâm Giao *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 944:** Khúc Đàn Băng Phách Trấn Hồn — Sát Cơ Ẩn Giấu *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 945:** Khúc Đàn Băng Phách Trấn Hồn — Sơ Chiến *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 946:** Khúc Đàn Băng Phách Trấn Hồn — Nghịch Cảnh *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 947:** Khúc Đàn Băng Phách Trấn Hồn — Tĩnh Tâm Ngộ *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 948:** Khúc Đàn Băng Phách Trấn Hồn — Lật Ngược Thế *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 949:** Khúc Đàn Băng Phách Trấn Hồn — Quyết Chiến *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 950:** Khúc Đàn Băng Phách Trấn Hồn — Dư Âm & Tiến Bước *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 951:** Tinh Bàn Đảo Ngược Thời Không — Mở Lối *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 952:** Tinh Bàn Đảo Ngược Thời Không — Gặp Kỳ Duyên *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 953:** Tinh Bàn Đảo Ngược Thời Không — Lời Tâm Giao *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 954:** Tinh Bàn Đảo Ngược Thời Không — Sát Cơ Ẩn Giấu *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 955:** Tinh Bàn Đảo Ngược Thời Không — Sơ Chiến *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 956:** Tinh Bàn Đảo Ngược Thời Không — Nghịch Cảnh *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 957:** Tinh Bàn Đảo Ngược Thời Không — Tĩnh Tâm Ngộ *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 958:** Tinh Bàn Đảo Ngược Thời Không — Lật Ngược Thế *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 959:** Tinh Bàn Đảo Ngược Thời Không — Quyết Chiến *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 960:** Tinh Bàn Đảo Ngược Thời Không — Dư Âm & Tiến Bước *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 961:** Chiến Hồn Long Thương Rực Cháy — Mở Lối *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 962:** Chiến Hồn Long Thương Rực Cháy — Gặp Kỳ Duyên *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 963:** Chiến Hồn Long Thương Rực Cháy — Lời Tâm Giao *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 964:** Chiến Hồn Long Thương Rực Cháy — Sát Cơ Ẩn Giấu *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 965:** Chiến Hồn Long Thương Rực Cháy — Sơ Chiến *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 966:** Chiến Hồn Long Thương Rực Cháy — Nghịch Cảnh *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 967:** Chiến Hồn Long Thương Rực Cháy — Tĩnh Tâm Ngộ *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 968:** Chiến Hồn Long Thương Rực Cháy — Lật Ngược Thế *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 969:** Chiến Hồn Long Thương Rực Cháy — Quyết Chiến *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 970:** Chiến Hồn Long Thương Rực Cháy — Dư Âm & Tiến Bước *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 971:** Đại La Kim Tiên Đột Phá — Mở Lối *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 972:** Đại La Kim Tiên Đột Phá — Gặp Kỳ Duyên *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 973:** Đại La Kim Tiên Đột Phá — Lời Tâm Giao *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 974:** Đại La Kim Tiên Đột Phá — Sát Cơ Ẩn Giấu *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 975:** Đại La Kim Tiên Đột Phá — Sơ Chiến *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 976:** Đại La Kim Tiên Đột Phá — Nghịch Cảnh *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 977:** Đại La Kim Tiên Đột Phá — Tĩnh Tâm Ngộ *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 978:** Đại La Kim Tiên Đột Phá — Lật Ngược Thế *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 979:** Đại La Kim Tiên Đột Phá — Quyết Chiến *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 980:** Đại La Kim Tiên Đột Phá — Dư Âm & Tiến Bước *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 981:** Nhất Kiếm Trảm Cổ Long — Mở Lối *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 982:** Nhất Kiếm Trảm Cổ Long — Gặp Kỳ Duyên *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 983:** Nhất Kiếm Trảm Cổ Long — Lời Tâm Giao *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 984:** Nhất Kiếm Trảm Cổ Long — Sát Cơ Ẩn Giấu *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 985:** Nhất Kiếm Trảm Cổ Long — Sơ Chiến *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 986:** Nhất Kiếm Trảm Cổ Long — Nghịch Cảnh *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 987:** Nhất Kiếm Trảm Cổ Long — Tĩnh Tâm Ngộ *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 988:** Nhất Kiếm Trảm Cổ Long — Lật Ngược Thế *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 989:** Nhất Kiếm Trảm Cổ Long — Quyết Chiến *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 990:** Nhất Kiếm Trảm Cổ Long — Dư Âm & Tiến Bước *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 991:** Thái Bình Tam Giới — Mở Lối *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 992:** Thái Bình Tam Giới — Gặp Kỳ Duyên *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 993:** Thái Bình Tam Giới — Lời Tâm Giao *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 994:** Thái Bình Tam Giới — Sát Cơ Ẩn Giấu *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 995:** Thái Bình Tam Giới — Sơ Chiến *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 996:** Thái Bình Tam Giới — Nghịch Cảnh *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 997:** Thái Bình Tam Giới — Tĩnh Tâm Ngộ *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 998:** Thái Bình Tam Giới — Lật Ngược Thế *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 999:** Cửu Thiên Nghịch Mệnh Nhất Kiếm, Trảm Cổ Long! *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
+- **Chương 1000:** Đại Kết Cục: Thanh Vân Thái Bình, Đạo Quả Trường Tồn *(Quyển 10 • Cung Điện Bạch Ngọc Chí Tôn)*
