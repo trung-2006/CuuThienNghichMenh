@@ -48,27 +48,27 @@
       "updatedAt": 1797518411782
     },
     "Khách Đạo Hữu": {
-      "id": "p_mxro4zwp_bp15",
+      "id": "p_mxsa793a_eu6g",
       "name": "Khách Đạo Hữu",
       "roleId": "KiemTu",
       "isFemale": false,
       "skinIdx": 0,
       "guild": "",
       "guildColor": "#57e0f5",
-      "level": 110,
-      "realm": "Phàm Nhân · Cảm Khí",
-      "power": 4996,
+      "level": 100,
+      "realm": "Luyện Khí Tầng 1",
+      "power": 6056,
       "pkMode": false,
       "pkKills": 0,
-      "x": 537,
-      "y": 712,
-      "dir": "left",
-      "moving": true,
+      "x": 896,
+      "y": 1440,
+      "dir": "down",
+      "moving": false,
       "meditating": false,
-      "hasWings": false,
-      "hp": 1057,
-      "maxHp": 1057,
-      "updatedAt": 1797519058832
+      "hasWings": true,
+      "hp": 1247,
+      "maxHp": 1247,
+      "updatedAt": 1797555615187
     }
   },
   "market": [
@@ -109,26 +109,6 @@
         "def": 48,
         "icon": "armor",
         "guildTag": "Thanh Vân",
-        "genderTag": "Chung"
-      }
-    },
-    {
-      "id": "mkt_3",
-      "seller": "Thiên Cơ Lão Nhân",
-      "price": 520,
-      "item": {
-        "uid": "m_eq3",
-        "kind": "equip",
-        "slot": "relic",
-        "name": "Cửu Tiêu Kiếm Ấn [Thần Thoại]",
-        "rarity": 5,
-        "level": 150,
-        "plus": 4,
-        "atk": 195,
-        "hp": 420,
-        "def": 32,
-        "icon": "relic",
-        "guildTag": "Cửu Thiên",
         "genderTag": "Chung"
       }
     }

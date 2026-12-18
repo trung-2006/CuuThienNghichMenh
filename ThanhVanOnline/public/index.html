@@ -88,27 +88,34 @@
         </div>
       </div>
 
-      <!-- Active Quest Tracker -->
+      <!-- Active Quest & Hidden Quest Tracker -->
       <div class="quest-card tvk-panel">
         <div class="card-head">
-          <span class="cyan-txt">❖ Nhiệm Vụ Chính Tuyến</span>
-          <button type="button" id="btnAutoQuest" class="tvk-btn mini gold">▶ Tự làm</button>
+          <span class="cyan-txt" id="questChapterLabel">❖ Chương I • Chính Tuyến</span>
+          <div style="display:flex;gap:4px;">
+            <button type="button" id="btnOpenStoryHud" class="tvk-btn mini" title="Mở Sổ Cốt Truyện & Nhiệm Vụ Ẩn [J]">[J]</button>
+            <button type="button" id="btnAutoQuest" class="tvk-btn mini gold">▶ Tự làm</button>
+          </div>
         </div>
-        <div id="questTitle" class="quest-title">Thử Kiếm Mộc Nhân</div>
-        <div id="questProg" class="quest-prog">Tiến độ: 0 / 5 đòn kỹ năng</div>
+        <div id="questTitle" class="quest-title">1.1 Khai Tâm Thử Kiếm</div>
+        <div id="questProg" class="quest-prog">Tiến độ: 0 / 5</div>
+        <div id="hiddenQuestTrack" class="hidden-track hidden"></div>
       </div>
     </div>
 
     <!-- TOP-CENTER-RIGHT UTILITY BAR -->
     <div class="hud-top-bar">
       <div class="util-bar tvk-panel">
+        <button type="button" class="util-btn" data-modal="story" title="Cốt Truyện 5 Chương, Hảo Cảm NPC & Nhiệm Vụ Ẩn [J]">
+          <span class="u-ico">📜</span><span>Cốt Truyện [J]</span>
+        </button>
         <button type="button" class="util-btn" data-modal="dungeon" title="Bí Cảnh Tháp Thí Luyện & World Boss [F]">
-          <span class="u-ico">⚔</span><span>Bí Cảnh [F]</span>
+          <span class="u-ico">⚔</span><span>Bí Cảnh</span>
         </button>
         <button type="button" class="util-btn" data-modal="petmount" title="Tiên Sủng & Tọa Kỵ Phi Kiếm [P]">
-          <span class="u-ico">❖</span><span>Tiên Sủng [P]</span>
+          <span class="u-ico">❖</span><span>Tiên Sủng</span>
         </button>
-        <button type="button" class="util-btn" data-modal="shop" title="Vạn Bảo Các">
+        <button type="button" class="util-btn" data-modal="shop" title="Vạn Bảo Các & Quà Hảo Cảm">
           <span class="u-ico">◈</span><span>Bảo Các</span>
         </button>
         <button type="button" class="util-btn" data-modal="market" title="Hoán Bảo Đài [G]">
@@ -444,13 +451,30 @@
       <div id="mountListGrid" class="pet-grid"></div>
     </div>
 
-    <!-- NPC DIALOGUE MODAL -->
-    <div id="modalNpc" class="tvk-modal small hidden">
+    <!-- 10. COMPLETE STORY JOURNAL, NPC AFFINITY & 8 HIDDEN QUESTS [J] -->
+    <div id="modalStory" class="tvk-modal wide hidden">
       <div class="modal-head">
-        <h2 id="npcDialogTitle">Chấp Sự Tần Mộc</h2>
+        <h2>📜 Cửu Thiên Nghịch Mệnh — Cốt Truyện, Hảo Cảm NPC &amp; Nhiệm Vụ Ẩn [J]</h2>
         <button type="button" class="modal-close" data-close>✕</button>
       </div>
+      <div class="story-tabs">
+        <button type="button" class="tvk-btn mini active" data-story-tab="main">✦ Chính Tuyến (5 Chương)</button>
+        <button type="button" class="tvk-btn mini" data-story-tab="affinity">♥ Độ Hảo Cảm NPC &amp; Tặng Quà</button>
+        <button type="button" class="tvk-btn mini" data-story-tab="hidden">🗝 Nhiệm Vụ Ẩn (<span id="hiddenUnlockedCount">0</span>/8)</button>
+      </div>
+      <div id="storyTabBody" class="story-tab-body"></div>
+    </div>
+
+    <!-- NPC DIALOGUE MODAL (WITH AFFINITY BAR, TALK CHOICE & GIFTS!) -->
+    <div id="modalNpc" class="tvk-modal medium hidden">
+      <div class="modal-head">
+        <h2 id="npcDialogTitle">Chấp Sự Lạc Vô Trần</h2>
+        <button type="button" class="modal-close" data-close>✕</button>
+      </div>
+      <div id="npcAffinityHeader" class="npc-aff-header"></div>
       <div id="npcDialogText" class="npc-text"></div>
+      <div id="npcTalkBox" class="npc-talk-box hidden"></div>
+      <div id="npcGiftRow" class="npc-gift-row"></div>
       <div id="npcDialogBtns" class="npc-btns"></div>
     </div>
 
@@ -468,6 +492,7 @@
 
   <!-- Scripts in strict dependency order -->
   <script src="/js/gameData.js"></script>
+  <script src="/js/storyData.js"></script>
   <script src="/js/hdPixelArt.js"></script>
   <script src="/js/worldGen.js"></script>
   <script src="/js/audio.js"></script>

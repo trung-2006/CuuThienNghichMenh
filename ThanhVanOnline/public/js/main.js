@@ -6,6 +6,7 @@
 
 (() => {
   const DATA = window.TVK_DATA;
+  const STORY = window.TVK_STORY;
   const ART = window.TVK_ART;
   const WORLD = window.TVK_WORLD;
   const AUDIO = window.TVK_AUDIO;
@@ -26,6 +27,7 @@
   let shakeT = 0, shakeMag = 0;
 
   let activeModal = null;
+  let activeStoryTab = "main";
   let selectedBagIdx = -1;
   let selectedSkillIdx = 0;
   let activeChatChannel = "Tất cả";
@@ -70,6 +72,13 @@
     vit: 15,
     int: 15,
     bonusAtk: 0,
+    bonusHp: 0,
+    affinity: { tanmoc: 10, vanbao: 10, thienco: 10, vodai: 10 },
+    talkedNpc: {},
+    hiddenProg: {},
+    hiddenDone: {},
+    activeHiddenId: null,
+    mainStoryDone: false,
     linhCan: { Kim: 88, Moc: 74, Thuy: 81, Hoa: 69, Tho: 77 },
     skillLevels: [1, 1, 1, 1, 1, 1],
     skillRunes: ["hoa", "toc", "hoa", "loi", "loi", "hoa"],
@@ -126,13 +135,8 @@
   let netSyncTimer = 0;
   let autoWorldEventTimer = 75;
 
-  // Quests & Onboarding
-  const QUESTS = [
-    { title: "Thử Kiếm Mộc Nhân", desc: "Đánh 5 chiêu vào Mộc Nhân trong Hoàng Thành", need: 5, type: "dummy", rewardGold: 150, rewardExp: 140 },
-    { title: "Thanh Trừ Ngoại Thành", desc: "Hạ 6 Yêu Thú tại Thanh Vân Ngoại Thành", need: 6, type: "kill", rewardGold: 260, rewardExp: 260 },
-    { title: "Khám Phá Rương Cổ", desc: "Mở 2 Rương Bảo Vật trên bản đồ Thế Giới Mở", need: 2, type: "chest", rewardGold: 380, rewardExp: 320 },
-    { title: "Săn Boss Bí Cảnh", desc: "Tiêu diệt 1 Thủ Lĩnh Boss Khu Vực", need: 1, type: "boss", rewardGold: 650, rewardExp: 620 },
-  ];
+  // Main Story Quests now driven by 5-Chapter Storyline (TVK_STORY.ALL_MAIN_QUESTS)!
+  const QUESTS = STORY.ALL_MAIN_QUESTS;
 
   const ONBOARD_STEPS = [
     { text: "Bước 1/4: Tới Mộc Nhân Hoàng Thành và thi triển kỹ năng [1–6] để đo DPS!", action: "dummy" },
@@ -163,7 +167,7 @@
       eqDef += Math.round((it.def || 0) * pMult);
     });
 
-    let maxHp = Math.round((role.hp + breath.hp + hero.vit * 18 + eqHp) * (1 + hero.realmIdx * 0.18));
+    let maxHp = Math.round((role.hp + breath.hp + (hero.bonusHp || 0) + hero.vit * 18 + eqHp) * (1 + hero.realmIdx * 0.18));
     let maxMp = Math.round(role.mp + hero.int * 10 + hero.realmIdx * 24);
     let atk = Math.round((role.atk + breath.atk + mount.atkBonus + hero.str * 3.4 + hero.bonusAtk + eqAtk) * (1 + hero.realmIdx * 0.14 + (pet.id === "dragon" ? 0.18 : 0)));
     let def = Math.round((role.def + hero.vit * 1.4 + eqDef) * (1 + hero.realmIdx * 0.10));
@@ -194,9 +198,66 @@
       addConsumable("hoilinh", 8);
       addConsumable("tukhi", 3);
       addConsumable("phudanh", 6);
+      addGiftItem("gift_tea", 2);
+      addGiftItem("gift_lotus", 1);
       hero.bag.push(DATA.makeEquip("pendant", 2, 100, hero.roleId, hero.isFemale, null));
       hero.bag.push(DATA.makeEquip("relic", 3, 105, hero.roleId, hero.isFemale, null));
       hero.bag.push(DATA.makeEquip("ring", 1, 100, hero.roleId, hero.isFemale, null));
+    }
+  }
+
+  function addGiftItem(giftId, qty = 1) {
+    const base = STORY.GIFTS.find((g) => g.id === giftId);
+    if (!base) return false;
+    const ex = hero.bag.find((x) => x.kind === "gift" && x.id === giftId);
+    if (ex) { ex.qty += qty; return true; }
+    if (hero.bag.length >= 40) return false;
+    hero.bag.push({ ...base, qty });
+    return true;
+  }
+
+  function getNpcAffinity(npcId) {
+    if (!hero.affinity) hero.affinity = { tanmoc: 10, vanbao: 10, thienco: 10, vodai: 10 };
+    return hero.affinity[npcId] || 0;
+  }
+
+  function addAffinity(npcId, pts, sourceLabel = "") {
+    if (!hero.affinity) hero.affinity = { tanmoc: 10, vanbao: 10, thienco: 10, vodai: 10 };
+    const prev = hero.affinity[npcId] || 0;
+    const next = Math.min(200, prev + pts);
+    hero.affinity[npcId] = next;
+    const prof = STORY.NPC_PROFILES[npcId];
+    if (prof) {
+      showToast(`♥ Hảo cảm [${prof.name}] +${pts} (${next}/150${sourceLabel ? " • " + sourceLabel : ""})`);
+    }
+    // Check if any Hidden Affinity Quest just crossed its unlock threshold!
+    for (const hq of STORY.HIDDEN_QUESTS) {
+      if (hq.npc === npcId && prev < hq.reqAffinity && next >= hq.reqAffinity && !hero.hiddenDone[hq.id]) {
+        hero.activeHiddenId = hq.id;
+        AUDIO.levelUp();
+        showToast(`🗝 KÍCH HOẠT NHIỆM VỤ ẨN: ${hq.title}!`);
+        addChat("Hệ thống", "", `🗝 Kỳ Duyên kích hoạt! Hảo cảm với [${prof.name}] đạt ${next}, mở khóa Nhiệm Vụ Ẩn [${hq.title}]! Mở [J] để xem.`, "#ff82cf");
+      }
+    }
+    updateQuestUI();
+    saveGame();
+  }
+
+  function giveGiftToNpc(npcId, giftId) {
+    const idx = hero.bag.findIndex((x) => x.kind === "gift" && x.id === giftId);
+    if (idx < 0) { showToast("Bạn không có món quà này! Mua tại Vạn Bảo Các hoặc săn quái."); return; }
+    const gItem = hero.bag[idx];
+    const prof = STORY.NPC_PROFILES[npcId];
+    const isFav = prof && prof.favGift === giftId;
+    const pts = isFav ? 35 : (gItem.basePts || 20);
+    gItem.qty -= 1;
+    if (gItem.qty <= 0) hero.bag.splice(idx, 1);
+    AUDIO.loot();
+    addAffinity(npcId, pts, isFav ? "Quà Yêu Thích!" : "Quà Tặng");
+    if (activeModal === "story") renderStoryModal();
+    if (activeModal === "npc") {
+      const npcObj = npcs.find((n) => n.id === npcId);
+      if (npcObj) openNpcDialog(npcObj);
     }
   }
 
@@ -221,7 +282,8 @@
         name: hero.name, roleId: hero.roleId, isFemale: hero.isFemale, level: hero.level, exp: hero.exp,
         expNext: hero.expNext, realmIdx: hero.realmIdx, qi: hero.qi, breathingId: hero.breathingId,
         guildId: hero.guildId, pkKills: hero.pkKills, gold: hero.gold, potPoints: hero.potPoints,
-        str: hero.str, vit: hero.vit, int: hero.int, bonusAtk: hero.bonusAtk,
+        str: hero.str, vit: hero.vit, int: hero.int, bonusAtk: hero.bonusAtk, bonusHp: hero.bonusHp,
+        affinity: hero.affinity, talkedNpc: hero.talkedNpc, hiddenProg: hero.hiddenProg, hiddenDone: hero.hiddenDone, activeHiddenId: hero.activeHiddenId, mainStoryDone: hero.mainStoryDone,
         skillLevels: hero.skillLevels, skillRunes: hero.skillRunes,
         onboardStep: hero.onboardStep, questIdx: hero.questIdx, questCount: hero.questCount,
         mountId: hero.mountId, ownedMounts: hero.ownedMounts, petId: hero.petId, ownedPets: hero.ownedPets, towerBest: hero.towerBest,
@@ -449,7 +511,10 @@
       m.x += Math.cos(kang) * kb; m.y += Math.sin(kang) * kb;
     }
     spawnHitSparks(m.x, m.y - 36, isCrit ? "#ffdf5e" : getRole().color, isCrit ? 14 : 8);
-    if (m.isServerWorldBoss && NET.connected) NET.send({ type: "worldBossHit", dmg });
+    if (m.isServerWorldBoss) {
+      if (NET.connected) NET.send({ type: "worldBossHit", dmg });
+      advanceQuest("worldboss_dmg", dmg);
+    }
     addFloat(m.x + (Math.random() - 0.5) * 18, m.y - 54, isCrit ? `BẠO ${dmg}!` : `-${dmg}`, isCrit ? "#ffdf5e" : "#ffffff", isCrit);
     recordDps(m.name, skillName, dmg);
     bumpCombo();
@@ -458,8 +523,10 @@
     if (m.hp <= 0) {
       m.dead = true;
       m.respawnT = (m.isPkRival || m.towerFloor || m.isServerWorldBoss) ? 9999 : (m.isBoss ? 32 : 12);
-      if (m.towerFloor && m.towerFloor > hero.towerBest) {
-        hero.towerBest = m.towerFloor;
+      if (m.towerFloor) {
+        if (m.towerFloor > hero.towerBest) hero.towerBest = m.towerFloor;
+        advanceQuest("tower", 1);
+        if (m.towerFloor >= 3) advanceQuest("tower3", 1);
         showToast(`🏆 VƯỢT THÀNH CÔNG THÁP THÍ LUYỆN TẦNG ${m.towerFloor}/10!`);
       }
       onMonsterKilled(m);
@@ -484,8 +551,16 @@
     if (m.isPkRival) {
       hero.pkKills += 1;
       showToast(`⚔ Chiến thắng PK hạ ${m.name}! (+1 PK Kill)`);
+      advanceQuest("pk_or_kill", 1);
     }
     advanceQuest(m.isBoss ? "boss" : "kill", 1);
+    if (!m.isPkRival) advanceQuest("pk_or_kill", 1);
+
+    // 32% chance to drop an NPC Affinity Gift!
+    if (Math.random() < (m.isBoss ? 0.75 : 0.32)) {
+      const gf = STORY.GIFTS[Math.floor(Math.random() * STORY.GIFTS.length)];
+      if (addGiftItem(gf.id, 1)) addFloat(m.x, m.y - 78, `+ Quà [${gf.name}]`, "#ff9ce6", false);
+    }
 
     // Drop equipment orb on ground!
     if (m.isBoss || m.isPkRival || Math.random() < 0.52) {
@@ -733,23 +808,90 @@
     spawnSkillVfx("thunder", hero.x, hero.y, hero.x, hero.y, 0, "#ffd45e");
     addFloat(hero.x, hero.y - 76, `⚡ ĐỘ KIẾP: ${DATA.REALMS[hero.realmIdx]}!`, "#ffd45e", true);
     addChat("Hệ thống", "", `Đạo hữu ${hero.name} vừa vượt qua Thiên Lôi Độ Kiếp, tấn thăng [${DATA.REALMS[hero.realmIdx]}]!`, "#ffd45e");
+    advanceQuest("breakthrough", 1);
     saveGame();
     if (activeModal === "cult") renderCultModal();
   }
 
+  function matchesQuestType(qType, evType) {
+    if (qType === evType) return true;
+    if (qType === "dummy_or_kill" && (evType === "dummy" || evType === "kill")) return true;
+    if (qType === "kill" && evType === "boss") return true;
+    return false;
+  }
+
   function advanceQuest(type, n) {
-    const q = QUESTS[hero.questIdx];
-    if (!q || q.type !== type) return;
-    hero.questCount += n;
-    if (hero.questCount >= q.need) {
-      hero.gold += q.rewardGold;
-      gainExp(q.rewardExp);
-      showToast(`✦ Hoàn thành [${q.title}] (+${q.rewardGold}◈, +${q.rewardExp} EXP)!`);
-      hero.questIdx = (hero.questIdx + 1) % QUESTS.length;
-      hero.questCount = 0;
-      AUDIO.levelUp();
+    // 1. Advance active Main Story Quest (5 Chapters, 10 Quests)
+    if (!hero.mainStoryDone) {
+      const q = QUESTS[hero.questIdx];
+      if (q && matchesQuestType(q.type, type)) {
+        hero.questCount += n;
+        if (hero.questCount >= q.need) {
+          hero.gold += q.rewardGold;
+          gainExp(q.rewardExp);
+          if (q.rewardEquip && hero.bag.length < 40) {
+            const eq = DATA.makeEquip(q.rewardEquip.slot, q.rewardEquip.rarity, Math.max(hero.level, 350), hero.roleId, hero.isFemale, getGuild());
+            eq.name = q.rewardEquip.name;
+            hero.bag.push(eq);
+          }
+          showToast(`✦ Hoàn thành Chính Tuyến [${q.title}] (+${q.rewardGold}◈, +${q.rewardExp} EXP)!`);
+          if (q.npc && q.rewardAffinity) addAffinity(q.npc, q.rewardAffinity, "Chính Tuyến");
+          if (hero.questIdx < QUESTS.length - 1) {
+            hero.questIdx += 1; hero.questCount = 0;
+          } else {
+            hero.mainStoryDone = true;
+            addChat("Hệ thống", "", `🏆 CHÚC MỪNG! Đạo hữu ${hero.name} đã hoàn tất cả 5 Chương Chính Tuyến Cửu Thiên Nghịch Mệnh!`, "#ffd45e");
+          }
+          AUDIO.levelUp();
+        }
+      }
+    }
+
+    // 2. Advance ALL unlocked Hidden Affinity Quests!
+    if (!hero.hiddenProg) hero.hiddenProg = {};
+    if (!hero.hiddenDone) hero.hiddenDone = {};
+    for (const hq of STORY.HIDDEN_QUESTS) {
+      if (hero.hiddenDone[hq.id]) continue;
+      if (getNpcAffinity(hq.npc) < hq.reqAffinity) continue;
+      if (!matchesQuestType(hq.type, type)) continue;
+      const prev = hero.hiddenProg[hq.id] || 0;
+      const cur = Math.min(hq.need, prev + n);
+      hero.hiddenProg[hq.id] = cur;
+      if (prev < hq.need && cur >= hq.need) {
+        AUDIO.levelUp();
+        showToast(`🗝 Đủ điều kiện trả Nhiệm Vụ Ẩn: ${hq.title}! Mở [J] nhận thưởng!`);
+      }
     }
     updateQuestUI();
+    if (activeModal === "story") renderStoryModal();
+  }
+
+  function claimHiddenQuest(hqId) {
+    const hq = STORY.HIDDEN_QUESTS.find((x) => x.id === hqId);
+    if (!hq || hero.hiddenDone[hqId]) return;
+    if (getNpcAffinity(hq.npc) < hq.reqAffinity) { showToast("Chưa đủ Độ Hảo Cảm!"); return; }
+    if ((hero.hiddenProg[hqId] || 0) < hq.need) { showToast("Chưa hoàn thành mục tiêu nhiệm vụ ẩn!"); return; }
+
+    hero.hiddenDone[hqId] = true;
+    const b = hq.bonus || {};
+    if (b.gold) hero.gold += b.gold;
+    if (b.exp) gainExp(b.exp);
+    if (b.atk) hero.bonusAtk += b.atk;
+    if (b.hp) { hero.bonusHp = (hero.bonusHp || 0) + b.hp; }
+    if (b.pot) hero.potPoints += b.pot;
+    if (b.item) addConsumable(b.item.id, b.item.qty);
+    if (b.equip && hero.bag.length < 40) {
+      const eq = DATA.makeEquip(b.equip.slot, b.equip.rarity, Math.max(hero.level, 220), hero.roleId, hero.isFemale, getGuild());
+      eq.name = b.equip.name;
+      hero.bag.push(eq);
+    }
+    if (hero.activeHiddenId === hqId) hero.activeHiddenId = null;
+    AUDIO.levelUp();
+    showToast(`🏆 Hoàn thành Nhiệm Vụ Ẩn [${hq.title}]: ${hq.rewardText}!`);
+    addChat("Hệ thống", "", `🗝 Đạo hữu ${hero.name} vừa giải mã thành công Nhiệm Vụ Ẩn [${hq.title}]!`, "#ff82cf");
+    saveGame();
+    updateQuestUI();
+    if (activeModal === "story") renderStoryModal();
   }
 
   function dirToAngle(d) { return d === "right" ? 0 : d === "left" ? Math.PI : d === "up" ? -Math.PI / 2 : Math.PI / 2; }
@@ -1514,9 +1656,24 @@
   }
 
   function updateQuestUI() {
-    const q = QUESTS[hero.questIdx] || QUESTS[0];
-    $("questTitle").textContent = q.title;
-    $("questProg").textContent = `${q.desc} (${hero.questCount}/${q.need})`;
+    const q = QUESTS[hero.questIdx] || QUESTS[QUESTS.length - 1];
+    const chapEl = $("questChapterLabel");
+    if (chapEl) chapEl.textContent = hero.mainStoryDone ? "❖ Đại Kết Cục • Hoàn Thành" : `❖ Chương ${q.chapter} • Chính Tuyến`;
+    $("questTitle").textContent = hero.mainStoryDone ? "Cửu Thiên Nghịch Mệnh [Hoàn Thành]" : q.title;
+    $("questProg").textContent = hero.mainStoryDone ? "Đã hoàn tất cả 5 Chương! Tiếp tục săn 8 Nhiệm Vụ Ẩn [J]." : `${q.desc} (${hero.questCount}/${q.need})`;
+
+    const ht = $("hiddenQuestTrack");
+    if (ht) {
+      const unlocked = STORY.HIDDEN_QUESTS.filter((h) => getNpcAffinity(h.npc) >= h.reqAffinity && !hero.hiddenDone[h.id]);
+      const tracked = unlocked.find((h) => h.id === hero.activeHiddenId) || unlocked[0];
+      if (tracked) {
+        const cur = hero.hiddenProg[tracked.id] || 0;
+        ht.classList.remove("hidden");
+        ht.innerHTML = `🗝 <b>${escapeHtml(tracked.title)}</b> (${cur}/${tracked.need})${cur >= tracked.need ? ' <b class="gold-txt">[Mở J nhận!]</b>' : ""}`;
+      } else {
+        ht.classList.add("hidden");
+      }
+    }
   }
 
   // ==================== MODALS ====================
@@ -1527,7 +1684,7 @@
     const mapId = {
       bag: "modalBag", skills: "modalSkills", cult: "modalCult", map: "modalMap",
       guild: "modalGuild", rank: "modalRank", shop: "modalShop", market: "modalMarket",
-      dungeon: "modalDungeon", petmount: "modalPetMount",
+      dungeon: "modalDungeon", petmount: "modalPetMount", story: "modalStory",
       npc: "modalNpc", dead: "modalDead",
     };
     const el = $(mapId[name]);
@@ -1543,6 +1700,7 @@
     else if (name === "market") renderMarketModal();
     else if (name === "dungeon") renderDungeonModal();
     else if (name === "petmount") renderPetMountModal();
+    else if (name === "story") renderStoryModal();
     AUDIO.click();
   }
 
@@ -1636,6 +1794,14 @@
       return;
     }
     const rar = DATA.RARITIES[it.rarity || 0];
+    if (it.kind === "gift") {
+      box.innerHTML = `
+        <div style="font-weight:800;color:#ff9ce6">🎁 ${escapeHtml(it.name)} ×${it.qty}</div>
+        <div class="dim-txt" style="margin-top:3px;">${escapeHtml(it.desc)}</div>
+        <div class="insp-btns"><button type="button" id="btnInspGift" class="tvk-btn mini gold">Mở Bảng Hảo Cảm NPC Để Tặng [J]</button></div>`;
+      $("btnInspGift").onclick = () => { activeStoryTab = "affinity"; openModal("story"); };
+      return;
+    }
     if (it.kind === "consumable") {
       box.innerHTML = `
         <div style="font-weight:800;color:${rar.color}">${escapeHtml(it.name)} ×${it.qty}</div>
@@ -1963,6 +2129,21 @@
       };
       sg.appendChild(card);
     });
+    // Affinity Gift Items sold at Vạn Bảo Các!
+    STORY.GIFTS.forEach((gf) => {
+      const card = document.createElement("div");
+      card.className = "shop-card";
+      card.style.borderColor = "rgba(255, 130, 207, 0.55)";
+      card.innerHTML = `<div><b style="color:#ff9ce6">🎁 ${gf.name}</b><div class="dim-txt">${gf.desc}</div></div>
+        <button type="button" class="tvk-btn mini cyan">Mua (${gf.cost}◈)</button>`;
+      card.querySelector("button").onclick = () => {
+        if (hero.gold < gf.cost) { showToast("Không đủ Linh Thạch!"); return; }
+        hero.gold -= gf.cost; addGiftItem(gf.id, 1);
+        AUDIO.loot(); renderShopModal(); saveGame();
+        showToast(`🎁 Đã mua [${gf.name}] — Tặng cho NPC để tăng Hảo Cảm!`);
+      };
+      sg.appendChild(card);
+    });
     // Mystery Mythic Gear Box
     const boxCard = document.createElement("div");
     boxCard.className = "shop-card";
@@ -2010,30 +2191,238 @@
     });
   }
 
-  function openNpcDialog(npc) {
-    $("npcDialogTitle").textContent = `${npc.name} — ${npc.title}`;
+  // 10. COMPLETE STORY JOURNAL, NPC AFFINITY & 8 HIDDEN QUESTS [J]
+  function renderStoryModal() {
+    const unlockedCount = STORY.HIDDEN_QUESTS.filter((h) => getNpcAffinity(h.npc) >= h.reqAffinity).length;
+    $("hiddenUnlockedCount").textContent = unlockedCount;
+    document.querySelectorAll("[data-story-tab]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.storyTab === activeStoryTab);
+    });
+
+    const body = $("storyTabBody");
+    body.innerHTML = "";
+
+    if (activeStoryTab === "main") {
+      const curQ = QUESTS[hero.questIdx];
+      STORY.MAIN_CHAPTERS.forEach((ch) => {
+        const isCur = !hero.mainStoryDone && curQ && curQ.chapter === ch.chapter;
+        const card = document.createElement("div");
+        card.className = "chapter-card" + (isCur ? " current" : "");
+        const qHtml = ch.quests.map((q) => {
+          const idx = QUESTS.findIndex((x) => x.id === q.id);
+          const done = hero.mainStoryDone || idx < hero.questIdx;
+          const active = !hero.mainStoryDone && idx === hero.questIdx;
+          const statusBadge = done ? `<span style="color:#52e89d;font-weight:800;">✓ Hoàn thành</span>`
+            : (active ? `<span class="gold-txt" style="font-weight:800;">Đang làm (${hero.questCount}/${q.need})</span>`
+              : `<span class="dim-txt">Chưa mở</span>`);
+          return `<div class="chapter-q-row">
+            <div>
+              <b style="color:${active ? "#ffd45e" : "#dce7fa"}">${escapeHtml(q.title)}</b>
+              <div class="dim-txt">${escapeHtml(q.desc)} • Thưởng: +${q.rewardGold}◈, +${q.rewardAffinity}♥</div>
+              <div style="font-size:11px;color:#9cc2e8;font-style:italic;margin-top:2px;">"${escapeHtml(q.lore)}"</div>
+            </div>
+            <div style="flex-shrink:0;">${statusBadge}</div>
+          </div>`;
+        }).join("");
+        card.innerHTML = `
+          <div class="chapter-head">
+            <b class="gold-txt" style="font-size:13.5px;">${escapeHtml(ch.name)}</b>
+            <span class="cyan-txt" style="font-size:11px;">${escapeHtml(ch.zone)}</span>
+          </div>
+          <div class="dim-txt">${escapeHtml(ch.summary)}</div>
+          ${qHtml}
+        `;
+        body.appendChild(card);
+      });
+      return;
+    }
+
+    if (activeStoryTab === "affinity") {
+      const grid = document.createElement("div");
+      grid.className = "aff-grid";
+      Object.values(STORY.NPC_PROFILES).forEach((prof) => {
+        const val = getNpcAffinity(prof.id);
+        const tier = STORY.getAffinityTier(val);
+        const fav = STORY.GIFTS.find((g) => g.id === prof.favGift);
+        const hqs = STORY.HIDDEN_QUESTS.filter((h) => h.npc === prof.id);
+        const card = document.createElement("div");
+        card.className = "aff-card";
+        card.innerHTML = `
+          <div class="aff-top">
+            <img class="aff-portrait" src="${prof.portrait}" alt="${escapeHtml(prof.name)}" />
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:800;font-size:13px;color:#ffd45e;">${escapeHtml(prof.name)}</div>
+              <div class="dim-txt">${escapeHtml(prof.title)}</div>
+              <div style="font-size:11px;margin-top:2px;">Quan hệ: <b style="color:${tier.color}">${tier.name} (${val}/150 ♥)</b></div>
+              <div class="aff-bar-track"><div class="aff-bar-fill" style="width:${Math.min(100, (val / 150) * 100)}%"></div></div>
+            </div>
+          </div>
+          <div class="dim-txt" style="font-size:11px;">${escapeHtml(prof.bio)}</div>
+          <div style="font-size:11px;color:#ff9ce6;">🎁 Quà yêu thích (+35♥): <b>${fav ? fav.name : ""}</b></div>
+          <div style="font-size:10.5px;color:#b8c7e0;">
+            ${hqs.map((h) => val >= h.reqAffinity
+              ? `<div style="color:#52e89d;">✓ Đã mở: ${escapeHtml(h.title)}</div>`
+              : `<div>🔒 Cần ${h.reqAffinity}♥: Nhiệm Vụ Ẩn ???</div>`).join("")}
+          </div>
+          <div class="aff-actions"></div>
+        `;
+        const actBox = card.querySelector(".aff-actions");
+        const talkBtn = document.createElement("button");
+        talkBtn.type = "button"; talkBtn.className = "tvk-btn mini gold";
+        talkBtn.textContent = hero.talkedNpc[prof.id] ? "💬 Đã Tâm Giao" : "💬 Tâm Giao (+15♥)";
+        talkBtn.onclick = () => {
+          const npcObj = npcs.find((n) => n.id === prof.id) || { id: prof.id, name: prof.name, title: prof.title };
+          openNpcDialog(npcObj, true);
+        };
+        actBox.appendChild(talkBtn);
+
+        const ownedGifts = hero.bag.filter((x) => x.kind === "gift" && x.qty > 0);
+        if (ownedGifts.length) {
+          ownedGifts.slice(0, 2).forEach((gf) => {
+            const gb = document.createElement("button");
+            gb.type = "button"; gb.className = "tvk-btn mini cyan";
+            gb.textContent = `🎁 Tặng ${gf.name} (${gf.qty})`;
+            gb.onclick = () => giveGiftToNpc(prof.id, gf.id);
+            actBox.appendChild(gb);
+          });
+        } else {
+          const sb = document.createElement("button");
+          sb.type = "button"; sb.className = "tvk-btn mini";
+          sb.textContent = "Mua Quà (Bảo Các)";
+          sb.onclick = () => openModal("shop");
+          actBox.appendChild(sb);
+        }
+        grid.appendChild(card);
+      });
+      body.appendChild(grid);
+      return;
+    }
+
+    // Tab 3: 8 Hidden Affinity-Gated Quests
+    const hgrid = document.createElement("div");
+    hgrid.className = "hq-grid";
+    STORY.HIDDEN_QUESTS.forEach((hq) => {
+      const prof = STORY.NPC_PROFILES[hq.npc];
+      const aff = getNpcAffinity(hq.npc);
+      const unlocked = aff >= hq.reqAffinity;
+      const done = Boolean(hero.hiddenDone[hq.id]);
+      const cur = hero.hiddenProg[hq.id] || 0;
+      const canClaim = unlocked && !done && cur >= hq.need;
+
+      const card = document.createElement("div");
+      card.className = "hq-card " + (done ? "done" : (unlocked ? "unlocked" : "locked"));
+      if (!unlocked) {
+        card.innerHTML = `
+          <div style="font-weight:800;color:#96a5be;">🔒 [Nhiệm Vụ Ẩn — Chưa Kích Hoạt]</div>
+          <div class="dim-txt" style="margin-top:4px;">Yêu cầu Độ Hảo Cảm với <b class="gold-txt">${escapeHtml(prof.name)}</b> đạt <b>${hq.reqAffinity}♥</b> (hiện có: ${aff}♥).</div>
+          <div style="font-size:11px;color:#ff9ce6;margin-top:6px;">Mẹo: Tặng quà hoặc Trò Chuyện Tâm Giao với ${escapeHtml(prof.name)} để kích hoạt!</div>
+        `;
+      } else {
+        card.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <b style="color:${done ? "#52e89d" : "#ff9ce6"}">🗝 ${escapeHtml(hq.title)}</b>
+            <span class="dim-txt">${escapeHtml(prof.name)}</span>
+          </div>
+          <div style="font-size:11px;color:#a8c7e8;font-style:italic;margin:4px 0;">"${escapeHtml(hq.hook)}"</div>
+          <div class="dim-txt">Mục tiêu: ${escapeHtml(hq.desc)} (<b>${done ? hq.need : cur}/${hq.need}</b>)</div>
+          <div style="font-size:11px;color:#ffd45e;margin-top:4px;">Thưởng: ${escapeHtml(hq.rewardText)}</div>
+          <div style="margin-top:7px;display:flex;gap:6px;">
+            ${done
+              ? `<span style="color:#52e89d;font-weight:800;">✓ Đã Hoàn Thành &amp; Nhận Thưởng</span>`
+              : (canClaim
+                ? `<button type="button" class="tvk-btn mini gold" data-claim="${hq.id}">✦ Nhận Thưởng Độc Quyền</button>`
+                : `<button type="button" class="tvk-btn mini cyan" data-track="${hq.id}">${hero.activeHiddenId === hq.id ? "✓ Đang Theo Dõi" : "▶ Theo Dõi Trên HUD"}</button>`)}
+          </div>
+        `;
+        const cb = card.querySelector("[data-claim]");
+        if (cb) cb.onclick = () => claimHiddenQuest(hq.id);
+        const tb = card.querySelector("[data-track]");
+        if (tb) tb.onclick = () => { hero.activeHiddenId = hq.id; updateQuestUI(); renderStoryModal(); };
+      }
+      hgrid.appendChild(card);
+    });
+    body.appendChild(hgrid);
+  }
+
+  function openNpcDialog(npc, showTalkNow = false) {
+    const prof = STORY.NPC_PROFILES[npc.id] || STORY.NPC_PROFILES.tanmoc;
+    const val = getNpcAffinity(prof.id);
+    const tier = STORY.getAffinityTier(val);
+
+    $("npcDialogTitle").textContent = `${prof.name} — ${prof.title}`;
+    $("npcAffinityHeader").innerHTML = `
+      <img class="aff-portrait" src="${prof.portrait}" alt="${escapeHtml(prof.name)}" />
+      <div style="flex:1;">
+        <div style="font-size:12px;">Độ Hảo Cảm: <b style="color:${tier.color}">${tier.name} (${val}/150 ♥)</b></div>
+        <div class="aff-bar-track"><div class="aff-bar-fill" style="width:${Math.min(100, (val / 150) * 100)}%"></div></div>
+        <div class="dim-txt" style="margin-top:3px;font-size:11px;">${escapeHtml(prof.bio)}</div>
+      </div>
+    `;
+
+    const talkBox = $("npcTalkBox");
+    talkBox.innerHTML = "";
+    if (showTalkNow && !hero.talkedNpc[prof.id]) {
+      talkBox.classList.remove("hidden");
+      talkBox.innerHTML = `<div style="font-weight:800;color:#ffd45e;margin-bottom:6px;">💬 ${escapeHtml(prof.talkQuestion)}</div>`;
+      prof.talkChoices.forEach((ch) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "tvk-btn mini"; b.style.display = "block"; b.style.width = "100%"; b.style.textAlign = "left"; b.style.marginBottom = "5px";
+        b.textContent = "▸ " + ch.text;
+        b.onclick = () => {
+          hero.talkedNpc[prof.id] = true;
+          addAffinity(prof.id, ch.pts, "Tâm Giao");
+          showToast(ch.reply);
+          openNpcDialog(npc, false);
+        };
+        talkBox.appendChild(b);
+      });
+    } else {
+      talkBox.classList.add("hidden");
+    }
+
+    // Quick Gift Buttons in NPC Dialog!
+    const gRow = $("npcGiftRow");
+    gRow.innerHTML = "";
+    const gifts = hero.bag.filter((x) => x.kind === "gift" && x.qty > 0);
+    if (gifts.length) {
+      gifts.forEach((gf) => {
+        const isFav = prof.favGift === gf.id;
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "tvk-btn mini " + (isFav ? "gold" : "cyan");
+        b.textContent = `🎁 Tặng ${gf.name} (${gf.qty}) ${isFav ? "+35♥" : "+20♥"}`;
+        b.onclick = () => giveGiftToNpc(prof.id, gf.id);
+        gRow.appendChild(b);
+      });
+    }
+
     const btns = $("npcDialogBtns");
     btns.innerHTML = "";
     const addBtn = (txt, cls, fn) => {
       const b = document.createElement("button"); b.type = "button"; b.className = `tvk-btn ${cls}`; b.textContent = txt;
       b.onclick = () => { closeModal(); fn(); }; btns.appendChild(b);
     };
+    if (!hero.talkedNpc[prof.id] && !showTalkNow) {
+      const tb = document.createElement("button"); tb.type = "button"; tb.className = "tvk-btn gold"; tb.textContent = "💬 Trò Chuyện Tâm Giao (+15♥)";
+      tb.onclick = () => openNpcDialog(npc, true); btns.appendChild(tb);
+    }
+    addBtn("📜 Xem Cốt Truyện & Nhiệm Vụ Ẩn [J]", "cyan", () => { activeStoryTab = "hidden"; openModal("story"); });
+
     if (npc.id === "tanmoc") {
       $("npcDialogText").textContent = "Chào mừng đạo hữu tới Thanh Vân Hoàng Thành! Hãy tập chiêu lên Mộc Nhân để kiểm tra DPS, sau đó ngồi thiền [X] đủ 36 Chu Thiên để Độ Kiếp!";
       addBtn("Đi Tới Mộc Nhân", "gold", () => { moveTarget = { x: dummies[0].x - 52, y: dummies[0].y + 10 }; });
-      addBtn("Mở Tu Luyện Cảm Khí", "cyan", () => openModal("cult"));
+      addBtn("Mở Tu Luyện Cảm Khí", "", () => openModal("cult"));
     } else if (npc.id === "thienco") {
-      $("npcDialogText").textContent = "Ta nắm giữ Thiên Cơ Trận của Đại Lục. Đạo hữu muốn truyền tống đến 6 vùng đất hay tái tạo Bản Đồ Thế Giới Mới toàn server?";
+      $("npcDialogText").textContent = "Ta nắm giữ Thiên Cơ Trận của 4 Đại Lục. Đạo hữu muốn truyền tống hay tái tạo Bản Đồ Thế Giới Mới toàn server?";
       addBtn("Mở Bản Đồ Thế Giới [M]", "gold", () => openModal("map"));
-      addBtn("Cập Nhật Map Mới Ngay", "cyan", () => { if (NET.connected) NET.send({ type: "regenWorld" }); else applyWorldSeed(world.seed + 1, hero.name); });
+      addBtn("Cập Nhật Map Mới Ngay", "", () => { if (NET.connected) NET.send({ type: "regenWorld" }); else applyWorldSeed(world.seed + 1, hero.name); });
     } else if (npc.id === "vanbao") {
-      $("npcDialogText").textContent = "Vạn Bảo Các cung cấp đan dược tu luyện thượng hạng và kết nối trực tiếp tới Hoán Bảo Đài liên khu!";
+      $("npcDialogText").textContent = "Vạn Bảo Các cung cấp đan dược thượng hạng, quà tặng hảo cảm NPC và kết nối trực tiếp tới Hoán Bảo Đài!";
       addBtn("Mở Vạn Bảo Các", "gold", () => openModal("shop"));
-      addBtn("Mở Hoán Bảo Đài [G]", "cyan", () => openModal("market"));
+      addBtn("Mở Hoán Bảo Đài [G]", "", () => openModal("market"));
     } else {
-      $("npcDialogText").textContent = "Võ Đài Sứ kính chào! Đạo hữu muốn chọn Tông Môn Bang Hội hay thách đấu PK 1v3 cùng cao thủ đối địch?";
+      $("npcDialogText").textContent = "Võ Đài Sứ Long Thương kính chào! Đạo hữu muốn chọn Bang Hội, thách đấu PK 1v3 hay khiêu chiến Cổ Long Hỗn Nguyên?";
       addBtn("Bang Hội & PK", "red", () => openModal("guild"));
-      addBtn("Thiên Bảng Xếp Hạng [Y]", "gold", () => openModal("rank"));
+      addBtn("Bí Cảnh & World Boss [F]", "gold", () => openModal("dungeon"));
     }
     openModal("npc");
   }
@@ -2211,14 +2600,23 @@
       else if (step.action === "skills") openModal("skills");
       else if (step.action === "map") openModal("map");
     };
+    $("btnOpenStoryHud").onclick = () => openModal("story");
+    document.querySelectorAll("[data-story-tab]").forEach((b) => {
+      b.onclick = () => { activeStoryTab = b.dataset.storyTab; renderStoryModal(); };
+    });
     $("btnAutoQuest").onclick = () => {
       const q = QUESTS[hero.questIdx];
-      if (!q) return;
+      if (!q || hero.mainStoryDone) { openModal("story"); return; }
       if (q.type === "dummy") { moveTarget = { x: dummies[0].x - 52, y: dummies[0].y + 8 }; hero.autoCombat = true; updateHotbarToggles(); }
+      else if (q.type === "breakthrough") { openModal("cult"); }
       else if (q.type === "kill") { teleportHero(world.biomeCenters[1].x, world.biomeCenters[1].y, "Thanh Vân Ngoại Thành"); hero.autoCombat = true; updateHotbarToggles(); }
       else if (q.type === "chest") {
         const ch = world.chests.find((c) => !c.opened);
         if (ch) teleportHero(ch.x - 18, ch.y, "Rương Bảo Vật");
+      } else if (q.type === "tower" || q.type === "tower3" || q.type === "worldboss_dmg") {
+        openModal("dungeon");
+      } else if (q.type === "pk_or_kill") {
+        openModal("guild");
       } else {
         teleportHero(world.biomeCenters[2].x, world.biomeCenters[2].y, "Huyền Trúc Bí Cảnh"); hero.autoCombat = true; updateHotbarToggles();
       }
@@ -2366,6 +2764,7 @@
       if (e.code === "KeyY") { activeModal === "rank" ? closeModal() : openModal("rank"); return; }
       if (e.code === "KeyF") { activeModal === "dungeon" ? closeModal() : openModal("dungeon"); return; }
       if (e.code === "KeyP") { activeModal === "petmount" ? closeModal() : openModal("petmount"); return; }
+      if (e.code === "KeyJ") { activeModal === "story" ? closeModal() : openModal("story"); return; }
       if (activeModal) return;
 
       if (e.code === "Space") { e.preventDefault(); castBasicAttack(); }
@@ -2444,6 +2843,12 @@
       monsters.push(wb);
       aoeWarnings.push({ x: hero.x + 28, y: hero.y - 12, r: 84, t: 0.55, dur: 1.5, dmg: 180, srcName: wb.name });
       setTimeout(() => { castSkill(3); castSkill(5); }, 360);
+    }
+    const wantTab = qp.get("story_tab");
+    if (wantTab) {
+      activeStoryTab = wantTab;
+      // Give sample affinity so Hidden Quests tab showcases both unlocked & locked states!
+      hero.affinity = { tanmoc: 45, vanbao: 110, thienco: 20, vodai: 10 };
     }
     const wantModal = qp.get("modal");
     if (wantModal) setTimeout(() => openModal(wantModal), 320);

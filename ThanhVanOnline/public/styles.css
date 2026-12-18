@@ -177,10 +177,10 @@ html, body {
 }
 .util-bar { display: flex; gap: 3px; padding: 4px 6px; flex-wrap: nowrap; }
 .util-btn {
-  display: flex; align-items: center; gap: 4px;
+  display: flex; align-items: center; gap: 3px;
   background: rgba(22, 34, 54, 0.85); color: #dce7fa;
   border: 1px solid rgba(200, 160, 85, 0.42); border-radius: 4px;
-  padding: 4px 7px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  padding: 4px 5.5px; font-size: 10.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
 }
 .util-btn:hover { background: rgba(45, 65, 98, 0.95); border-color: var(--gold-hi); color: var(--gold-hi); }
 .util-btn .u-ico { color: var(--gold-hi); font-size: 12px; }
@@ -503,5 +503,50 @@ html, body {
   background: #0d1626; border: 1px solid #2c3e5a; border-radius: 6px; padding: 9px;
   display: flex; justify-content: space-between; align-items: center; gap: 8px;
 }
-.npc-text { font-size: 13px; line-height: 1.5; color: #dbe6f8; margin-bottom: 12px; }
+.npc-text { font-size: 13px; line-height: 1.5; color: #dbe6f8; margin-bottom: 10px; }
 .npc-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* STORY JOURNAL, NPC AFFINITY & HIDDEN QUESTS [J] */
+.hidden-track {
+  margin-top: 5px; padding-top: 5px; border-top: 1px dashed rgba(255, 190, 92, 0.4);
+  font-size: 11px; color: #ff9ce6;
+}
+.story-tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+.story-tab-body { max-height: 64vh; overflow-y: auto; padding-right: 4px; }
+.chapter-card {
+  background: #0c1525; border: 1px solid rgba(200, 160, 85, 0.35); border-radius: 6px;
+  padding: 10px 12px; margin-bottom: 9px;
+}
+.chapter-card.current { border-color: var(--gold-hi); background: rgba(200, 160, 85, 0.08); }
+.chapter-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.chapter-q-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  background: rgba(255, 255, 255, 0.03); border-radius: 4px; padding: 6px 8px; margin-top: 6px;
+}
+
+.aff-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.aff-card {
+  background: #0c1525; border: 1px solid rgba(200, 160, 85, 0.4); border-radius: 6px; padding: 10px;
+  display: flex; flex-direction: column; gap: 7px;
+}
+.aff-top { display: flex; gap: 10px; align-items: center; }
+.aff-portrait { width: 56px; height: 56px; border-radius: 50%; border: 2px solid var(--gold-hi); object-fit: cover; object-position: top; flex-shrink: 0; }
+.aff-bar-track { height: 10px; background: #070b14; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 99px; overflow: hidden; margin-top: 4px; }
+.aff-bar-fill { height: 100%; background: linear-gradient(90deg, #ff5ea8, #ffd45e); transition: width 0.2s; }
+.aff-actions { display: flex; gap: 5px; flex-wrap: wrap; }
+
+.hq-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+.hq-card { background: #0c1525; border: 1px solid #2d3f5e; border-radius: 6px; padding: 10px; }
+.hq-card.unlocked { border-color: #ff82cf; background: rgba(255, 120, 196, 0.08); }
+.hq-card.done { border-color: #52e89d; background: rgba(82, 232, 157, 0.08); }
+.hq-card.locked { opacity: 0.72; }
+
+.npc-aff-header {
+  display: flex; gap: 12px; align-items: center; background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(200, 160, 85, 0.35); border-radius: 6px; padding: 8px 10px; margin-bottom: 10px;
+}
+.npc-talk-box {
+  background: rgba(200, 160, 85, 0.1); border: 1px solid var(--gold); border-radius: 6px;
+  padding: 9px 10px; margin-bottom: 10px;
+}
+.npc-gift-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
